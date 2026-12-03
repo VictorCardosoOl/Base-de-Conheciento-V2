@@ -82,7 +82,10 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
   const scrimRef = useRef<HTMLDivElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
 
-  const propsRef = useRef<Required<Pick<ScrollExpandProps, ConfigKey>>>({
+  const propsRef = useRef<Required<Pick<ScrollExpandProps, ConfigKey>>>(
+    {} as Required<Pick<ScrollExpandProps, ConfigKey>>
+  );
+  propsRef.current = {
     startWidth,
     startHeight,
     startRadius,
@@ -93,36 +96,8 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
     smoothing,
     overlayScrim,
     useWindowScroll,
-    enabled,
-  });
-
-  useEffect(() => {
-    propsRef.current = {
-      startWidth,
-      startHeight,
-      startRadius,
-      endRadius,
-      mediaZoom,
-      scrollDistance,
-      holdDistance,
-      smoothing,
-      overlayScrim,
-      useWindowScroll,
-      enabled,
-    };
-  }, [
-    startWidth,
-    startHeight,
-    startRadius,
-    endRadius,
-    mediaZoom,
-    scrollDistance,
-    holdDistance,
-    smoothing,
-    overlayScrim,
-    useWindowScroll,
-    enabled,
-  ]);
+    enabled
+  };
 
   const applyProgress = useCallback((p: number) => {
     const frame = frameRef.current;
@@ -159,7 +134,6 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
       const inn = smoothstep(0.68, 1, p);
       overlayRef.current.style.opacity = `${inn}`;
       overlayRef.current.style.transform = `translate3d(0, ${18 * (1 - inn)}px, 0)`;
-      overlayRef.current.style.pointerEvents = inn > 0.5 ? 'auto' : 'none';
     }
   }, []);
 
@@ -272,14 +246,13 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
   return (
     <div
       ref={rootRef}
-      data-testid="scroll-expand-root"
       className={`scroll-expand ${useWindowScroll ? '' : 'scroll-expand--scroller'} ${className}`.trim()}
       style={style}
       {...rest}
     >
       <div ref={trackRef} className="scroll-expand__track">
         <div ref={stageRef} className="scroll-expand__stage">
-          <div ref={frameRef} data-testid="scroll-expand-frame" className="scroll-expand__frame">
+          <div ref={frameRef} className="scroll-expand__frame">
             {media}
             <div ref={scrimRef} className="scroll-expand__scrim" />
             {children ? (
@@ -305,3 +278,4 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
 };
 
 export default ScrollExpand;
+

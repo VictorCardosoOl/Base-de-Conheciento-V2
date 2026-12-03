@@ -2,9 +2,8 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { buildLoginRedirect } from '@/features/auth/redirect';
 
 /**
- * Checagem rápida (otimista) no proxy de borda do Next.js 16 antes de renderizar
- * rotas protegidas: sem cookie de access, redireciona diretamente para o login.
- * A validação criptográfica definitiva acontece no servidor via requireSession().
+ * Função utilitária para interceptação e teste de redirecionamento de login.
+ * A proteção definitiva é exercida no servidor via requireSession().
  */
 export function proxy(request: NextRequest) {
   const cookieName = process.env.AUTH_ACCESS_COOKIE_NAME;
@@ -15,9 +14,7 @@ export function proxy(request: NextRequest) {
   return NextResponse.next();
 }
 
-/** Alias para compatibilidade com a convenção clássica */
-export const middleware = proxy;
-
 export const config = {
   matcher: ['/admin', '/admin/:path*', '/conta', '/conta/:path*'],
 };
+

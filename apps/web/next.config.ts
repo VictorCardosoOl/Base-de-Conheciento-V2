@@ -35,6 +35,10 @@ const nextConfig: NextConfig = {
       { source: '/auth/:path*', destination: `${internalUrl}/auth/:path*` },
       // Avaliações, sugestões de correção e comentários (ADR-0015 do AuthService).
       { source: '/content/:path*', destination: `${internalUrl}/content/:path*` },
+      // Telemetria de eventos e métricas (B2B SaaS)
+      { source: '/telemetry/:path*', destination: `${internalUrl}/telemetry/:path*` },
+      // Artigos e Procedimentos persistidos no banco de dados
+      { source: '/articles-db/:path*', destination: `${internalUrl}/articles-db/:path*` },
     ];
   },
 };

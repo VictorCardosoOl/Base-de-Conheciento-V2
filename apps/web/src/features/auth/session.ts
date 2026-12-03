@@ -46,6 +46,8 @@ export interface CurrentUser {
   username: string;
   displayName: string;
   role: Role;
+  /** Multi-tenant: ID da empresa à qual o usuário pertence (null para Super Admin da plataforma). */
+  companyId?: string | null;
   /** Senha definida por um administrador: precisa ser trocada antes de qualquer área protegida. */
   mustChangePassword: boolean;
   /** Email confirmado. Ausente se o AuthService ainda não informa (versão anterior). */
@@ -177,6 +179,7 @@ export async function fetchCurrentUser(
     username: body.username,
     displayName: body.display_name,
     role: body.role,
+    companyId: typeof body.company_id === 'string' ? body.company_id : null,
     mustChangePassword: body.must_change_password,
     ...(typeof body.email_verified === 'boolean' ? { emailVerified: body.email_verified } : {}),
     ...(typeof body.has_password === 'boolean' ? { hasPassword: body.has_password } : {}),

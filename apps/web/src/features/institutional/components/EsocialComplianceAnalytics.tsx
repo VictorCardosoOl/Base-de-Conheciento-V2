@@ -112,7 +112,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
           <div
             role="group"
             aria-label="Período de análise"
-            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-hairline)] gap-1 max-w-full"
+            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-black/5  border border-[var(--border-hairline)] gap-1 max-w-full"
           >
             {(
               [
@@ -144,7 +144,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
           <div
             role="group"
             aria-label="Modo de visualização do gráfico"
-            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-black/5 dark:bg-white/5 border border-[var(--border-hairline)] gap-1 max-w-full"
+            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-black/5  border border-[var(--border-hairline)] gap-1 max-w-full"
           >
             {(
               [
@@ -198,7 +198,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                 className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
                   isSelected
                     ? 'bg-spectral-gradient text-white font-medium border-transparent shadow-sm'
-                    : 'bg-black/[0.02] dark:bg-white/[0.02] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                    : 'bg-black/[0.02]  border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {ev.label}
@@ -599,7 +599,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
             {/* Interactive Floating Tooltip */}
             {activeHoverData && (
               <div
-                className="absolute top-3 right-3 p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)]/95 dark:bg-zinc-900/95 shadow-lg text-xs space-y-1.5 min-w-[190px] pointer-events-none transition-all z-20 backdrop-blur-md"
+                className="absolute top-3 right-3 p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)]/95  shadow-lg text-xs space-y-1.5 min-w-[190px] pointer-events-none transition-all z-20 backdrop-blur-md"
               >
                 <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-1 text-[var(--text-muted)]">
                   <span className="font-semibold text-[var(--text-primary)]">
@@ -668,7 +668,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                       {entry.compliancePct.toFixed(1)}%
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-black/5 dark:bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-black/5  overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -696,8 +696,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   }
                   className={`w-full text-left py-3 px-3 transition-all cursor-pointer flex flex-col justify-center rounded-lg ${
                     isSelected
-                      ? 'bg-[#2E665A]/10 dark:bg-[#2E665A]/20 font-medium'
-                      : 'hover:bg-black/[0.02] dark:hover:bg-white/[0.02]'
+                      ? 'bg-[#2E665A]/10  font-medium'
+                      : 'hover:bg-black/[0.02] '
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">

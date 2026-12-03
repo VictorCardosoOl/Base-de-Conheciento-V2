@@ -119,7 +119,7 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar dúvida ou norma (ex: NR-15, S-2240, ruído, insalubridade)..."
               aria-label="Pesquisar perguntas frequentes"
-              className="w-full h-12 pl-11 pr-24 rounded-xl border border-[var(--border-hairline)] bg-black/[0.02] dark:bg-white/[0.03] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-editorial)] focus:bg-[var(--bg-paper)] transition-all shadow-xs"
+              className="w-full h-12 pl-11 pr-24 rounded-xl border border-[var(--border-hairline)] bg-black/[0.02]  text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent-editorial)] focus:bg-[var(--bg-paper)] transition-all shadow-xs"
             />
             <div className="absolute right-3 flex items-center gap-1.5">
               {searchQuery && (
@@ -127,7 +127,7 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Limpar pesquisa"
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/5  transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -136,7 +136,7 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
                 type="button"
                 onClick={onOpenCommandPalette}
                 title="Abrir índice completo (Ctrl+K)"
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-md bg-black/5 dark:bg-white/10 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-mono rounded-md bg-black/5  text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <span>Ctrl+K</span>
               </button>
@@ -163,7 +163,7 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
                   className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap cursor-pointer transition-all flex items-center gap-2 shrink-0 ${
                     isActive
                       ? 'bg-[var(--accent-editorial)] text-white shadow-xs font-semibold'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.03] dark:hover:bg-white/[0.03]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-black/[0.03] '
                   }`}
                 >
                   <span>{cat.label}</span>
@@ -171,7 +171,7 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
                     className={`font-mono text-[10px] px-1.5 py-0.5 rounded ${
                       isActive
                         ? 'bg-black/20 text-white'
-                        : 'bg-black/5 dark:bg-white/10 text-[var(--text-muted)]'
+                        : 'bg-black/5  text-[var(--text-muted)]'
                     }`}
                   >
                     {count}
@@ -301,7 +301,7 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
                       >
                         <div className="pt-4 space-y-4">
                           {/* Editorial Callout Quote */}
-                          <div className="p-4 border-l-2 border-[var(--accent-editorial)] bg-black/[0.02] dark:bg-white/[0.02] rounded-r-lg">
+                          <div className="p-4 border-l-2 border-[var(--accent-editorial)] bg-black/[0.02]  rounded-r-lg">
                             <p className="font-editorial italic text-base sm:text-lg text-[var(--text-primary)] leading-relaxed">
                               &ldquo;{item.editorialPullQuote}&rdquo;
                             </p>
@@ -336,8 +336,8 @@ export const FaqAccordionSection: React.FC<FaqAccordionSectionProps> = ({
                               >
                                 {isCopied ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                    <span className="text-emerald-700 dark:text-emerald-300 font-medium">Copiado</span>
+                                    <Check className="w-3.5 h-3.5 text-emerald-600 " />
+                                    <span className="text-emerald-700  font-medium">Copiado</span>
                                   </>
                                 ) : (
                                   <>

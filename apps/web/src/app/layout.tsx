@@ -1,4 +1,5 @@
 import '@/assets/styles/global.css';
+import '@/assets/styles/print.css';
 import { Metadata, Viewport } from 'next';
 import { ClientLayout } from '@/features/shell/components/ClientLayout';
 import { THEME_STORAGE_KEY } from '@/features/shell/theme-storage';
@@ -32,9 +33,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: 'Base SST | Padrão eSocial',
+  title: 'Base SST | Plataforma Corporativa de Procedimentos e eSocial',
   description:
-    'Guias oficiais, diretrizes e procedimentos consolidados de Saúde e Segurança do Trabalho. Pesquise fluxos, eventos do eSocial e regras de negócio.',
+    'SaaS B2B para governança de Saúde e Segurança do Trabalho: Procedimentos Operacionais Padrão (POP), eventos do eSocial (S-2210, S-2220, S-2240), gestão de conformidade e suporte pericial para empresas e consultorias.',
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',
@@ -43,9 +44,9 @@ export const metadata: Metadata = {
   },
   metadataBase: new URL('https://basesst.com.br'),
   openGraph: {
-    title: 'Base SST',
+    title: 'Base SST | Plataforma Corporativa SaaS',
     description:
-      'Respostas diretas e auditadas sobre SST e eSocial: eventos S-2210, S-2220 e S-2240, PGR, PCMSO, LTCAT e prazos legais.',
+      'Governança centralizada de procedimentos operacionais e conformidade eSocial para equipes técnicas e consultorias de SST.',
     type: 'website',
     siteName: 'Base SST',
     locale: 'pt_BR',
@@ -146,92 +147,28 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredDataGraph) }}
         />
         <script
-          id="aistudio-fetch-guard"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                try {
-                  var nativeFetch = window.fetch.bind(window);
-                  var origDefineProperty = Object.defineProperty;
-                  Object.defineProperty = function (obj, prop, descriptor) {
-                    if (
-                      obj === window &&
-                      prop === 'fetch' &&
-                      descriptor &&
-                      typeof descriptor.get === 'function'
-                    ) {
-                      var currentFetch = function (resource, options) {
-                        try {
-                          var urlStr =
-                            typeof resource === 'string'
-                              ? resource
-                              : resource instanceof URL
-                                ? resource.href
-                                : resource && typeof resource.url === 'string'
-                                  ? resource.url
-                                  : '';
-                          if (!urlStr || urlStr.indexOf('generativelanguage.googleapis.com') === -1) {
-                            return nativeFetch(resource, options);
-                          }
-                        } catch (err) {
-                          return nativeFetch(resource, options);
-                        }
-                        var shimFn = descriptor.get.call(window);
-                        return shimFn.apply(window, arguments);
-                      };
-                      return origDefineProperty.call(Object, obj, prop, {
-                        configurable: true,
-                        enumerable: true,
-                        get: function () {
-                          return currentFetch;
-                        },
-                        set: function (fn) {
-                          if (typeof fn === 'function') {
-                            currentFetch = fn;
-                          }
-                        },
-                      });
-                    }
-                    return origDefineProperty.apply(Object, arguments);
-                  };
-                  setTimeout(function () {
-                    try {
-                      var mc = new MessageChannel();
-                      var evt = new MessageEvent('message', {
-                        origin: 'https://aistudio.google.com',
-                        data: {
-                          type: 'bootstrap',
-                          urlPatterns: ['generativelanguage\\\\.googleapis\\\\.com'],
-                        },
-                        ports: [mc.port2],
-                      });
-                      window.dispatchEvent(evt);
-                    } catch (err) {}
-                  }, 60);
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-        <script
           id="theme-script"
           dangerouslySetInnerHTML={{
             __html: `
               (function () {
+                var path = window.location.pathname || '';
+                var isInstitutionalOrAuth = path === '' || path === '/' || path.startsWith('/login') || path.startsWith('/cadastro') || path.startsWith('/esqueci-senha') || path.startsWith('/redefinir-senha') || path.startsWith('/verificar-email');
                 var shouldBeDark = false;
-                try {
-                  var isDark = localStorage.getItem('${THEME_STORAGE_KEY}');
-                  if (isDark === 'true') {
-                    shouldBeDark = true;
-                  } else if (isDark === 'false') {
-                    shouldBeDark = false;
-                  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                    shouldBeDark = true;
-                  }
-                } catch (e) {
+                if (!isInstitutionalOrAuth) {
                   try {
-                    shouldBeDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                  } catch (err) {}
+                    var isDark = localStorage.getItem('${THEME_STORAGE_KEY}');
+                    if (isDark === 'true') {
+                      shouldBeDark = true;
+                    } else if (isDark === 'false') {
+                      shouldBeDark = false;
+                    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                      shouldBeDark = true;
+                    }
+                  } catch (e) {
+                    try {
+                      shouldBeDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    } catch (err) {}
+                  }
                 }
                 function applyTheme(dark) {
                   window.__SST_THEME_DARK__ = dark;

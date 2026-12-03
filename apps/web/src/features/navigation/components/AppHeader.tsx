@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { LogoMark } from '@/components/ui/Logo';
@@ -52,7 +52,7 @@ const APP_PILL_ITEMS: Array<PillNavItem & { category: Category | null }> = [
   },
   { label: 'Coletivo', href: '/artigos?category=Coletivo', category: Category.COLETIVO },
   { label: 'Tecnologia', href: '/artigos?category=Tecnologia', category: Category.TI },
-  { label: 'Sobre', href: '/sobre', category: Category.SOBRE },
+  { label: 'Sobre', href: '/', category: Category.SOBRE },
 ];
 
 /** Ícone com dica de vidro (mesmo padrão para todas as ações do cabeçalho). */
@@ -88,6 +88,8 @@ export function AppHeader({
   const drawerOpenRef = useRef(drawerOpen);
   const pathname = useSafePathname();
   const categoryParam = useSafeCategoryParam();
+  const [isManualCollapsed, setIsManualCollapsed] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     drawerOpenRef.current = drawerOpen;
@@ -138,12 +140,15 @@ export function AppHeader({
 
   const activeHref = useMemo(() => {
     if (pathname === '/sobre' || currentCategory === Category.SOBRE) {
-      return '/sobre';
+      return '/';
     }
     const activeCat = (categoryParam as Category | null) ?? currentCategory ?? null;
     if (activeCat) {
       const matched = APP_PILL_ITEMS.find((item) => item.category === activeCat);
       if (matched?.href) return matched.href;
+    }
+    if (pathname === '/') {
+      return currentCategory === Category.SOBRE ? '/' : '/artigos';
     }
     return '/artigos';
   }, [pathname, categoryParam, currentCategory]);
@@ -157,15 +162,25 @@ export function AppHeader({
       data-theme={isDarkMode ? 'dark' : 'light'}
       aria-label="Cabeçalho de navegação"
     >
-      <div className="app-header-left">
+      <div
+        className={`app-header-left ${isManualCollapsed ? 'is-collapsed' : ''}`}
+        data-collapsed={isManualCollapsed ? '' : undefined}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+      >
         <PillNav
           logo={<LogoMark size={22} className="app-header-brand-mark" />}
-          logoAlt="Início"
+          logoAlt={isManualCollapsed ? 'Expandir menu de módulos' : 'Recolher menu de módulos'}
           logoHref="/"
-          onLogoClick={onHome}
+          onLogoClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setIsManualCollapsed((prev) => !prev);
+          }}
           linkComponent={Link}
           items={APP_PILL_ITEMS}
           activeHref={activeHref}
+          hideBar={isManualCollapsed && !isHovered}
           onItemClick={(_item, index, event) => {
             const target = APP_PILL_ITEMS[index];
             if (target && onSelectCategory) {

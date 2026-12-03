@@ -31,7 +31,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   onSelectDossierCode,
 }) => {
   const handleCardSpotlightMove = useCardSpotlight(false);
-  const isAlabaster = themeMode === 'alabaster';
+  const isAlabaster = true;
   const fuzzyColor = isAlabaster ? '#16181A' : '#F2F0EB';
   const fuzzyGradient = isAlabaster
     ? ['#16181A', '#234F46', '#36586D']
@@ -56,7 +56,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
       <div className="relative z-10 w-full max-w-3xl mx-auto">
         <div
           onMouseMove={handleCardSpotlightMove}
-          className="mzia-frame rounded-3xl p-6 sm:p-12 lg:p-16 text-center space-y-6 sm:space-y-8"
+          className="mzia-frame rounded-xl p-6 sm:p-12 lg:p-16 text-center space-y-6 sm:space-y-8"
         >
           {/* Editorial Top Metadata */}
           <div className="inline-flex flex-wrap items-center justify-center gap-2 text-xs font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
@@ -74,16 +74,16 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
             <FuzzyText
               fontSize="clamp(4.75rem, 18vw, 9.5rem)"
               fontWeight={600}
-              fontFamily="Cormorant Garamond, Georgia, serif"
+              fontFamily="Playfair Display, Georgia, serif"
               color={fuzzyColor}
               gradient={fuzzyGradient}
-              baseIntensity={0.2}
-              hoverIntensity={0.6}
+              baseIntensity={0.14}
+              hoverIntensity={0.42}
               enableHover={true}
               glitchMode={true}
               glitchInterval={2400}
               glitchDuration={220}
-              fuzzRange={28}
+              fuzzRange={18}
             >
               404
             </FuzzyText>
@@ -104,7 +104,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({
             {attemptedPath && attemptedPath !== '/' && (
               <p className="text-xs font-tabular text-[var(--text-muted)] pt-1 break-all">
                 Endereço solicitado:{' '}
-                <code className="px-2 py-0.5 rounded bg-black/5 dark:bg-white/5 text-[var(--text-primary)]">
+                <code className="px-2 py-0.5 rounded bg-black/5  text-[var(--text-primary)]">
                   {attemptedPath}
                 </code>
               </p>

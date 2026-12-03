@@ -1,7 +1,7 @@
 "use client";
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { FilePenLine, FileText, MessageSquare, Plus, ShieldAlert, UserCheck, UserCircle, Users } from 'lucide-react';
+import { Building2, FilePenLine, FileText, MessageSquare, Plus, Shield, ShieldAlert, UserCheck, UserCircle, Users } from 'lucide-react';
 import { FAQ_DATA } from '@/features/articles/catalog';
 import { validityOf } from '@/features/articles/article-meta';
 import { LogoutButton } from '@/features/auth/components/LogoutButton';
@@ -11,15 +11,16 @@ import { Tabs, tabPanelProps } from '@/components/ui/Tabs';
 import { BarList, RingGauge } from '@/components/ui/glass/GlassMetrics';
 import { CorrectionsQueue } from './CorrectionsQueue';
 import { CommentsModeration } from './CommentsModeration';
+import { TelemetryAnalyticsView } from './TelemetryAnalyticsView';
 
-type Tab = 'corrections' | 'comments' | 'validity' | 'articles';
+type Tab = 'corrections' | 'comments' | 'validity' | 'articles' | 'analytics';
 
 /**
  * Painel de governança do conteúdo (editor e admin). Tudo o que aparece aqui é real:
  * sugestões e comentários vêm do servidor; validade e acervo, do catálogo publicado.
  * `canManageUsers` vem da página (papel confirmado no AuthService); o link é só navegação.
  */
-export function AdminDashboard({ canManageUsers = false }: { canManageUsers?: boolean }) {
+export function AdminDashboard({ canManageUsers = false, isSuperAdmin = false, companyId = null }: { canManageUsers?: boolean; isSuperAdmin?: boolean; companyId?: string | null }) {
     const [tab, setTab] = useState<Tab>('corrections');
     const [openCorrections, setOpenCorrections] = useState<number | null>(null);
     const [commentCount, setCommentCount] = useState<number | null>(null);
@@ -66,9 +67,19 @@ export function AdminDashboard({ canManageUsers = false }: { canManageUsers?: bo
                 </div>
                 <nav aria-label="Administração" className="flex flex-wrap gap-2">
                     {canManageUsers && (
-                        <ButtonLink href="/admin/usuarios" size="sm">
-                            <Users size={15} aria-hidden="true" /> Usuários
-                        </ButtonLink>
+                        <>
+                            {isSuperAdmin ? (
+                                <ButtonLink href="/admin/empresas" size="sm">
+                                    <Building2 size={15} aria-hidden="true" /> Empresas
+                                </ButtonLink>
+                            ) : null}
+                            <ButtonLink href={companyId ? `/admin/usuarios?company=${companyId}` : "/admin/usuarios"} size="sm">
+                                <Users size={15} aria-hidden="true" /> {isSuperAdmin ? "Usuários Globais" : "Colaboradores"}
+                            </ButtonLink>
+                            <ButtonLink href={companyId ? `/admin/cargos?company=${companyId}` : "/admin/cargos"} size="sm">
+                                <Shield size={15} aria-hidden="true" /> Perfis & Permissões
+                            </ButtonLink>
+                        </>
                     )}
                     <ButtonLink href="/admin/solicitacoes" size="sm">
                         <UserCheck size={15} aria-hidden="true" /> Solicitações
@@ -124,12 +135,19 @@ export function AdminDashboard({ canManageUsers = false }: { canManageUsers?: bo
                 value={tab}
                 onChange={setTab}
                 items={[
+                    { id: 'analytics', label: isSuperAdmin ? 'Métricas da Carteira' : 'Adoção e Telemetria' },
                     { id: 'corrections', label: 'Sugestões de correção', count: openCorrections ?? undefined },
                     { id: 'comments', label: 'Comentários', count: commentCount ?? undefined },
                     { id: 'validity', label: 'Validade', count: audit.length },
                     { id: 'articles', label: 'Artigos', count: FAQ_DATA.length },
                 ]}
             />
+
+            {tab === 'analytics' && (
+                <div {...tabPanelProps('admin', 'analytics')} className="space-y-4">
+                    <TelemetryAnalyticsView isSuperAdmin={isSuperAdmin} companyId={companyId} />
+                </div>
+            )}
 
             {/* As filas montam uma vez (contagens nos indicadores) e ficam ocultas fora da aba. */}
             <div {...tabPanelProps('admin', 'corrections')} hidden={tab !== 'corrections'}>

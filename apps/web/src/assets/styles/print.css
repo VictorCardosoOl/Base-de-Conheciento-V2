@@ -1,0 +1,113 @@
+/* ==========================================================================
+   FOLHA DE ESTILO PARA IMPRESSÃO E EXPORTAÇÃO EM PDF (A4 CORPORATIVO)
+   Base de Conhecimento e POPs de SST
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm 15mm 18mm 15mm;
+  }
+
+  /* Oculta barras de navegação, cabeçalhos do site, rodapés, botões e widgets */
+  header,
+  footer,
+  nav,
+  aside,
+  .no-print,
+  [role="progressbar"],
+  [role="toolbar"],
+  button,
+  .ui-btn,
+  .glass-dock,
+  .fixed,
+  .sticky {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #1a1a1a !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  }
+
+  article {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Cabeçalho timbrado técnico na impressão */
+  .print-header {
+    display: block !important;
+    border-bottom: 2pt solid #104230;
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+  }
+
+  .print-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .print-title {
+    font-size: 16pt !important;
+    font-weight: 700 !important;
+    color: #104230 !important;
+    margin-bottom: 6px !important;
+  }
+
+  .print-meta {
+    font-size: 9pt !important;
+    color: #555555 !important;
+    display: flex;
+    gap: 15px;
+  }
+
+  /* Quebras de página controladas */
+  h1, h2, h3 {
+    page-break-after: avoid;
+    color: #104230 !important;
+  }
+
+  table, figure, pre, blockquote {
+    page-break-inside: avoid;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    margin: 15px 0 !important;
+  }
+
+  th, td {
+    border: 1px solid #cccccc !important;
+    padding: 6px 10px !important;
+    font-size: 9.5pt !important;
+  }
+
+  th {
+    background-color: #f4f6f5 !important;
+    font-weight: bold !important;
+  }
+
+  /* Rodapé do documento para conformidade e auditoria */
+  .print-footer {
+    display: block !important;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid #e0e0e0;
+    padding-top: 4px;
+    font-size: 8pt;
+    color: #777777;
+    text-align: right;
+  }
+}
+

@@ -17,5 +17,11 @@ export default async function AdminPage({
     '/admin',
     await searchParams
   );
-  return <AdminDashboard canManageUsers={user.role === 'admin'} />;
+  return (
+    <AdminDashboard
+      canManageUsers={user.role === 'admin'}
+      isSuperAdmin={user.role === 'admin' && !user.companyId}
+      companyId={user.companyId ?? null}
+    />
+  );
 }

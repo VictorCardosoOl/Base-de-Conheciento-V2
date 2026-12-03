@@ -150,7 +150,7 @@ describe('AppHeader', () => {
     expect(screen.getByRole('link', { name: 'GRO & PGR' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ativar modo escuro' }).getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByRole('link', { name: 'Minha Lista (2 itens salvos)' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Início' }).getAttribute('href')).toBe('/');
+    expect(screen.getByRole('link', { name: 'Recolher menu de módulos' }).getAttribute('href')).toBe('/');
 
     rerender(
       <AppHeader

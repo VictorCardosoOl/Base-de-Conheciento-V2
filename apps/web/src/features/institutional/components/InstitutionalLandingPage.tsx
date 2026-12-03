@@ -22,12 +22,12 @@ import {
   BookOpen,
 } from 'lucide-react';
 import { InstitutionalNavbar } from './InstitutionalNavbar';
+import ScrollExpand from './ScrollExpand';
 import { CommandPaletteModal } from './CommandPaletteModal';
 import { FaqAccordionSection } from './FaqAccordionSection';
 import { NormativeDossierDrawer } from './NormativeDossierDrawer';
 import { InstitutionalFooter } from './InstitutionalFooter';
 import { EsocialComplianceAnalytics } from './EsocialComplianceAnalytics';
-import ScrollExpand from './ScrollExpand';
 import ScrollStack, { ScrollStackItem } from './ScrollStack';
 import { NotFoundPage } from './NotFoundPage';
 import { SplitTextReveal, MagneticWrapper } from './AwwwardsMotion';
@@ -36,14 +36,12 @@ import {
   calculateOccupationalAddition,
   SECTION_GSAP_CHOREOGRAPHIES,
   getHeroPlateDivergenceVector,
-  ARCHITECTURE_SCROLL_EXPAND_PLATES,
   isValidCorporateEmail,
   sanitizeTextInput,
   resolveInstitutionalRoute,
 } from '../utils/sstCalculations';
 import {
   ESOCIAL_EVENTS,
-  GLEAM_ESSAYS,
   MZIA_PILLARS,
   RESEARCH_MATRIX_12,
   FOUNDATION_THESES,
@@ -61,7 +59,6 @@ ScrollTrigger.config({ ignoreMobileResize: true });
 const ACTIVE_SECTION_IDS = [
   'hero',
   'ideia',
-  'ensaio',
   'modulos',
   'tecnologia',
   'criadores',
@@ -77,16 +74,13 @@ export const InstitutionalLandingPage: React.FC = () => {
   const heroMetaRightRef = useRef<HTMLDivElement>(null);
   const [activeSection, setActiveSection] = useState('hero');
   const { isDarkMode, setIsDarkMode } = useThemePreference();
-  const themeMode: 'alabaster' | 'noir' = isDarkMode ? 'noir' : 'alabaster';
+  const themeMode: 'alabaster' = 'alabaster';
   const [reducedMotion, setReducedMotion] = useState(false);
 
   // Hero Interactive Plate & Monograph States
-  const [archPlateIdx, setArchPlateIdx] = useState(0);
   const [activeDossierCode, setActiveDossierCode] = useState<string | null>(null);
 
   // Gleam Editorial Essay Carousel State
-  const [essayIndex, setEssayIndex] = useState(0);
-  const [essayPhotoIdx, setEssayPhotoIdx] = useState(0);
 
   // MZIA Interactive Console States
   const [activeLabTab, setActiveLabTab] = useState<NormativeLabTabId>('esocial');
@@ -251,108 +245,52 @@ export const InstitutionalLandingPage: React.FC = () => {
   }, []);
 
   // ===========================================================================
-  // GSAP + SCROLLTRIGGER DISTINCT CHOREOGRAPHY PER SECTION (7 UNIQUE ARCHETYPES)
+  // GSAP + SCROLLTRIGGER COHESIVE EDITORIAL CHOREOGRAPHY
   // ===========================================================================
   useEffect(() => {
     if (reducedMotion) return;
 
     const ctx = gsap.context(() => {
-      // -----------------------------------------------------------------------
-      // 1. SEÇÃO I — HERO ("BANGRAIN SURYA" EDITORIAL TYPOGRAPHY & HORIZON BANNER):
-      //    Archetype: Horizon Aperture Unfold + Full-Bleed Atmospheric Scrub
-      // -----------------------------------------------------------------------
-      const heroMetaCols = gsap.utils.toArray<HTMLElement>('.gsap-hero-meta-col');
-      if (heroMetaCols.length > 0) {
-        gsap.fromTo(
-          heroMetaCols,
-          { y: 14, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 1.05,
-            stagger: 0.1,
-            delay: 0.18,
-            ease: 'power3.out',
-          }
-        );
-
-        heroMetaCols.forEach((col, i) => {
-          const vec = getHeroPlateDivergenceVector(i);
-          gsap.fromTo(
-            col,
-            { x: 0 },
-            {
-              x: vec.x * 0.25,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: '#hero',
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 1.45,
-              },
-            }
-          );
-        });
-      }
-
+      // 1. SEÇÃO I — HERO HORIZON BANNER:
+      //    Subtle aperture reveal + gentle vertical image scrub
       gsap.fromTo(
         '.gsap-hero-horizon-wrap',
-        { clipPath: 'inset(12% 0% 0% 0%)', opacity: 0.85 },
+        { clipPath: 'inset(6% 0% 0% 0%)', opacity: 0.9 },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
           opacity: 1,
-          duration: 1.25,
+          duration: 1.1,
           ease: 'expo.out',
         }
       );
 
       gsap.fromTo(
         '.gsap-hero-horizon-img',
-        { scale: 1.1, yPercent: -3 },
+        { scale: 1.06, yPercent: -2 },
         {
           scale: 1,
-          yPercent: 4,
+          yPercent: 3,
           ease: 'none',
           scrollTrigger: {
             trigger: '#hero',
             start: 'top top',
             end: 'bottom top',
-            scrub: 1.5,
+            scrub: 1.2,
           },
         }
       );
 
-      // -----------------------------------------------------------------------
-      // 2. SEÇÃO II — A IDEIA ("QUIET REFINEMENT" & "SHAYE"):
-      //    Archetype: Alternating Left/Right Hairline Draw + Orthogonal Curtain Clip-Path Wipe
-      // -----------------------------------------------------------------------
-      gsap.utils.toArray<HTMLElement>('.gsap-foundation-line').forEach((line, idx) => {
-        gsap.fromTo(
-          line,
-          {
-            scaleX: 0,
-            transformOrigin: idx % 2 === 0 ? 'left center' : 'right center',
-          },
-          {
-            scaleX: 1,
-            duration: 1.3,
-            ease: 'expo.out',
-            scrollTrigger: {
-              trigger: line,
-              start: 'top 90%',
-            },
-          }
-        );
-      });
-
-      gsap.utils.toArray<HTMLElement>('.gsap-foundation-row').forEach((row, idx) => {
+      // 2. SEÇÃO II — A IDEIA (Pilares Operacionais):
+      //    Clean vertical rise stagger on foundation rows
+      gsap.utils.toArray<HTMLElement>('.gsap-foundation-item').forEach((row, idx) => {
         gsap.fromTo(
           row,
-          { x: idx % 2 === 0 ? -28 : 28, opacity: 0 },
+          { y: 14, opacity: 0 },
           {
-            x: 0,
+            y: 0,
             opacity: 1,
-            duration: 1.05,
+            duration: 0.65,
+            delay: idx * 0.06,
             ease: 'power3.out',
             scrollTrigger: {
               trigger: row,
@@ -362,60 +300,29 @@ export const InstitutionalLandingPage: React.FC = () => {
         );
       });
 
-      // -----------------------------------------------------------------------
-      // 3. SEÇÃO III — CADERNO EDITORIAL ABERTO ("GLEAM*"):
-      //    Archetype: Open Editorial Counter-Glide + <ScrollExpand useWindowScroll />
-      // -----------------------------------------------------------------------
-      gsap.fromTo(
-        '.gsap-gleam-bar',
-        { scaleX: 0, transformOrigin: 'left center' },
-        {
-          scaleX: 1,
-          duration: 1.25,
-          ease: 'expo.out',
-          scrollTrigger: {
-            trigger: '#ensaio',
-            start: 'top 78%',
-          },
-        }
-      );
-
-      // -----------------------------------------------------------------------
-      // 4. SEÇÃO IV — OS 4 DOMÍNIOS (<ScrollStack /> FULL-BLEED BANNERS):
-      //    Handled via GPU-composited <ScrollStack useWindowScroll />
-      // -----------------------------------------------------------------------
-
-      // -----------------------------------------------------------------------
-      // 5. SEÇÃO V — ENGENHARIA & MATRIZ:
-      //    Archetype: 2D Center-Out Geometric Grid Wave
-      // -----------------------------------------------------------------------
+      // 3. SEÇÃO V — ENGENHARIA & MATRIZ:
+      //    Sequential vertical editorial reveal (replaces artificial center-out zoom)
       gsap.fromTo(
         '.gsap-research-tile',
-        { scale: 0.94, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
-          scale: 1,
+          y: 0,
           opacity: 1,
-          duration: 0.75,
-          stagger: {
-            amount: 0.5,
-            grid: [3, 4],
-            from: 'center',
-          },
+          duration: 0.6,
+          stagger: 0.035,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.gsap-research-grid',
-            start: 'top 84%',
+            start: 'top 86%',
           },
         }
       );
 
-      // -----------------------------------------------------------------------
-      // 6. SEÇÃO VI — SOBRE & OS CRIADORES (GUILHERME & VICTOR):
-      //    Archetype: Panoramic Aperture Clip-Path Expansion + Strip Sweep
-      // -----------------------------------------------------------------------
+      // 4. SEÇÃO VI — SOBRE & OS CRIADORES:
+      //    Gentle panoramic frame reveal + vertical card stagger
       gsap.fromTo(
         '.gsap-etienne-frame',
-        { clipPath: 'inset(6% 4% 6% 4%)' },
+        { clipPath: 'inset(4% 2% 4% 2%)' },
         {
           clipPath: 'inset(0% 0% 0% 0%)',
           ease: 'none',
@@ -423,35 +330,35 @@ export const InstitutionalLandingPage: React.FC = () => {
             trigger: '#criadores',
             start: 'top 85%',
             end: 'center center',
-            scrub: 1.45,
+            scrub: 1.2,
           },
         }
       );
 
       gsap.fromTo(
         '.gsap-etienne-photo',
-        { scale: 1.1, yPercent: -3 },
+        { scale: 1.06, yPercent: -2 },
         {
           scale: 1,
-          yPercent: 3,
+          yPercent: 2,
           ease: 'none',
           scrollTrigger: {
             trigger: '#criadores',
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 1.45,
+            scrub: 1.2,
           },
         }
       );
 
       gsap.fromTo(
         '.gsap-etienne-col',
-        { x: -24, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
-          x: 0,
+          y: 0,
           opacity: 1,
-          duration: 0.95,
-          stagger: 0.14,
+          duration: 0.7,
+          stagger: 0.08,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '.gsap-etienne-strip',
@@ -460,69 +367,20 @@ export const InstitutionalLandingPage: React.FC = () => {
         }
       );
 
-      // -----------------------------------------------------------------------
-      // SEÇÃO PERGUNTAS FREQUENTES ("FAQ" CADERNO DE DÚVIDAS):
-      //    Archetype: Editorial Column Glide + Cascading Accordion Row Stagger
-      // -----------------------------------------------------------------------
+      // 5. SEÇÃO VII — CREDENCIAMENTO & DIÁLOGO ("SOBRE"):
+      //    Cohesive vertical editorial reveal + sequential hairline draw
       gsap.fromTo(
-        '.gsap-faq-left',
-        { y: 18 },
+        ['.gsap-sobre-left', '.gsap-sobre-right'],
+        { y: 18, opacity: 0 },
         {
           y: 0,
-          duration: 0.95,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#faq',
-            start: 'top 92%',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.gsap-faq-row',
-        { y: 14 },
-        {
-          y: 0,
-          duration: 0.75,
-          stagger: 0.06,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#faq',
-            start: 'top 92%',
-          },
-        }
-      );
-
-      // -----------------------------------------------------------------------
-      // 7. SEÇÃO VII — CREDENCIAMENTO & DIÁLOGO ("SOBRE"):
-      //    Archetype: Split-Axis Horizontal Convergence + Sequential Blueprint Line Draw
-      // -----------------------------------------------------------------------
-      gsap.fromTo(
-        '.gsap-sobre-left',
-        { x: -42, opacity: 0 },
-        {
-          x: 0,
           opacity: 1,
-          duration: 1.1,
+          duration: 0.8,
+          stagger: 0.1,
           ease: 'power3.out',
           scrollTrigger: {
             trigger: '#sobre',
-            start: 'top 82%',
-          },
-        }
-      );
-
-      gsap.fromTo(
-        '.gsap-sobre-right',
-        { x: 42, opacity: 0 },
-        {
-          x: 0,
-          opacity: 1,
-          duration: 1.1,
-          ease: 'power3.out',
-          scrollTrigger: {
-            trigger: '#sobre',
-            start: 'top 82%',
+            start: 'top 84%',
           },
         }
       );
@@ -533,16 +391,17 @@ export const InstitutionalLandingPage: React.FC = () => {
           { scaleX: 0, transformOrigin: 'left center' },
           {
             scaleX: 1,
-            duration: 1.05,
-            delay: 0.15 + idx * 0.14,
+            duration: 0.85,
+            delay: 0.1 + idx * 0.1,
             ease: 'expo.out',
             scrollTrigger: {
               trigger: '#sobre',
-              start: 'top 78%',
+              start: 'top 80%',
             },
           }
         );
       });
+
       const refreshTimer = window.setTimeout(() => {
         ScrollTrigger.refresh();
       }, 280);
@@ -555,18 +414,7 @@ export const InstitutionalLandingPage: React.FC = () => {
     return () => ctx.revert();
   }, [reducedMotion]);
 
-  // Smooth GSAP Editorial Spread Transition when switching Cadernos (#ensaio)
-  useEffect(() => {
-    if (reducedMotion || !pageRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        '.gsap-gleam-essay-content',
-        { opacity: 0.45 },
-        { opacity: 1, duration: 0.55, ease: 'power3.out', overwrite: 'auto' }
-      );
-    }, pageRef);
-    return () => ctx.revert();
-  }, [essayIndex, reducedMotion]);
+
 
   // Smooth GSAP Laboratory Transition when switching Normative Lab tabs
   useEffect(() => {
@@ -581,73 +429,24 @@ export const InstitutionalLandingPage: React.FC = () => {
     return () => ctx.revert();
   }, [activeLabTab, selectedEvent, reducedMotion]);
 
-  const heroRafRef = useRef<number | null>(null);
   const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     if (reducedMotion) return;
-    if (heroRafRef.current) return;
     const el = e.currentTarget;
-    const clientX = e.clientX;
-    const clientY = e.clientY;
-    heroRafRef.current = requestAnimationFrame(() => {
-      heroRafRef.current = null;
-      const rect = el.getBoundingClientRect();
-      const normX = Number((((clientX - rect.left) / rect.width) * 2 - 1).toFixed(3));
-      const normY = Number((((clientY - rect.top) / rect.height) * 2 - 1).toFixed(3));
-
-      const headlineOffset = calculateParallaxOffset(normX, normY, 0.32, false);
-      const p1Offset = calculateParallaxOffset(normX, normY, -0.85, false);
-      const p2Offset = calculateParallaxOffset(normX, normY, 0.65, false);
-
-      el.setAttribute('data-parallax-x', String(headlineOffset.x));
-      el.setAttribute('data-parallax-y', String(headlineOffset.y));
-
-      if (heroHeadlineLayerRef.current) {
-        gsap.to(heroHeadlineLayerRef.current, {
-          x: headlineOffset.x,
-          y: headlineOffset.y,
-          duration: 0.65,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-      if (heroMetaLeftRef.current) {
-        gsap.to(heroMetaLeftRef.current, {
-          x: p1Offset.x * 0.25,
-          y: p1Offset.y * 0.25,
-          duration: 0.75,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-      if (heroMetaRightRef.current) {
-        gsap.to(heroMetaRightRef.current, {
-          x: p2Offset.x * 0.25,
-          y: p2Offset.y * 0.25,
-          duration: 0.75,
-          ease: 'power3.out',
-          overwrite: 'auto',
-        });
-      }
-    });
+    const rect = el.getBoundingClientRect();
+    const normX = Number((((e.clientX - rect.left) / (rect.width || 1)) * 2 - 1).toFixed(3));
+    const normY = Number((((e.clientY - rect.top) / (rect.height || 1)) * 2 - 1).toFixed(3));
+    const headlineOffset = calculateParallaxOffset(normX, normY, 0.12, false);
+    el.setAttribute('data-parallax-x', String(headlineOffset.x));
+    el.setAttribute('data-parallax-y', String(headlineOffset.y));
   };
 
   const handleHeroMouseLeave = (e: React.MouseEvent<HTMLElement>) => {
     e.currentTarget.setAttribute('data-parallax-x', '0');
     e.currentTarget.setAttribute('data-parallax-y', '0');
-    if (heroHeadlineLayerRef.current) {
-      gsap.to(heroHeadlineLayerRef.current, { x: 0, y: 0, duration: 0.65, ease: 'power3.out', overwrite: 'auto' });
-    }
-    if (heroMetaLeftRef.current) {
-      gsap.to(heroMetaLeftRef.current, { x: 0, y: 0, duration: 0.75, ease: 'power3.out', overwrite: 'auto' });
-    }
-    if (heroMetaRightRef.current) {
-      gsap.to(heroMetaRightRef.current, { x: 0, y: 0, duration: 0.75, ease: 'power3.out', overwrite: 'auto' });
-    }
   };
 
   const additionCalc = calculateOccupationalAddition(baseSalary, insalGrade);
   const activeEvtData = ESOCIAL_EVENTS[selectedEvent];
-  const currentEssay = GLEAM_ESSAYS[essayIndex];
 
   const handleOpenLogin = () => {
     router.push('/login');
@@ -756,9 +555,12 @@ export const InstitutionalLandingPage: React.FC = () => {
               data-testid="hero-typography-parallax"
               className="my-auto text-center max-w-5xl 2xl:max-w-6xl 3xl:max-w-7xl mx-auto py-5 sm:py-6 will-change-transform"
             >
+              <div className="mb-4 inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.2em] text-[var(--accent-ochre)]">
+                <span>Engenharia de Segurança &middot; Conformidade eSocial S-1.3</span>
+              </div>
               <h1
                 aria-label="CONSTRUÍMOS BASES QUE VÃO MUITO ALÉM DA FORMA LEGAL"
-                className="flex flex-col items-center justify-center gap-1.5 sm:gap-2 text-[clamp(1.75rem,5.2vw,4.5rem)] font-normal tracking-[-0.03em] uppercase text-[var(--text-primary)] leading-[1.08]"
+                className="font-editorial flex flex-col items-center justify-center gap-1 sm:gap-1.5 text-[clamp(2.15rem,5.4vw,4.75rem)] font-normal tracking-[-0.025em] text-[var(--text-primary)] leading-[1.06]"
               >
                 {/* Line 1: CONSTRUÍMOS BASES */}
                 <span className="block">
@@ -805,12 +607,18 @@ export const InstitutionalLandingPage: React.FC = () => {
               {/* Direct Navigation Action Row */}
               <div className="mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3">
                 <Link
-                  href="/artigos"
+                  href="/login"
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--accent-editorial)] text-white hover:opacity-95 shadow-sm transition-all cursor-pointer"
                 >
                   <BookOpen className="w-4 h-4" />
-                  <span>Explorar Catálogo de Artigos</span>
+                  <span>Acessar Plataforma Corporativa</span>
                   <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="#faq"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-xs sm:text-sm font-medium border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-editorial)] transition-all cursor-pointer"
+                >
+                  <span>Conhecer os Módulos</span>
                 </Link>
               </div>
             </div>
@@ -845,495 +653,110 @@ export const InstitutionalLandingPage: React.FC = () => {
         </section>
 
         {/* ===================================================================== */}
-        {/* SEÇÃO II — ARQUITETURA DO PROJETO (SCROLL EXPAND + HOVER LEGEND)      */}
+        {/* SEÇÃO II — DE PROCESSOS DISPERSOS A UMA BASE AUDITÁVEL               */}
         {/* ===================================================================== */}
         <section
           id="ideia"
           data-gsap-archetype={SECTION_GSAP_CHOREOGRAPHIES.ideia.archetype}
-          className="relative border-b border-[var(--border-hairline)] mesh-gradient-bento pt-24 lg:pt-36 2xl:pt-44 3xl:pt-56 4xl:pt-64"
+          className="relative border-b border-[var(--border-hairline)] mesh-gradient-bento pt-20 lg:pt-28 2xl:pt-36"
         >
-          {/* Ambient Chromatic Orbs for Frosted Glass Refraction */}
+          {/* Ambient Chromatic Orbs */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="ambient-glass-orb-sage absolute top-28 right-[14%] w-[460px] h-[460px] rounded-full" />
             <div className="ambient-glass-orb-fjord absolute bottom-20 left-[10%] w-[520px] h-[520px] rounded-full" />
           </div>
 
-          <div className="relative z-10 w-full max-w-[1920px] 3xl:max-w-[2200px] 4xl:max-w-[2560px] mx-auto px-6 sm:px-10 lg:px-16 2xl:px-24 3xl:px-32 4xl:px-44 pb-20 lg:pb-32 2xl:pb-40 3xl:pb-48 4xl:pb-56">
-            {/* Open Editorial Layout: Generous Breathing Room, Elevated Typography & Borderless Flow */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 lg:gap-20 2xl:gap-28 items-start">
-              {/* Left Column: Expanded Manifesto Statement */}
-              <div className="lg:col-span-5 space-y-8">
-                <div className="space-y-5">
-                  <span className="text-xs font-mono uppercase tracking-[0.25em] text-[var(--accent-ochre)] block">
-                    Origem Real &middot; Da Equipe para a Equipe
-                  </span>
+          <div className="relative z-10 w-full max-w-[1920px] 3xl:max-w-[2200px] 4xl:max-w-[2560px] mx-auto px-6 sm:px-10 lg:px-16 2xl:px-24 pb-14 lg:pb-18">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+              {/* Coluna Esquerda: Texto Conciso e Objetivo */}
+              <div className="lg:col-span-5 space-y-5">
+                <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-ochre)] block font-semibold">
+                  Origem Prática &middot; Da Equipe para a Equipe
+                </span>
 
-                  <SplitTextReveal
-                    as="h2"
-                    text="De processos dispersos a uma base"
-                    highlightText="viva e auditável."
-                    className="font-editorial text-4xl sm:text-5xl lg:text-[3.5rem] font-normal text-[var(--text-primary)] leading-[1.08] max-w-xl"
-                  />
-                </div>
+                <SplitTextReveal
+                  as="h2"
+                  text="De processos dispersos a uma base"
+                  highlightText="viva e auditável."
+                  className="font-editorial text-3xl sm:text-4xl lg:text-[2.85rem] font-normal text-[var(--text-primary)] leading-[1.12]"
+                />
 
-                <div className="space-y-5 text-base sm:text-lg text-[var(--text-secondary)] leading-[1.75] max-w-prose">
-                  <p>
-                    A Base SST nasceu dentro de uma equipe operacional de Saúde e
-                    Segurança do Trabalho e eSocial. Antes, fluxos de sistemas, tratativas de
-                    protocolos e regras de eventos eram repassados apenas verbalmente, gerando ruído
-                    de comunicação, respostas divergentes e demora no treinamento de novos colegas.
-                  </p>
-                  <p className="font-editorial italic text-xl sm:text-2xl text-[var(--text-primary)] leading-relaxed pt-2 border-l-2 border-[var(--accent-ochre)] pl-5 my-4">
-                    &ldquo;Reunimos todo o conhecimento operacional da equipe em um portal único de
-                    consulta rápida, com busca tolerante a erros, leitura focada e ciclo de revisão
-                    a cada 12 meses.&rdquo;
+                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+                  Substituímos o repasse verbal e regras fragmentadas por procedimentos padronizados, com busca instantânea e ciclo anual de revisão técnica.
+                </p>
+
+                <div className="border-l-2 border-[var(--accent-ochre)] pl-4 py-1">
+                  <p className="font-editorial italic text-base sm:text-lg text-[var(--text-primary)] leading-snug">
+                    Consulta rápida de eventos eSocial, modelos de PGR/PCMSO e prazos legais em um só ambiente.
                   </p>
                 </div>
               </div>
 
-              {/* Right Column: Borderless, Spacious Editorial Principles (1 to 5) */}
-              <div className="lg:col-span-7 divide-y divide-[var(--border-hairline)] pt-2 lg:pt-0">
-                {FOUNDATION_THESES.map((item) => {
-                  return (
-                    <div
-                      key={item.num}
-                      onClick={() => {
-                        setActiveDossierCode(item.dossierCode);
-                      }}
-                      className="group py-6 sm:py-7 first:pt-0 last:pb-0 cursor-pointer transition-colors"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 sm:gap-6">
-                        <div className="flex items-baseline gap-4">
-                          <span className="font-editorial text-2xl sm:text-3xl font-light text-[var(--accent-ochre)] shrink-0">
-                            {item.num}
-                          </span>
-                          <div className="space-y-1.5">
-                            <span className="text-xs font-mono tracking-widest uppercase text-[var(--text-muted)] block">
-                              {item.domain}
-                            </span>
-                            <p className="font-editorial text-xl sm:text-2xl text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent-ochre)] transition-colors">
-                              {item.thesis}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 self-end sm:self-auto transition-colors">
-                          <span className="font-mono">{item.dossierCode}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+              {/* Coluna Direita: Pilares Diretos e Resumidos */}
+              <div className="lg:col-span-7 divide-y divide-[var(--border-hairline)]">
+                {FOUNDATION_THESES.slice(0, 4).map((item) => (
+                  <div
+                    key={item.num}
+                    onClick={() => setActiveDossierCode(item.dossierCode)}
+                    className="gsap-foundation-item group py-4 first:pt-0 last:pb-0 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-baseline justify-between gap-4">
+                      <div className="flex items-baseline gap-3">
+                        <span className="font-editorial text-lg sm:text-xl font-light text-[var(--accent-ochre)] shrink-0">
+                          {item.num}
                         </span>
+                        <div>
+                          <span className="text-[10px] font-mono tracking-wider uppercase text-[var(--text-muted)] block">
+                            {item.domain}
+                          </span>
+                          <p className="font-editorial text-base sm:text-lg text-[var(--text-primary)] leading-snug group-hover:text-[var(--accent-ochre)] transition-colors">
+                            {item.thesis}
+                          </p>
+                        </div>
                       </div>
+
+                      <span className="inline-flex items-center gap-1 text-xs font-mono text-[var(--text-muted)] group-hover:text-[var(--text-primary)] shrink-0 transition-colors">
+                        <span>{item.dossierCode}</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                      </span>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Part B: React Bits <ScrollExpand /> Full-Stage Architectural Media */}
+          {/* Integração ScrollExpand React Bits: Palco Imersivo com Role para Expandir */}
           <div className="relative z-10 w-full">
             <ScrollExpand
-              src={ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].src}
-              alt={ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].alt}
-              title={ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].title}
+              src="/assets/aistudio/consultoria-auditoria-sst_fd37d9f7.webp"
+              alt="Auditoria e padronização operacional de processos em SST"
+              title="Operação eSocial em Padrão Auditável"
               scrollHint="Role para expandir"
-              startWidth={42}
-              startHeight={58}
-              startRadius={24}
+              startWidth={40}
+              startHeight={56}
+              startRadius={20}
               endRadius={0}
-              mediaZoom={1.35}
-              scrollDistance={1.2}
-              holdDistance={0.35}
+              mediaZoom={1.3}
+              scrollDistance={1.1}
+              holdDistance={0.25}
               smoothing={0.1}
-              overlayScrim={0.45}
+              overlayScrim={0.5}
               useWindowScroll
             >
-              <div className="max-w-3xl mx-auto px-6 space-y-5">
-                <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 font-tabular text-[11px] uppercase tracking-[0.2em] text-white/90">
-                  <span>{ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].code}</span>
-                  <span aria-hidden="true" className="text-[#68B2A0]">
-                    ·
-                  </span>
-                  <span>{ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].normativeAnchor}</span>
+              <div className="max-w-2xl mx-auto px-6 text-center space-y-4">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-[11px] font-mono tracking-widest text-white uppercase">
+                  NR-01 &middot; S-2210 &middot; S-2220 &middot; S-2240
                 </span>
-
-                <h2 className="font-editorial text-3xl sm:text-5xl 2xl:text-6xl font-normal text-white leading-[1.08] tracking-tight">
-                  {ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].title}
-                </h2>
-
-                <p className="text-sm sm:text-base text-white/90 max-w-2xl mx-auto leading-relaxed">
-                  {ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].subtitle}{' '}
-                  {ARCHITECTURE_SCROLL_EXPAND_PLATES[archPlateIdx].footerLegendText}
+                <h3 className="font-editorial text-2xl sm:text-4xl text-white font-normal leading-tight">
+                  Toda a rotina operacional em um acervo homologado
+                </h3>
+                <p className="text-xs sm:text-sm text-white/90 max-w-lg mx-auto leading-relaxed">
+                  Fluxos validados para mensageria, eventos previdenciários e resposta rápida a fiscalizações trabalhistas.
                 </p>
-
-                {/* Interactive Plate Selector inside the Expanded Stage */}
-                <div className="pt-2 flex flex-wrap items-center justify-center gap-2">
-                  {ARCHITECTURE_SCROLL_EXPAND_PLATES.map((plate, idx) => {
-                    const isSelected = archPlateIdx === idx;
-                    return (
-                      <button
-                        key={plate.id}
-                        type="button"
-                        onClick={() => setArchPlateIdx(idx)}
-                        className={`min-h-[44px] px-4 py-2 rounded-full text-xs font-tabular transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-white text-[#11151A] font-medium shadow-md'
-                            : 'bg-[#0B0F14]/65 hover:bg-[#0B0F14]/85 text-white/80 hover:text-white border border-white/15 backdrop-blur-md'
-                        }`}
-                      >
-                        {plate.code} · {plate.title.split(' ')[0]}
-                      </button>
-                    );
-                  })}
-                </div>
               </div>
             </ScrollExpand>
           </div>
-        </section>
-
-        {/* ===================================================================== */}
-        {/* SEÇÃO III — CADERNO EDITORIAL ABERTO (VIEWERBOX + <ScrollExpand />)   */}
-        {/* ===================================================================== */}
-        <section
-          id="ensaio"
-          data-gsap-archetype={SECTION_GSAP_CHOREOGRAPHIES.ensaio.archetype}
-          className="relative border-b border-[var(--border-hairline)] mesh-gradient-tech pt-24 lg:pt-36 2xl:pt-44 3xl:pt-56 4xl:pt-64"
-        >
-          {/* Ambient Chromatic Orbs for Frosted Glass Depth */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-            <div className="ambient-glass-orb-fjord absolute top-16 left-[18%] w-[440px] h-[440px] rounded-full" />
-            <div className="ambient-glass-orb-sage absolute bottom-16 right-[12%] w-[480px] h-[480px] rounded-full" />
-          </div>
-
-          <div className="relative z-10 w-full max-w-[1920px] 3xl:max-w-[2200px] 4xl:max-w-[2560px] mx-auto px-6 sm:px-10 lg:px-16 2xl:px-24 3xl:px-32 4xl:px-44 pb-14 lg:pb-20 2xl:pb-28 3xl:pb-36 4xl:pb-44 space-y-12 lg:space-y-16 2xl:space-y-20">
-            {/* Practical 4-Essay Direct Navigation Index (Frosted Glass Cards) */}
-            <div
-              role="tablist"
-              aria-label="Cadernos Editoriais da Base SST"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 2xl:gap-6"
-            >
-              {GLEAM_ESSAYS.map((essay, idx) => {
-                const isActive = essayIndex === idx;
-                return (
-                  <button
-                    key={essay.index}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    data-glass-active={isActive}
-                    onMouseMove={handleCardSpotlightMove}
-                    onClick={() => {
-                      setEssayIndex(idx);
-                      setEssayPhotoIdx(0);
-                    }}
-                    className="glass-interactive-tile rounded-2xl group relative h-full flex flex-col justify-between text-left py-5 2xl:py-6 px-5 sm:px-6 2xl:px-7 transition-all"
-                  >
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute bottom-0 left-4 right-4 h-[2.5px] rounded-full bg-gradient-to-r from-[#3D8B7D] via-[#68B2A0] to-[#4A7A96]"
-                      />
-                    )}
-                    <div className="w-full flex items-center justify-between text-xs text-[var(--text-muted)] mb-3">
-                      <span className={isActive ? 'text-[var(--text-primary)] font-medium' : ''}>
-                        Ensaio {essay.index}
-                      </span>
-                      <span className="font-tabular">{essay.dossierCode}</span>
-                    </div>
-                    <div
-                      className={`font-editorial text-xl sm:text-[1.35rem] 2xl:text-2xl leading-snug transition-colors my-auto ${
-                        isActive
-                          ? 'text-[var(--text-primary)] font-normal'
-                          : 'text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] font-light'
-                      }`}
-                    >
-                      {essay.title}
-                    </div>
-                    <div className="text-xs text-[var(--text-muted)] mt-2 truncate w-full">
-                      {essay.subtitle}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* 12-Column Editorial Header & Viewerbox Control Panel */}
-            <div className="gsap-gleam-essay-content grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 2xl:gap-20 items-stretch">
-              {/* Left Column: Editorial Prose & Dossier Controls (6 Columns) */}
-              <div
-                onMouseMove={handleCardSpotlightMove}
-                className="gsap-gleam-left-col mzia-frame p-7 sm:p-9 2xl:p-11 lg:col-span-6 flex flex-col justify-between space-y-6"
-              >
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
-                    <span>Por {currentEssay.curator}</span>
-                    <span aria-hidden="true">·</span>
-                    <span className="font-tabular text-[var(--text-secondary)]">
-                      {currentEssay.dossierCode}
-                    </span>
-                  </div>
-
-                  <h2 className="font-editorial text-4xl sm:text-5xl 2xl:text-6xl font-normal text-[var(--text-primary)] leading-[1.08]">
-                    {currentEssay.title}
-                  </h2>
-
-                  <p className="text-xs text-[var(--text-muted)]">
-                    {currentEssay.verticalNote}
-                  </p>
-                </div>
-
-                <div className="gsap-gleam-bar w-16 h-[1px] bg-[var(--border-hairline)]" />
-
-                <div className="space-y-4 max-w-prose">
-                  <p className="text-sm text-[var(--text-secondary)] leading-[1.85]">
-                    {currentEssay.excerpt}
-                  </p>
-                  <div className="py-3.5 border-y border-[var(--border-hairline)]">
-                    <p className="font-editorial italic text-xl sm:text-2xl text-[var(--text-primary)] leading-relaxed">
-                      &ldquo;{currentEssay.highlight}&rdquo;
-                    </p>
-                  </div>
-                </div>
-
-                {/* Practical Action & Sequential Step Bar */}
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setActiveDossierCode(currentEssay.dossierCode)}
-                    className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-spectral-gradient text-xs font-medium transition-all whitespace-nowrap cursor-pointer"
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Ler dossiê {currentEssay.dossierCode}</span>
-                  </button>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      aria-label="Ensaio anterior"
-                      onClick={() => {
-                        setEssayIndex((prev) => (prev === 0 ? GLEAM_ESSAYS.length - 1 : prev - 1));
-                        setEssayPhotoIdx(0);
-                      }}
-                      className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl glass-interactive-tile text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                      <span>Anterior</span>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Próximo ensaio"
-                      onClick={() => {
-                        setEssayIndex((prev) => (prev === GLEAM_ESSAYS.length - 1 ? 0 : prev + 1));
-                        setEssayPhotoIdx(0);
-                      }}
-                      className="min-h-[44px] inline-flex items-center gap-1 px-3.5 py-2 rounded-xl glass-interactive-tile text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
-                    >
-                      <span>Próximo</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Viewerbox Gallery Index & 3-Plate Selector (6 Columns) */}
-              <div
-                onMouseMove={handleCardSpotlightMove}
-                className="gsap-gleam-center-col mzia-frame p-6 sm:p-8 lg:col-span-6 flex flex-col justify-between space-y-5"
-              >
-                {(() => {
-                  const essayPhotos = [
-                    currentEssay.mainImg,
-                    currentEssay.subImg1,
-                    currentEssay.subImg2,
-                  ];
-                  const activePhotoCaption =
-                    currentEssay.plateCaptions[essayPhotoIdx] ?? currentEssay.plateCaptions[0];
-                  const romanNumerals = ['I', 'II', 'III'] as const;
-
-                  return (
-                    <>
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="space-y-1">
-                          <span className="text-[11px] font-tabular uppercase tracking-[0.2em] text-[var(--accent-ochre)] block">
-                            Viewerbox Documental · {currentEssay.dossierCode}
-                          </span>
-                          <h3 className="font-editorial text-2xl sm:text-3xl text-[var(--text-primary)] font-normal">
-                            {activePhotoCaption}
-                          </h3>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-tabular text-[var(--text-muted)] px-2">
-                            Figura {essayPhotoIdx + 1} de {essayPhotos.length}
-                          </span>
-                          <button
-                            type="button"
-                            aria-label="Imagem anterior no viewerbox"
-                            onClick={() =>
-                              setEssayPhotoIdx((prev) =>
-                                prev === 0 ? essayPhotos.length - 1 : prev - 1,
-                              )
-                            }
-                            className="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-[#ECE9E2] dark:bg-white/[0.06] text-[var(--text-primary)] hover:bg-[#1C4E46] hover:text-white transition-colors cursor-pointer"
-                          >
-                            <ChevronLeft className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Próxima imagem no viewerbox"
-                            onClick={() =>
-                              setEssayPhotoIdx((prev) =>
-                                prev === essayPhotos.length - 1 ? 0 : prev + 1,
-                              )
-                            }
-                            className="w-9 h-9 rounded-xl inline-flex items-center justify-center bg-[#ECE9E2] dark:bg-white/[0.06] text-[var(--text-primary)] hover:bg-[#1C4E46] hover:text-white transition-colors cursor-pointer"
-                          >
-                            <ChevronRight className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* 3-Plate Viewerbox Thumbnail Grid */}
-                      <div
-                        role="group"
-                        aria-label="Galeria de lâminas do Viewerbox"
-                        className="grid grid-cols-1 sm:grid-cols-3 gap-3 my-auto"
-                      >
-                        {essayPhotos.map((photoSrc, pIdx) => {
-                          const isSelected = essayPhotoIdx === pIdx;
-                          return (
-                            <button
-                              key={photoSrc}
-                              type="button"
-                              data-glass-active={isSelected}
-                              onClick={() => setEssayPhotoIdx(pIdx)}
-                              aria-label={`Visualizar ${currentEssay.plateCaptions[pIdx]}`}
-                              aria-pressed={isSelected}
-                              className={`group rounded-2xl p-2.5 text-left space-y-2.5 transition-all cursor-pointer ${
-                                isSelected
-                                  ? 'bg-[#1C4E46] text-white shadow-md'
-                                  : 'bg-[#ECE9E2]/80 dark:bg-white/[0.04] hover:bg-[#ECE9E2] dark:hover:bg-white/[0.08] text-[var(--text-primary)]'
-                              }`}
-                            >
-                              <div className="aspect-[16/10] w-full overflow-hidden rounded-xl bg-[#141715]">
-                                <img
-                                  src={photoSrc}
-                                  alt={currentEssay.plateCaptions[pIdx]}
-                                  className="w-full h-full object-cover editorial-photo group-hover:scale-105 transition-transform duration-300"
-                                />
-                              </div>
-                              <div className="px-1 space-y-0.5">
-                                <div
-                                  className={`text-[10px] font-tabular uppercase tracking-wider ${
-                                    isSelected ? 'text-[#8CD1BE]' : 'text-[var(--text-muted)]'
-                                  }`}
-                                >
-                                  Lâmina {romanNumerals[pIdx]}
-                                </div>
-                                <div
-                                  className={`text-xs font-medium line-clamp-2 leading-snug ${
-                                    isSelected ? 'text-white' : 'text-[var(--text-primary)]'
-                                  }`}
-                                >
-                                  {currentEssay.plateCaptions[pIdx]}
-                                </div>
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="flex items-center justify-between text-xs text-[var(--text-muted)] pt-1">
-                        <span>
-                          Selecione uma das 3 lâminas acima e role a página para expandir o palco
-                        </span>
-                        <span className="font-tabular text-[var(--text-secondary)]">
-                          ScrollExpand · 100% Stage
-                        </span>
-                      </div>
-                    </>
-                  );
-                })()}
-              </div>
-            </div>
-          </div>
-
-          {/* Part B: React Bits <ScrollExpand useWindowScroll /> Full-Stage Viewerbox */}
-          {(() => {
-            const essayPhotos = [
-              currentEssay.mainImg,
-              currentEssay.subImg1,
-              currentEssay.subImg2,
-            ];
-            const activePhotoSrc = essayPhotos[essayPhotoIdx] ?? currentEssay.mainImg;
-            const activePhotoCaption =
-              currentEssay.plateCaptions[essayPhotoIdx] ?? currentEssay.plateCaptions[0];
-            const romanNumerals = ['I', 'II', 'III'] as const;
-
-            return (
-              <div data-testid="ensaio-viewerbox" className="relative z-10 w-full">
-                <ScrollExpand
-                  src={activePhotoSrc}
-                  alt={`${currentEssay.title} — ${activePhotoCaption}`}
-                  title={activePhotoCaption}
-                  scrollHint="Role para expandir"
-                  startWidth={42}
-                  startHeight={58}
-                  startRadius={24}
-                  endRadius={0}
-                  mediaZoom={1.35}
-                  scrollDistance={1.2}
-                  holdDistance={0.35}
-                  smoothing={0.1}
-                  overlayScrim={0.45}
-                  useWindowScroll
-                >
-                  <div className="max-w-3xl mx-auto px-6 space-y-5">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-white/10 backdrop-blur-md text-[11px] font-tabular uppercase tracking-[0.2em] text-white/90">
-                      <span>{currentEssay.dossierCode}</span>
-                      <span aria-hidden="true" className="text-[#68B2A0]">
-                        ·
-                      </span>
-                      <span>
-                        Figura {essayPhotoIdx + 1} de {essayPhotos.length}
-                      </span>
-                    </span>
-
-                    <h2>{activePhotoCaption}</h2>
-
-                    <p>{currentEssay.excerpt}</p>
-
-                    {/* Interactive Viewerbox 3-Image Switcher inside the Expanded Stage */}
-                    <div className="pt-3 flex flex-wrap items-center justify-center gap-2.5">
-                      {essayPhotos.map((photoSrc, pIdx) => {
-                        const isSelected = essayPhotoIdx === pIdx;
-                        return (
-                          <button
-                            key={photoSrc}
-                            type="button"
-                            onClick={() => setEssayPhotoIdx(pIdx)}
-                            className={`min-h-[44px] inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-lg text-xs font-tabular transition-all cursor-pointer ${
-                              isSelected
-                                ? 'bg-white text-[#11151A] font-medium shadow-md'
-                                : 'bg-[#0B0F14]/70 hover:bg-[#0B0F14]/90 text-white/85 hover:text-white backdrop-blur-md'
-                            }`}
-                          >
-                            <img
-                              src={photoSrc}
-                              alt={currentEssay.plateCaptions[pIdx]}
-                              className="w-7 h-7 rounded-md object-cover shrink-0"
-                            />
-                            <span>
-                              {romanNumerals[pIdx]} · {currentEssay.plateCaptions[pIdx]}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </ScrollExpand>
-              </div>
-            );
-          })()}
         </section>
 
         {/* ===================================================================== */}
@@ -1494,7 +917,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                         className={`min-h-[44px] px-5 py-2.5 rounded-xl text-xs font-mono transition-all cursor-pointer ${
                           isTabActive
                             ? 'bg-[var(--accent-ochre)] text-white font-medium shadow-sm'
-                            : 'border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-ochre)] bg-black/5 dark:bg-white/5'
+                            : 'border border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-ochre)] bg-black/5 '
                         }`}
                       >
                         {tab.label}
@@ -1551,7 +974,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                     </div>
 
                     {/* Clean Code Viewer (No heavy square borders) */}
-                    <div className="lg:col-span-7 min-w-0 rounded-2xl bg-[#11151A] dark:bg-black/70 border border-[var(--border-hairline)] p-5 sm:p-7 space-y-4 shadow-xl">
+                    <div className="lg:col-span-7 min-w-0 rounded-2xl bg-[#11151A]  border border-[var(--border-hairline)] p-5 sm:p-7 space-y-4 shadow-xl">
                       <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono border-b border-white/10 pb-3.5">
                         <span className="text-[var(--accent-ochre)] font-medium">
                           SCHEMA OFICIAL &middot; {activeEvtData.code}
@@ -1690,7 +1113,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="lg:col-span-7 p-6 rounded-2xl bg-[#11151A] dark:bg-black/70 border border-[var(--border-hairline)] text-xs font-mono text-[#EEF2F5] leading-relaxed shadow-lg">
+                    <div className="lg:col-span-7 p-6 rounded-2xl bg-[#11151A]  border border-[var(--border-hairline)] text-xs font-mono text-[#EEF2F5] leading-relaxed shadow-lg">
                       {protocolCode === '200' && (
                         <span className="text-[var(--accent-ochre)]">
                           [200 OK] Lote processado com sucesso. Protocolo de recepção:
@@ -1723,7 +1146,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                         Exposição ao Ruído &amp; Aposentadoria Especial
                       </h4>
                     </div>
-                    <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[var(--bg-paper)] dark:bg-black/50 border border-[var(--border-hairline)] text-sm sm:text-base text-[var(--text-secondary)] leading-[1.8] font-editorial italic">
+                    <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl bg-[var(--bg-paper)]  border border-[var(--border-hairline)] text-sm sm:text-base text-[var(--text-secondary)] leading-[1.8] font-editorial italic">
                       &ldquo;Para exposição ao agente físico ruído acima dos limites legais de tolerância
                       (85 dB(A) conforme NHO-01 da Fundacentro e NR-15), a simples declaração de
                       eficácia do EPI no PPP Eletrônico não descaracteriza o tempo especial para aposentadoria
@@ -1800,8 +1223,8 @@ export const InstitutionalLandingPage: React.FC = () => {
                         }
                         className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer ${
                           isActive
-                            ? 'border-[var(--accent-editorial)] bg-[#2E665A]/5 dark:bg-[#2E665A]/15 shadow-xs'
-                            : 'border-[var(--border-hairline)] bg-black/[0.01] dark:bg-white/[0.01] hover:border-[var(--border-strong)]'
+                            ? 'border-[var(--accent-editorial)] bg-[#2E665A]/5  shadow-xs'
+                            : 'border-[var(--border-hairline)] bg-black/[0.01]  hover:border-[var(--border-strong)]'
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -1821,7 +1244,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                 </div>
 
                 {/* Integrated Feature Action Drawer */}
-                <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-black/[0.02] dark:bg-white/[0.02] space-y-3">
+                <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-black/[0.02]  space-y-3">
                   {activeFeatureTab === 'search' && (
                     <div className="space-y-3">
                       <div className="text-xs font-semibold text-[var(--text-primary)]">
@@ -1842,10 +1265,10 @@ export const InstitutionalLandingPage: React.FC = () => {
                           <ArrowRight className="w-3.5 h-3.5" />
                         </button>
                         <Link
-                          href="/artigos"
+                          href="/login"
                           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-editorial)] transition-all"
                         >
-                          <span>Ver todos os artigos</span>
+                          <span>Acessar Acervo Completo</span>
                         </Link>
                       </div>
                     </div>
@@ -1871,7 +1294,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                         <span
                           className={
                             highlightActive
-                              ? 'bg-[#2E665A]/20 dark:bg-[#68B2A0]/25 text-[var(--text-primary)] px-1 rounded border-b border-[var(--accent-editorial)]'
+                              ? 'bg-[#2E665A]/20  text-[var(--text-primary)] px-1 rounded border-b border-[var(--accent-editorial)]'
                               : ''
                           }
                         >
@@ -1933,7 +1356,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                         AnalyticsService.trackEvent('dossier_opened', { code: tile.code });
                         setActiveDossierCode(tile.code);
                       }}
-                      className="gsap-research-tile group text-left p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-white/[0.02] hover:border-[var(--accent-editorial)] hover:bg-black/[0.02] dark:hover:bg-white/[0.04] transition-all flex flex-col justify-between min-h-[118px] cursor-pointer"
+                      className="gsap-research-tile group text-left p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-paper)]  hover:border-[var(--accent-editorial)] hover:bg-black/[0.02]  transition-all flex flex-col justify-between min-h-[118px] cursor-pointer"
                     >
                       <div className="flex items-center justify-between text-[11px] text-[var(--text-muted)] font-mono">
                         <span>{String(idx + 1).padStart(2, '0')}</span>
@@ -2005,7 +1428,7 @@ export const InstitutionalLandingPage: React.FC = () => {
             </div>
 
             {/* Pure Clean Panoramic Photo */}
-            <div className="gsap-etienne-frame relative w-full aspect-[16/9] sm:aspect-[21/9] min-h-[300px] sm:min-h-[420px] 2xl:min-h-[500px] overflow-hidden rounded-2xl shadow-xl group">
+            <div className="gsap-etienne-frame relative w-full aspect-[16/9] sm:aspect-[21/9] min-h-[300px] sm:min-h-[420px] 2xl:min-h-[500px] overflow-hidden rounded-xl border border-[var(--border-hairline)] shadow-sm group">
               <img
                 src={creatorsWalkPhoto}
                 alt="Equipe e Arquitetura da Base SST"
@@ -2039,7 +1462,7 @@ export const InstitutionalLandingPage: React.FC = () => {
               {/* Card 1: Victor Cardoso */}
               <div
                 onMouseMove={handleCardSpotlightMove}
-                className="gsap-etienne-col mzia-frame rounded-2xl p-7 2xl:p-8 flex flex-col justify-between space-y-3"
+                className="gsap-etienne-col mzia-frame rounded-xl p-6 sm:p-7 2xl:p-8 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
                   <h3 className="font-editorial text-2xl sm:text-3xl font-normal text-[var(--text-primary)]">
@@ -2068,7 +1491,7 @@ export const InstitutionalLandingPage: React.FC = () => {
               {/* Card 2: Guilherme Cruz */}
               <div
                 onMouseMove={handleCardSpotlightMove}
-                className="gsap-etienne-col mzia-frame rounded-2xl p-7 2xl:p-8 flex flex-col justify-between space-y-3"
+                className="gsap-etienne-col mzia-frame rounded-xl p-6 sm:p-7 2xl:p-8 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
                   <h3 className="font-editorial text-2xl sm:text-3xl font-normal text-[var(--text-primary)]">
@@ -2097,7 +1520,7 @@ export const InstitutionalLandingPage: React.FC = () => {
               {/* Card 3: Sabrina Fraguela */}
               <div
                 onMouseMove={handleCardSpotlightMove}
-                className="gsap-etienne-col mzia-frame rounded-2xl p-7 2xl:p-8 flex flex-col justify-between space-y-3"
+                className="gsap-etienne-col mzia-frame rounded-xl p-6 sm:p-7 2xl:p-8 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
                   <h3 className="font-editorial text-2xl sm:text-3xl font-normal text-[var(--text-primary)]">
@@ -2124,7 +1547,7 @@ export const InstitutionalLandingPage: React.FC = () => {
               {/* Card 4: João Sanchez */}
               <div
                 onMouseMove={handleCardSpotlightMove}
-                className="gsap-etienne-col mzia-frame rounded-2xl p-7 2xl:p-8 flex flex-col justify-between space-y-3"
+                className="gsap-etienne-col mzia-frame rounded-xl p-6 sm:p-7 2xl:p-8 flex flex-col justify-between space-y-3"
               >
                 <div className="space-y-2">
                   <h3 className="font-editorial text-2xl sm:text-3xl font-normal text-[var(--text-primary)]">
@@ -2140,10 +1563,10 @@ export const InstitutionalLandingPage: React.FC = () => {
                   </p>
                 </div>
                 <Link
-                  href="/artigos"
+                  href="/login"
                   className="inline-flex items-center gap-1.5 text-[11px] font-tabular uppercase tracking-[0.16em] text-[var(--text-secondary)] hover:text-[var(--text-primary)] pt-2"
                 >
-                  <span>Explorar artigos revisados</span>
+                  <span>Acessar artigos revisados</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -2189,44 +1612,42 @@ export const InstitutionalLandingPage: React.FC = () => {
                 />
 
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-[1.85] max-w-prose">
-                  O catálogo de artigos é aberto para consulta imediata da equipe. Ao criar sua
-                  conta na plataforma, você desbloqueia interações técnicas, histórico de sessões e
-                  pode solicitar perfil de Editor para colaborar na escrita e revisão dos guias.
+                  Plataforma corporativa exclusiva para empresas clientes e suas equipes técnicas.
+                  Gerencie POPs, documentações e consulte artigos e fluxos normativos de forma
+                  centralizada e segura.
                 </p>
 
                 <div
                   onMouseMove={handleCardSpotlightMove}
-                  className="mzia-frame rounded-2xl p-6 space-y-3 text-xs text-[var(--text-secondary)] max-w-prose"
+                  className="mzia-frame rounded-xl p-5 sm:p-6 space-y-3 text-xs text-[var(--text-secondary)] max-w-prose"
                 >
                   <div>
                     <strong className="text-[var(--text-primary)] font-medium">
-                      Perfil Leitor (/cadastro):
+                      Acesso Corporativo por Empresa:
                     </strong>{' '}
-                    Avalie se os artigos ajudaram, envie sugestões de correção e comente nos
-                    procedimentos.
+                    Colaboradores autorizados acessam os manuais e procedimentos específicos da sua organização.
                   </div>
                   <div>
                     <strong className="text-[var(--text-primary)] font-medium">
-                      Perfil Editor &amp; Administrador (/admin):
+                      Painel do Supervisor &amp; Gestão (/admin):
                     </strong>{' '}
-                    Publique e atualize artigos em Markdown, revise sugestões da equipe e modere
-                    comentários.
+                    Supervisores gerenciam acessos, colaboradores e publicações internas.
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <Link
-                    href="/cadastro"
+                    href="/login"
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-semibold bg-[var(--accent-editorial)] text-white hover:opacity-95 shadow-sm transition-all"
                   >
-                    <span>Criar Conta Agora</span>
+                    <span>Acessar Plataforma</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                   <Link
-                    href="/login"
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-medium glass-interactive-tile text-[var(--text-primary)]"
+                    href="#faq"
+                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-medium glass-interactive-tile text-[var(--text-primary)] transition-all"
                   >
-                    <span>Entrar na Plataforma</span>
+                    <span>Dúvidas Frequentes</span>
                   </Link>
                 </div>
               </div>
@@ -2234,7 +1655,7 @@ export const InstitutionalLandingPage: React.FC = () => {
               {/* Right Column: Frosted Glass Contact / Editor Request Form Card */}
               <div
                 onMouseMove={handleCardSpotlightMove}
-                className="gsap-sobre-right lg:col-span-7 mzia-frame rounded-3xl p-8 sm:p-12 2xl:p-16"
+                className="gsap-sobre-right lg:col-span-7 mzia-frame rounded-xl p-7 sm:p-10 2xl:p-14"
               >
                 <div className="mb-8 space-y-2">
                   <SplitTextReveal
@@ -2291,7 +1712,7 @@ export const InstitutionalLandingPage: React.FC = () => {
                       <div
                         role="alert"
                         aria-live="assertive"
-                        className="p-3.5 rounded-xl text-xs text-[#7AA6C7] bg-[#4A7A96]/15 border border-[#4A7A96]/40"
+                        className="p-3.5 rounded-lg text-xs text-[#9E2A2B] bg-[#9E2A2B]/8 border border-[#9E2A2B]/25 font-medium"
                       >
                         {contactError}
                       </div>

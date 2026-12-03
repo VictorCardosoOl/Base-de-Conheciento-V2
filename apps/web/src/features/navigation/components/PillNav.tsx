@@ -48,6 +48,7 @@ export interface PillNavProps {
   intro?: boolean;
   collapse?: 'auto' | 'always' | 'never';
   onMenuToggle?: (open: boolean) => void;
+  hideBar?: boolean;
   ariaLabel?: string;
   className?: string;
   style?: CSSProperties;
@@ -232,6 +233,7 @@ export const PillNav = ({
   intro = true,
   collapse = 'auto',
   onMenuToggle,
+  hideBar = false,
   ariaLabel = 'Main',
   className = '',
   style,
@@ -871,7 +873,13 @@ export const PillNav = ({
       )}
 
       {!collapsed && (
-        <div ref={barRef} className={[BAR, joined ? '' : SURFACE].filter(Boolean).join(' ')}>
+        <div
+          ref={barRef}
+          className={[BAR, joined ? '' : SURFACE, hideBar ? 'pill-nav__bar--hidden' : '']
+            .filter(Boolean)
+            .join(' ')}
+          aria-hidden={hideBar ? 'true' : undefined}
+        >
           <div
             ref={trackRef}
             className={TRACK}

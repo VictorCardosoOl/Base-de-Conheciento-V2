@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "catalog": "node scripts/generate-catalog.js",
-    "predev": "rm -rf .next-dev && npm run catalog",
+    "predev": "node scripts/clean.js .next-dev && npm run catalog",
     "dev": "next dev -p 3000 -H 0.0.0.0",
-    "prebuild": "rm -rf .next && npm run catalog",
+    "prebuild": "node scripts/clean.js .next && npm run catalog",
     "build": "next build",
     "start": "next start -p 3000 -H 0.0.0.0",
     "lint": "eslint .",

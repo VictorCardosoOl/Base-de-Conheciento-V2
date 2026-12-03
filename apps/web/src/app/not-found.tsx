@@ -1,19 +1,26 @@
-import type { Metadata } from 'next';
+'use client';
+
+import { useEffect } from 'react';
 import { ButtonLink } from '@/components/ui/Button';
 import { StatusPage } from '@/components/ui/StatusPage';
 
-export const metadata: Metadata = {
-  title: 'Página não encontrada | Base SST',
-  description: 'O caminho que você tentou acessar não existe ou foi movido.',
-  robots: { index: false },
-};
-
 /**
- * Fallback global: o Next.js renderiza este arquivo para qualquer URL sem rota
- * correspondente e também quando `notFound()` é chamado (ex.: /artigo/[id] inexistente).
- * Renderiza dentro do root layout, então herda cabeçalho, rodapé e tema.
+ * Fallback global: o Next.js renderiza este componente para rotas inexistentes (404).
+ * Força o tema claro (Alabaster) e remove o tema escuro.
  */
 export default function NotFound() {
+  useEffect(() => {
+    document.documentElement.classList.remove('dark');
+    document.documentElement.classList.add('theme-alabaster');
+    document.documentElement.dataset.theme = 'light';
+    document.documentElement.style.colorScheme = 'light';
+    if (document.body) {
+      document.body.classList.remove('dark');
+      document.body.classList.add('theme-alabaster');
+      document.body.dataset.theme = 'light';
+    }
+  }, []);
+
   return (
     <StatusPage
       code="404"

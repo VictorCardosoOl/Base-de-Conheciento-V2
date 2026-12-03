@@ -5,6 +5,7 @@
 
 import React, { useEffect, useRef, useMemo } from 'react';
 import gsap from 'gsap';
+import { motion } from 'motion/react';
 import { calculateMagneticPull, tokenizeSplitText } from '../utils/sstCalculations';
 
 export const EASE_AWWWARDS: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -20,9 +21,9 @@ interface SplitTextRevealProps {
 }
 
 /**
- * Character-level SplitText Reveal using Framer Motion:
- * Wraps each individual character in a `<motion.span>` inside word groups and reveals
- * each character with a staggered Y-axis slide (strictly orthogonal).
+ * Editorial Word-Level Reveal:
+ * Animates each word smoothly on scroll/view with a clean vertical rise,
+ * avoiding heavy character-by-character DOM span soup while preserving natural kerning.
  */
 export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
   text,
@@ -31,7 +32,6 @@ export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
   highlightClassName = 'italic font-normal',
   as: Tag = 'h2',
   delay = 0,
-  charStagger = 0.015,
 }) => {
   const wordTokens = useMemo(
     () => tokenizeSplitText(text, highlightText),
@@ -45,29 +45,24 @@ export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
       <span aria-hidden="true" className="inline">
         {wordTokens.map((wordObj, wIdx) => (
           <React.Fragment key={`word-${wIdx}`}>
-            <span
+            <motion.span
               data-split-word={wordObj.word}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-8%' }}
+              transition={{
+                duration: 0.55,
+                delay: delay + wIdx * 0.035,
+                ease: EASE_AWWWARDS,
+              }}
               className={`inline-block whitespace-nowrap ${
                 wordObj.isHighlight
                   ? `${highlightClassName} text-[var(--accent-editorial)]`
                   : ''
               }`}
             >
-              {wordObj.chars.map((charObj) => (
-                <span
-                  key={`char-${charObj.globalIndex}`}
-                  className="inline-block overflow-visible align-baseline"
-                >
-                  <span
-                    data-split-char={charObj.char}
-                    data-stagger-delay={(delay + charObj.globalIndex * charStagger).toFixed(3)}
-                    className="inline-block"
-                  >
-                    {charObj.char}
-                  </span>
-                </span>
-              ))}
-            </span>
+              {wordObj.word}
+            </motion.span>
             {wIdx < wordTokens.length - 1 && ' '}
           </React.Fragment>
         ))}
@@ -84,7 +79,7 @@ interface MagneticProps {
 
 export const MagneticWrapper: React.FC<MagneticProps> = ({
   children,
-  strength = 0.24,
+  strength = 0.14,
   className = 'inline-block',
 }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -94,8 +89,8 @@ export const MagneticWrapper: React.FC<MagneticProps> = ({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    quickXRef.current = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
-    quickYRef.current = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
+    quickXRef.current = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' });
+    quickYRef.current = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' });
   }, []);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {

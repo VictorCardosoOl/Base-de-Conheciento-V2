@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Search, X, Command, CornerDownLeft } from 'lucide-react';
 import { FAQ_DATA } from '@/features/articles/catalog';
 import { useSearch } from '@/features/search/use-search';
+import { trackTelemetryEvent } from '@/features/telemetry/tracker';
 
 const MAX_RESULTS = 6;
 const SEARCH_KEYS = ['question', 'tags', 'answer', 'category', 'searchText'];
@@ -33,6 +34,28 @@ export function HeaderSearch() {
   const matches = useSearch(FAQ_DATA, query, { keys: SEARCH_KEYS, threshold: 0.4 });
   const results = query.trim() ? matches.slice(0, MAX_RESULTS) : [];
   const activeIndex = results.length ? Math.min(active, results.length - 1) : -1;
+
+  // Telemetria com debounce para rastrear pesquisas e termos com 0 resultados (B2B SaaS Gaps)
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 3) return;
+
+    const timer = window.setTimeout(() => {
+      if (results.length === 0) {
+        trackTelemetryEvent({
+          event_type: 'search_zero_results',
+          search_term: trimmed,
+        });
+      } else {
+        trackTelemetryEvent({
+          event_type: 'search_performed',
+          search_term: trimmed,
+        });
+      }
+    }, 800);
+
+    return () => window.clearTimeout(timer);
+  }, [query, results.length]);
 
   // A lupa só volta a existir depois do recolhimento: o foco vai para ela no efeito.
   const focusLupaOnClose = useRef(false);

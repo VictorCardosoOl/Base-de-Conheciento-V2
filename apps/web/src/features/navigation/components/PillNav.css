@@ -109,6 +109,23 @@
   padding: var(--pn-pad);
   border-radius: 999px;
   box-sizing: border-box;
+  transition:
+    max-width 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 280ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
+    padding 360ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left center;
+}
+
+.pill-nav__bar--hidden {
+  max-width: 0 !important;
+  opacity: 0 !important;
+  transform: scaleX(0.9) translateX(-10px) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  border-width: 0 !important;
 }
 
 .pill-nav[data-layout='joined'] .pill-nav__bar {

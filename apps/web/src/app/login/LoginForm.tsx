@@ -8,7 +8,6 @@ import { login, refreshSession, type LoginResult } from '@/features/auth/client'
 import { clearAuthReturn, isAuthReturnLoop, markAuthReturn } from '@/features/auth/return-guard';
 import { hardNavigate } from '@/lib/navigation';
 import { PASSWORD_CHANGE_PATH } from '@/features/auth/redirect';
-import { SocialLoginButtons } from '@/features/auth/components/SocialLoginButtons';
 import { tooManyAttemptsMessage } from '@/features/auth/presentation';
 
 type FailedLogin = Exclude<LoginResult, { ok: true }>;
@@ -109,8 +108,8 @@ export function LoginForm({
   };
 
   const handleFillDemo = () => {
-    setEmail('admin@sst.local');
-    setPassword('admin123456');
+    setEmail('adm@sst.local');
+    setPassword('123');
     setError('');
     setDemoFilled(true);
     if (demoTimerRef.current) {
@@ -120,7 +119,7 @@ export function LoginForm({
   };
 
   const softInputClass =
-    'w-full h-11 px-4 rounded-lg bg-[#ECE9E2] dark:bg-white/[0.06] border border-[var(--border-hairline)] focus:bg-[#E5E1D8] dark:focus:bg-white/[0.09] focus:ring-1 focus:ring-[var(--accent-editorial)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/70 text-sm transition-all outline-none';
+    'w-full h-11 px-4 rounded-lg bg-[#ECE9E2]  border border-[var(--border-hairline)] focus:bg-[#E5E1D8]  focus:ring-1 focus:ring-[var(--accent-editorial)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/70 text-sm transition-all outline-none';
 
   return (
     <AuthSplitLayout>
@@ -141,36 +140,34 @@ export function LoginForm({
             data-tone="success"
             className="p-3.5 rounded-xl bg-emerald-500/10 text-xs text-[var(--text-primary)] flex items-center gap-2"
           >
-            <CheckCircle2 size={15} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <CheckCircle2 size={15} className="text-emerald-600  shrink-0" />
             <span>{notice}</span>
           </div>
         )}
 
         {/* Bloco de Demonstração Limpo Sem Pílula Genérica */}
-        <div className="p-3.5 rounded-xl bg-[#ECE9E2]/65 dark:bg-white/[0.04] flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-xl bg-[#ECE9E2]/65  flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-[#234F46]/10 dark:bg-[#68B2A0]/15 text-[#234F46] dark:text-[#68B2A0] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#234F46]/10  text-[#234F46]  flex items-center justify-center shrink-0">
               <Sparkles size={15} aria-hidden="true" />
             </div>
             <div className="min-w-0">
               <span className="text-xs font-semibold text-[var(--text-primary)] block truncate">
-                Acesso Rápido de Demonstração
+                Acesso Super Admin (adm / 123)
               </span>
               <span className="text-[11px] font-tabular text-[var(--text-muted)] block truncate">
-                admin@sst.local
+                adm@sst.local
               </span>
             </div>
           </div>
           <button
             type="button"
             onClick={handleFillDemo}
-            className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-paper)] dark:bg-white/10 text-[var(--text-primary)] hover:text-[var(--accent-editorial)] text-[11px] font-semibold transition-all active:scale-95 cursor-pointer shrink-0"
+            className="px-3.5 py-1.5 rounded-lg bg-[var(--bg-paper)]  text-[var(--text-primary)] hover:text-[var(--accent-editorial)] text-[11px] font-semibold transition-all active:scale-95 cursor-pointer shrink-0"
           >
             {demoFilled ? 'Preenchido ✓' : 'Preencher dados'}
           </button>
         </div>
-
-        <SocialLoginButtons next={next} mode="login" />
 
         <form onSubmit={handleLogin} className="space-y-4" noValidate>
           {error && (
@@ -178,7 +175,7 @@ export function LoginForm({
               id="login-error-msg"
               role="alert"
               data-tone="danger"
-              className="p-3 rounded-lg border border-red-500/20 bg-red-500/10 text-red-700 dark:text-red-300 text-xs font-medium text-center"
+              className="p-3 rounded-lg border border-red-500/20 bg-red-500/10 text-red-700  text-xs font-medium text-center"
             >
               {error}
             </div>
@@ -273,15 +270,9 @@ export function LoginForm({
             </button>
           </div>
 
-          {/* Link para Cadastro sem Linha Divisória */}
-          <p className="pt-3 text-center text-sm text-[var(--text-secondary)]">
-            Não possui uma conta?{' '}
-            <Link
-              href={`/cadastro?${new URLSearchParams({ next })}`}
-              className="font-semibold text-[var(--accent-editorial)] hover:underline underline-offset-4 transition-colors ml-1"
-            >
-              Criar conta
-            </Link>
+          {/* Informação sobre Contratação Corporativa */}
+          <p className="pt-3 text-center text-xs text-[var(--text-secondary)]">
+            Acesso exclusivo para empresas contratantes e colaboradores credenciados pelo supervisor.
           </p>
         </form>
       </div>

@@ -39,6 +39,15 @@ export function ArticleHero({
       className="article-hero relative isolate w-full border-b border-[var(--border-hairline)] pb-8 sm:pb-12 transition-colors"
       data-testid="article-hero"
     >
+      {/* Cabeçalho Técnico Timbrado Exclusivo para Impressão/PDF */}
+      <div className="hidden print:block print-header">
+        <div className="print-header-top">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#104230]">
+            Base de Conhecimento SST · Procedimento Operacional Padrão
+          </span>
+          <span className="text-xs text-gray-500">Módulo: {article.category}</span>
+        </div>
+      </div>
       <div className="relative w-full">
         {/* Top Curatorial Kicker & Reading Time */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3.5 mb-6 sm:mb-8 text-xs font-mono uppercase tracking-[0.14em] text-[var(--text-muted)]">

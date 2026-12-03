@@ -67,12 +67,31 @@ function ClientLayoutContent({
   const isPublicInstitutionalOrAuth =
     isInstitutionalLanding || isAuthRoute || (pathname === '/sobre' && !isAuthenticated);
 
+  // Páginas institucionais (landing page, login, cadastro) permanecem estritamente no tema claro.
+  const isInstitutionalOrAuthPage =
+    isInstitutionalLanding || isAuthRoute || pathname === '/sobre';
+  const effectiveDarkMode = isInstitutionalOrAuthPage ? false : isDarkMode;
+
+  useEffect(() => {
+    if (isInstitutionalOrAuthPage) {
+      document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('theme-alabaster');
+      document.documentElement.dataset.theme = 'light';
+      document.documentElement.style.colorScheme = 'light';
+      if (document.body) {
+        document.body.classList.remove('dark');
+        document.body.classList.add('theme-alabaster');
+        document.body.dataset.theme = 'light';
+      }
+    }
+  }, [isInstitutionalOrAuthPage, pathname]);
+
   useCommandPaletteShortcuts(setIsCommandPaletteOpen, isArticleRoute, !isPublicInstitutionalOrAuth);
 
   const handleCategorySelect = (cat: Category | null) => {
     setCurrentCategory(cat);
     if (cat === SOBRE_CATEGORY) {
-      router.push('/sobre');
+      router.push('/');
     } else if (cat) {
       router.push(`/artigos?category=${encodeURIComponent(cat)}`);
     } else {
@@ -118,7 +137,7 @@ function ClientLayoutContent({
     <Sidebar
       currentCat={effectiveCategory}
       onSelect={handleCategorySelect}
-      isDarkMode={isDarkMode}
+      isDarkMode={effectiveDarkMode}
       toggleDark={toggleDark}
       onSelectQueue={() => goToQueue()}
       queueCount={queue.length}
@@ -137,7 +156,7 @@ function ClientLayoutContent({
           closePalette();
         }}
         onToggleTheme={toggleDark}
-        isDarkMode={isDarkMode}
+        isDarkMode={effectiveDarkMode}
         onSelectCategory={(cat: Category | null) => {
           handleCategorySelect(cat);
           closePalette();

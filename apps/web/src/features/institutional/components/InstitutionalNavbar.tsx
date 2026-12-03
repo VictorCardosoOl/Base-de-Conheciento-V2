@@ -35,7 +35,6 @@ export interface InstitutionalNavbarProps {
 
 const NAV_LINKS = [
   { label: 'A Ideia', href: '#ideia', id: 'ideia' },
-  { label: 'Cadernos', href: '#ensaio', id: 'ensaio' },
   { label: 'Módulos', href: '#modulos', id: 'modulos' },
   { label: 'Plataforma', href: '#tecnologia', id: 'tecnologia' },
   { label: 'Equipe', href: '#criadores', id: 'criadores' },
@@ -186,16 +185,14 @@ export const InstitutionalNavbar: React.FC<InstitutionalNavbarProps> = ({
     <header
       data-testid="smart-navbar"
       data-navbar-state={effectiveHidden ? 'hidden' : isElevated ? 'elevated' : 'top'}
-      className={`fixed top-0 left-0 right-0 z-50 will-change-transform transition-[transform,opacity,background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] border-b ${
+      className={`fixed top-0 left-0 right-0 z-50 will-change-transform transition-[transform,opacity,background-color,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
         effectiveHidden
           ? '-translate-y-full opacity-0 pointer-events-none'
           : 'translate-y-0 opacity-100'
       } ${
         isElevated || mobileMenuOpen
-          ? 'bg-[var(--bg-glass-strong)] backdrop-blur-2xl border-[var(--border-hairline)] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.22)] py-3 sm:py-3.5 2xl:py-4'
-          : atTop
-          ? 'bg-[var(--bg-glass)] backdrop-blur-md border-[var(--border-hairline)] shadow-none py-3.5 sm:py-4 2xl:py-5'
-          : 'bg-[var(--bg-glass-strong)] backdrop-blur-xl border-[var(--border-hairline)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.18)] py-3 sm:py-3.5'
+          ? 'bg-transparent backdrop-blur-md py-3 sm:py-3.5 2xl:py-4 border-b border-[var(--border-hairline)]/30'
+          : 'bg-transparent backdrop-blur-none py-3.5 sm:py-4 2xl:py-5 border-b border-transparent shadow-none'
       }`}
     >
       <nav
@@ -262,15 +259,8 @@ export const InstitutionalNavbar: React.FC<InstitutionalNavbarProps> = ({
           })}
         </div>
 
-        {/* Ações Restritas: Artigos + Entrar (Sem busca, sem troca de tema e sem criar conta) */}
+        {/* Ações Restritas: Somente Entrar */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link
-            href="/artigos"
-            className="inline-flex items-center justify-center min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[var(--accent-editorial)] text-white hover:opacity-90 shadow-sm transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <span>Ver Artigos</span>
-          </Link>
-
           <Link
             href="/login"
             aria-current={pathname === '/login' ? 'page' : undefined}
@@ -350,14 +340,7 @@ export const InstitutionalNavbar: React.FC<InstitutionalNavbarProps> = ({
             })}
           </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
-            <Link
-              href="/artigos"
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full min-h-[48px] py-2.5 px-4 rounded-lg text-center text-xs font-semibold bg-[var(--accent-editorial)] text-white flex items-center justify-center cursor-pointer"
-            >
-              Catálogo de Artigos
-            </Link>
+          <div className="pt-2 flex flex-col gap-2.5">
             <Link
               href="/login"
               onClick={() => setMobileMenuOpen(false)}

@@ -108,7 +108,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
           {/* Top Curatorial Utility Bar */}
           <div className="sticky top-0 z-20 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-hairline)] px-4 sm:px-10 py-3.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-[11px] font-tabular text-[var(--text-secondary)] min-w-0">
-              <span className="text-[#68B2A0] font-semibold truncate">BASE DE CONHECIMENTO</span>
+              <span className="text-[var(--accent-editorial)] font-semibold truncate">BASE DE CONHECIMENTO</span>
               <span aria-hidden="true">·</span>
               <span className="truncate">{dossier.accessionNumber}</span>
             </div>
@@ -118,7 +118,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 type="button"
                 aria-pressed={largeReadingMode}
                 onClick={() => setLargeReadingMode((prev) => !prev)}
-                className="min-h-[44px] px-3.5 py-2 rounded-lg text-[10px] font-tabular uppercase tracking-[0.16em] border border-[var(--border-hairline)] hover:border-[#68B2A0] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap cursor-pointer"
+                className="min-h-[44px] px-3.5 py-2 rounded-lg text-[10px] font-tabular uppercase tracking-[0.16em] border border-[var(--border-hairline)] hover:border-[var(--accent-editorial)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors whitespace-nowrap cursor-pointer"
               >
                 {largeReadingMode ? 'Tipografia Padrão' : 'Ampliar Leitura'}
               </button>
@@ -127,7 +127,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar dossiê normativo"
-                className="min-w-[44px] min-h-[44px] rounded-lg border border-[var(--border-hairline)] hover:border-[#68B2A0] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                className="min-w-[44px] min-h-[44px] rounded-lg border border-[var(--border-hairline)] hover:border-[var(--accent-editorial)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -139,7 +139,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
             {/* Editorial Header */}
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-xs font-tabular text-[var(--text-muted)]">
-                <span className="text-[#68B2A0] uppercase tracking-[0.18em]">{dossier.domain}</span>
+                <span className="text-[var(--accent-editorial)] uppercase tracking-[0.18em]">{dossier.domain}</span>
                 <span aria-hidden="true">·</span>
                 <span>{dossier.normativeRef}</span>
                 <span aria-hidden="true">·</span>
@@ -150,7 +150,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 <h2 className="font-editorial text-3xl sm:text-4xl font-normal text-[var(--text-primary)] leading-[1.12] [text-wrap:balance]">
                   {dossier.title}
                 </h2>
-                <span className="font-editorial text-3xl sm:text-4xl font-light text-[#68B2A0] shrink-0">
+                <span className="font-editorial text-3xl sm:text-4xl font-light text-[var(--accent-editorial)] shrink-0">
                   {dossier.code}
                 </span>
               </div>
@@ -166,7 +166,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
               />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-tabular uppercase tracking-[0.2em] text-slate-200 bg-[#080C11]/75 px-3 py-1.5 border border-white/10">
                 <span>FIG. {String(currentIndex + 1).padStart(2, '0')} · ACERVO TÉCNICO SST</span>
-                <span className="text-[#68B2A0]">{dossier.code}</span>
+                <span className="text-[var(--accent-editorial)]">{dossier.code}</span>
               </div>
             </div>
 
@@ -184,7 +184,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 <dt className="text-[10px] font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
                   DOMÍNIO
                 </dt>
-                <dd className="text-[#68B2A0] font-medium">{dossier.domain}</dd>
+                <dd className="text-[var(--accent-editorial)] font-medium">{dossier.domain}</dd>
               </div>
               <div className="py-3 sm:px-3 space-y-1">
                 <dt className="text-[10px] font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
@@ -196,7 +196,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 <dt className="text-[10px] font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
                   STATUS
                 </dt>
-                <dd className="font-tabular text-[#7AA6C7]">Homologado S-1.3</dd>
+                <dd className="font-tabular text-[var(--accent-fjord)]">Homologado S-1.3</dd>
               </div>
             </dl>
 
@@ -209,7 +209,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
 
             {/* Drop-Cap Synthesis Prose */}
             <div className="space-y-4">
-              <div className="text-[10px] font-tabular uppercase tracking-[0.22em] text-[#68B2A0]">
+              <div className="text-[10px] font-tabular uppercase tracking-[0.22em] text-[var(--accent-editorial)]">
                 SÍNTESE NORMATIVA &amp; ENGENHARIA DE CONFORMIDADE
               </div>
               <p
@@ -224,7 +224,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
             {/* Interactive Technical Audit Checklist */}
             <div className="border border-[var(--border-hairline)] bg-[var(--bg-elevated)]/60 p-5 sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-tabular uppercase tracking-[0.22em] text-[#68B2A0]">
+                <span className="text-[10px] font-tabular uppercase tracking-[0.22em] text-[var(--accent-editorial)]">
                   PROTOCOLO DE VERIFICAÇÃO EM AUDITORIA ({checkedAuditIndices.length}/
                   {dossier.auditChecklist.length})
                 </span>
@@ -246,9 +246,9 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                       className="w-full text-left flex items-start gap-3 py-1.5 group"
                     >
                       {isChecked ? (
-                        <CheckSquare className="w-4 h-4 text-[#68B2A0] shrink-0 mt-0.5" />
+                        <CheckSquare className="w-4 h-4 text-[var(--accent-editorial)] shrink-0 mt-0.5" />
                       ) : (
-                        <Square className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[#68B2A0] shrink-0 mt-0.5" />
+                        <Square className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-editorial)] shrink-0 mt-0.5" />
                       )}
                       <span
                         className={`text-xs leading-relaxed transition-colors ${
@@ -281,16 +281,16 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyCitation}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-tabular uppercase tracking-[0.16em] border border-[var(--border-hairline)] hover:border-[#68B2A0] text-[var(--text-primary)] hover:text-[#68B2A0] transition-colors whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-tabular uppercase tracking-[0.16em] border border-[var(--border-hairline)] hover:border-[var(--accent-editorial)] text-[var(--text-primary)] hover:text-[var(--accent-editorial)] transition-colors whitespace-nowrap"
                 >
                   {copiedCitation ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#68B2A0]" />
-                      <span className="text-[#68B2A0]">Citação Copiada</span>
+                      <Check className="w-3.5 h-3.5 text-[var(--accent-editorial)]" />
+                      <span className="text-[var(--accent-editorial)]">Citação Copiada</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5 text-[#68B2A0]" />
+                      <Copy className="w-3.5 h-3.5 text-[var(--accent-editorial)]" />
                       <span>Copiar Citação</span>
                     </>
                   )}
@@ -302,7 +302,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                     onClose();
                     onOpenCommandPalette();
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-tabular uppercase tracking-[0.16em] text-[#7AA6C7] hover:text-[#68B2A0] underline underline-offset-4 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 text-xs font-tabular uppercase tracking-[0.16em] text-[var(--accent-fjord)] hover:text-[var(--accent-editorial)] underline underline-offset-4 whitespace-nowrap"
                 >
                   <BookOpen className="w-3.5 h-3.5" />
                   <span>Acervo (⌘K)</span>
@@ -318,7 +318,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
               onClick={() => onSelectDossierCode(prevDossier.code)}
               className="p-4 text-left hover:bg-[var(--bg-elevated)] transition-colors flex items-center gap-3 group"
             >
-              <ChevronLeft className="w-4 h-4 text-[#68B2A0] shrink-0" />
+              <ChevronLeft className="w-4 h-4 text-[var(--accent-editorial)] shrink-0" />
               <div className="overflow-hidden">
                 <div className="text-[10px] font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
                   ANTERIOR · {prevDossier.code}
@@ -342,7 +342,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                   {nextDossier.title}
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-[#68B2A0] shrink-0" />
+              <ChevronRight className="w-4 h-4 text-[var(--accent-editorial)] shrink-0" />
             </button>
           </div>
         </motion.div>

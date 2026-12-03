@@ -1,6 +1,9 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
+import { requireSession } from '@/features/auth/session';
 import { HomeGrid } from '@/features/articles/components/HomeGrid';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Artigos | Base SST',
@@ -11,6 +14,7 @@ export default async function ArtigosPage(props: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const resolvedSearchParams = await props.searchParams;
+  await requireSession('/artigos', resolvedSearchParams);
 
   const categoryParam =
     typeof resolvedSearchParams?.category === 'string' ? resolvedSearchParams.category : null;

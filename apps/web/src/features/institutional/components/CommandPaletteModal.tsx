@@ -216,7 +216,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
               </strong>
             </span>
             <span aria-hidden="true">·</span>
-            <span className="font-tabular text-[#68B2A0] flex items-center gap-1">
+            <span className="font-tabular text-[var(--accent-editorial)] font-medium flex items-center gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Indexado em memória (&lt; 4ms)
             </span>
@@ -254,7 +254,7 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                     className={`w-full text-left p-3.5 rounded-xl transition-all flex flex-col gap-1 border cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--accent-ochre-muted)] border-[var(--accent-ochre)]'
-                        : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5'
+                        : 'border-transparent hover:bg-black/5 '
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -299,8 +299,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   {currentSelection.tags.join(' · ')}
                 </div>
 
-                <div className="mt-4 p-4 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] flex items-start gap-3">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                <div className="mt-4 p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper-warm)]/60 flex items-start gap-3">
+                  <CheckCircle2 className="w-4 h-4 text-[var(--accent-editorial)] shrink-0 mt-0.5" />
                   <div className="text-xs">
                     <p className="font-semibold text-[var(--text-primary)]">
                       Artigo Técnico Disponível

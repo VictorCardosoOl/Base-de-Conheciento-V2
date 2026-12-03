@@ -14,6 +14,7 @@ import {
   ReadingExperienceService,
   type TypographyPreferences,
 } from '@/features/reading/reading-experience-service';
+import { trackTelemetryEvent } from '@/features/telemetry/tracker';
 
 /**
  * Leitura na página do artigo: caderno editorial sobre superfície de papel arquival,
@@ -38,6 +39,26 @@ export function ArticleReader({
     ReadingExperienceService.getTypography()
   );
   const { shareContent, shareFeedback } = useShare();
+
+  // Telemetria B2B SaaS: Registra leitura do artigo e duração
+  useEffect(() => {
+    trackTelemetryEvent({
+      event_type: 'article_view',
+      target_id: articleId,
+    });
+
+    const startTime = Date.now();
+    return () => {
+      const durationSeconds = Math.round((Date.now() - startTime) / 1000);
+      if (durationSeconds >= 5) {
+        trackTelemetryEvent({
+          event_type: 'article_view',
+          target_id: articleId,
+          duration_seconds: durationSeconds,
+        });
+      }
+    };
+  }, [articleId]);
 
   // Progresso escrito direto no DOM; o dock só re-renderiza quando aparece/some.
   useReadingProgress(barRef, { target: bodyRef });
@@ -179,6 +200,10 @@ export function ArticleReader({
             <span className="hidden sm:inline">Topo</span>
           </button>
         </div>
+      </div>
+      {/* Rodapé técnico impresso para auditoria/conformidade legal */}
+      <div className="hidden print:block print-footer">
+        Documento gerado pela Base de Conhecimento SST · Registro de Conformidade
       </div>
     </>
   );
