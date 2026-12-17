@@ -2,6 +2,7 @@
   "name": "base-de-conhecimento-monorepo",
   "version": "2.0.0",
   "private": true,
+  "packageManager": "npm@11.20.0",
   "description": "Base de Conhecimento SST - Next.js & React",
   "workspaces": [
     "apps/*"
