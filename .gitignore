@@ -91,7 +91,7 @@ desktop.ini
 *.tmp
 *.temp
 *.log
-logs/
+/logs/
 .data/
 
 # Pastas locais de testes manuais
