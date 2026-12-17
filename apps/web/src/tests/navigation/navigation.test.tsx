@@ -143,18 +143,26 @@ describe('AppHeader', () => {
     accountSlot: null,
   };
 
-  it('exibe os módulos no PillNav à esquerda; tema e lista com rótulos da ação', () => {
-    const { rerender } = render(<AppHeader {...base} drawerOpen={false} toggleRef={createRef()} />);
+  it('exibe os módulos no PillNav à esquerda sem Catálogo; logo volta ao início do app (/artigos)', () => {
+    const onSelectCategory = vi.fn();
+    const { rerender } = render(
+      <AppHeader {...base} onSelectCategory={onSelectCategory} drawerOpen={false} toggleRef={createRef()} />
+    );
     expect(screen.queryByRole('button', { name: 'Abrir menu' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Catálogo' }).getAttribute('aria-current')).toBe('page');
+    expect(screen.queryByRole('link', { name: 'Catálogo' })).toBeNull();
     expect(screen.getByRole('link', { name: 'GRO & PGR' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ativar modo escuro' }).getAttribute('aria-pressed')).toBe('false');
     expect(screen.getByRole('link', { name: 'Minha Lista (2 itens salvos)' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Recolher menu de módulos' }).getAttribute('href')).toBe('/');
+    const logoLink = screen.getByRole('link', { name: 'Início — Base SST' });
+    expect(logoLink.getAttribute('href')).toBe('/artigos');
+    fireEvent.click(logoLink);
+    expect(onSelectCategory).toHaveBeenCalledWith(null);
+    expect(base.onHome).toHaveBeenCalled();
 
     rerender(
       <AppHeader
         {...base}
+        onSelectCategory={onSelectCategory}
         drawerOpen={false}
         isDarkMode
         currentCategory={Category.GRO}
@@ -208,7 +216,7 @@ describe('Sidebar (cabeçalho PillNav)', () => {
     nav.search = new URLSearchParams({ category: 'GRO' });
     render(<Sidebar {...props} />);
     expect(screen.getByRole('link', { name: 'GRO & PGR' }).getAttribute('aria-current')).toBe('page');
-    expect(screen.getByRole('link', { name: 'Catálogo' }).getAttribute('aria-current')).toBeNull();
+    expect(screen.getByRole('link', { name: 'eSocial' }).getAttribute('aria-current')).toBeNull();
   });
 
   it('alertas sem suporte do navegador: avisa', async () => {

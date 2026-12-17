@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -24,6 +24,9 @@ import {
   formatNormativeCitation,
 } from '../utils/sstCalculations';
 import { useClipboardCopy, useModalEscape } from '../hooks/useInteractiveHooks';
+import { useLenis } from '@/context/ScrollContext';
+import { SPRING_SHEET_ENTER, TWEEN_SHEET_EXIT } from '@/lib/motion';
+import { Magnetic } from '@/components/ui/Magnetic';
 
 const DOSSIER_SLUG_MAP: Record<string, string> = {
   'S-2210': 'evento-s2210-comunicacao-cat',
@@ -66,16 +69,31 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
 
   useModalEscape(Boolean(dossierCode), onClose);
 
-  if (!dossierCode) return null;
+  const { stop: stopMainLenis, start: startMainLenis } = useLenis();
+  const dossier = dossierCode ? getNormativeDossierByCode(dossierCode) : null;
 
-  const dossier = getNormativeDossierByCode(dossierCode);
-  const currentIndex = NORMATIVE_DOSSIERS.findIndex((d) => d.code === dossier.code);
+  useEffect(() => {
+    if (!dossier) return;
+    stopMainLenis();
+    return () => {
+      startMainLenis();
+    };
+  }, [dossier, startMainLenis, stopMainLenis]);
+  const currentIndex = dossier
+    ? NORMATIVE_DOSSIERS.findIndex((d) => d.code === dossier.code)
+    : -1;
   const prevDossier =
-    NORMATIVE_DOSSIERS[(currentIndex - 1 + NORMATIVE_DOSSIERS.length) % NORMATIVE_DOSSIERS.length];
-  const nextDossier = NORMATIVE_DOSSIERS[(currentIndex + 1) % NORMATIVE_DOSSIERS.length];
-  const copiedCitation = copiedKey === dossier.code;
+    currentIndex >= 0
+      ? NORMATIVE_DOSSIERS[(currentIndex - 1 + NORMATIVE_DOSSIERS.length) % NORMATIVE_DOSSIERS.length]
+      : NORMATIVE_DOSSIERS[0];
+  const nextDossier =
+    currentIndex >= 0
+      ? NORMATIVE_DOSSIERS[(currentIndex + 1) % NORMATIVE_DOSSIERS.length]
+      : NORMATIVE_DOSSIERS[0];
+  const copiedCitation = dossier ? copiedKey === dossier.code : false;
 
   const handleCopyCitation = () => {
+    if (!dossier) return;
     const text = formatNormativeCitation(dossier.code, dossier.title, dossier.normativeRef);
     void copyText(text, dossier.code);
   };
@@ -88,22 +106,28 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
 
   return (
     <AnimatePresence>
-      <div
-        onClick={(e) => {
-          if (e.target === e.currentTarget) onClose();
-        }}
-        className="fixed inset-0 z-50 flex justify-end bg-[#080C11]/70 backdrop-blur-sm"
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Dossiê Normativo ${dossier.code} — ${dossier.title}`}
-        data-testid="normative-dossier-drawer"
-      >
+      {dossier ? (
         <motion.div
+          key="dossier-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1, transition: { duration: 0.3, ease: 'easeOut' } }}
+          exit={{ opacity: 0, transition: TWEEN_SHEET_EXIT }}
+          className="fixed inset-0 z-[9998] flex justify-end bg-black/80 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Dossiê Normativo ${dossier.code} — ${dossier.title}`}
+          data-testid="normative-dossier-drawer"
+        >
+        <motion.div
+          key={dossier.code}
+          data-lenis-prevent
           initial={{ x: '100%', opacity: 0.6 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: '100%', opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="w-full max-w-2xl h-full bg-[var(--bg-canvas)] border-l border-[var(--border-hairline)] flex flex-col justify-between overflow-y-auto shadow-2xl"
+          animate={{ x: 0, opacity: 1, transition: SPRING_SHEET_ENTER }}
+          exit={{ x: '100%', opacity: 0, transition: TWEEN_SHEET_EXIT }}
+          className="w-full max-w-2xl h-full bg-[var(--bg-canvas)] border-l border-[var(--border-hairline)] flex flex-col justify-between overflow-y-auto shadow-2xl will-change-transform"
         >
           {/* Top Curatorial Utility Bar */}
           <div className="sticky top-0 z-20 bg-[var(--bg-canvas)]/95 backdrop-blur-md border-b border-[var(--border-hairline)] px-4 sm:px-10 py-3.5 flex items-center justify-between gap-3">
@@ -123,14 +147,16 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 {largeReadingMode ? 'Tipografia Padrão' : 'Ampliar Leitura'}
               </button>
 
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Fechar dossiê normativo"
-                className="min-w-[44px] min-h-[44px] rounded-lg border border-[var(--border-hairline)] hover:border-[var(--accent-editorial)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <Magnetic strength={0.25}>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Fechar dossiê normativo"
+                  className="group min-w-[44px] min-h-[44px] rounded-full border border-[var(--border-hairline)] hover:border-[var(--accent-editorial)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
+                </button>
+              </Magnetic>
             </div>
           </div>
 
@@ -157,12 +183,12 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
             </div>
 
             {/* Archival Plate Image */}
-            <div className="aspect-[16/9] w-full overflow-hidden border border-[var(--border-hairline)] bg-[#0A0F15] relative">
+            <div className="group aspect-[16/9] w-full overflow-hidden border border-[var(--border-hairline)] bg-[#0A0F15] relative">
               <img
                 src={dossier.imageSrc}
                 alt={`${dossier.code} — ${dossier.title}`}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover editorial-photo"
+                className="w-full h-full object-cover editorial-photo editorial-media-zoom"
               />
               <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between text-[10px] font-tabular uppercase tracking-[0.2em] text-slate-200 bg-[#080C11]/75 px-3 py-1.5 border border-white/10">
                 <span>FIG. {String(currentIndex + 1).padStart(2, '0')} · ACERVO TÉCNICO SST</span>
@@ -190,7 +216,7 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
                 <dt className="text-[10px] font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
                   CURADORIA
                 </dt>
-                <dd className="text-[var(--text-primary)]">Guilherme &amp; Victor</dd>
+                <dd className="text-[var(--text-primary)]">Victor Cardoso</dd>
               </div>
               <div className="py-3 sm:pl-3 space-y-1">
                 <dt className="text-[10px] font-tabular uppercase tracking-[0.18em] text-[var(--text-muted)]">
@@ -346,7 +372,8 @@ export const NormativeDossierDrawer: React.FC<NormativeDossierDrawerProps> = ({
             </button>
           </div>
         </motion.div>
-      </div>
+        </motion.div>
+      ) : null}
     </AnimatePresence>
   );
 };

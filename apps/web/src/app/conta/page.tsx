@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
 import { LogoutButton } from '@/features/auth/components/LogoutButton';
 import { roleLabel } from '@/features/auth/presentation';
 import { CONTENT_ROLES, loadSessionDeps, requireSession } from '@/features/auth/session';
@@ -9,6 +10,7 @@ import { EmailVerificationStatus } from './EmailVerificationStatus';
 import { ReadingQueueTile } from './ReadingQueueTile';
 import { MyCorrections } from './MyCorrections';
 import { RingGauge } from '@/components/ui/glass/GlassMetrics';
+import { Reveal } from '@/components/ui/Reveal';
 
 // Sessão e configuração de autenticação só em tempo de requisição (nunca no build).
 export const dynamic = 'force-dynamic';
@@ -36,7 +38,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
           : { kind: 'none' };
   }
   const linkClass =
-    'group inline-flex items-center justify-between gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-text-main bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] border border-[var(--border-hairline)] hover:border-[var(--border)] transition-colors';
+    'group inline-flex items-center justify-between gap-2 rounded-md px-4 py-2.5 text-sm font-medium text-text-main bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] border border-[var(--border-hairline)] hover:border-[var(--accent-editorial)]/50 hover:-translate-y-0.5 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]';
 
   // Proteção da conta: o que dá para conferir daqui (email confirmado e senha definida).
   const checks = [
@@ -55,21 +57,23 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
 
   return (
     <div className="max-w-6xl mx-auto py-4 space-y-6">
-      <div data-reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 px-1">
         <div>
           <p className="ui-eyebrow">Sua conta</p>
-          <h1 className="ui-page-title mt-2">Minha conta</h1>
+          <Reveal variant="clip">
+            <h1 className="ui-page-title mt-2">Minha conta</h1>
+          </Reveal>
         </div>
         <LogoutButton className="ui-btn self-start sm:self-auto" />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-4 lg:gap-5 auto-rows-[minmax(0,auto)]">
         {/* Identidade */}
-        <section
-          data-reveal
-          aria-labelledby="account-identity"
-          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] md:col-span-4 p-6 sm:p-8"
-        >
+        <Reveal variant="translate" className="md:col-span-4">
+          <section
+            aria-labelledby="account-identity"
+            className="h-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] p-6 sm:p-8"
+          >
           <h2 id="account-identity" className="sr-only">Identificação</h2>
           <div className="relative flex flex-col sm:flex-row sm:items-center gap-6">
             <span
@@ -106,15 +110,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
               </div>
             </dl>
           </div>
-        </section>
+          </section>
+        </Reveal>
 
         {/* Proteção da conta */}
-        <section
-          data-reveal
-          style={{ ['--reveal-index' as string]: 1 }}
-          aria-labelledby="account-protection"
-          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] md:col-span-2 p-6 flex flex-col items-center justify-center gap-4 text-center"
-        >
+        <Reveal variant="translate" delay={70} className="md:col-span-2">
+          <section
+            aria-labelledby="account-protection"
+            className="h-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] p-6 flex flex-col items-center justify-center gap-4 text-center"
+          >
           <h2 id="account-protection" className="ui-label">
             Proteção da conta
           </h2>
@@ -133,68 +137,75 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
               </li>
             ))}
           </ul>
-        </section>
+          </section>
+        </Reveal>
 
         {/* Lista de leitura */}
-        <div data-reveal style={{ ['--reveal-index' as string]: 2 }} className="md:col-span-2">
+        <Reveal variant="translate" delay={120} className="md:col-span-2">
           <ReadingQueueTile />
-        </div>
+        </Reveal>
 
         {/* Atalhos */}
-        <nav
-          data-reveal
-          style={{ ['--reveal-index' as string]: 3 }}
-          aria-label="Ações da conta"
-          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] md:col-span-4 p-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start"
-        >
-          {user.hasPassword === false ? (
-            // Conta de login social sem senha: cria uma pelo link enviado ao email.
-            <Link href="/esqueci-senha?next=%2Fconta" className={linkClass}>
-              Criar uma senha
+        <Reveal variant="translate" delay={160} className="md:col-span-4">
+          <nav
+            aria-label="Ações da conta"
+            className="h-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] p-6 grid grid-cols-1 sm:grid-cols-2 gap-2.5 content-start"
+          >
+            {user.hasPassword === false ? (
+              // Conta de login social sem senha: cria uma pelo link enviado ao email.
+              <Link href="/esqueci-senha?next=%2Fconta" className={linkClass}>
+                <span>Criar uma senha</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="text-text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            ) : (
+              <Link href="/conta/senha?next=%2Fconta" className={linkClass}>
+                <span>Trocar senha</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="text-text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            )}
+            {CONTENT_ROLES.includes(user.role) && (
+              <Link href="/admin" className={linkClass}>
+                <span>Painel administrativo</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="text-text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            )}
+            {CONTENT_ROLES.includes(user.role) && (
+              <Link href="/admin/solicitacoes" className={linkClass}>
+                <span>Solicitações de acesso</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="text-text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            )}
+            {user.role === 'admin' && (
+              <Link href="/admin/usuarios" className={linkClass}>
+                <span>Usuários</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="text-text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
+            )}
+            <Link href="/" className={linkClass}>
+              <span>Voltar para a Base SST</span>
+              <ArrowUpRight size={14} aria-hidden="true" className="text-text-muted transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
-          ) : (
-            <Link href="/conta/senha?next=%2Fconta" className={linkClass}>
-              Trocar senha
-            </Link>
-          )}
-          {CONTENT_ROLES.includes(user.role) && (
-            <Link href="/admin" className={linkClass}>
-              Painel administrativo
-            </Link>
-          )}
-          {CONTENT_ROLES.includes(user.role) && (
-            <Link href="/admin/solicitacoes" className={linkClass}>
-              Solicitações de acesso
-            </Link>
-          )}
-          {user.role === 'admin' && (
-            <Link href="/admin/usuarios" className={linkClass}>
-              Usuários
-            </Link>
-          )}
-          <Link href="/" className={linkClass}>
-            Voltar para a Base SST
-          </Link>
-          {/* Encerra também as sessões de outros navegadores (ex.: suspeita de acesso indevido). */}
-          <div className="sm:col-span-2 mt-2 flex flex-col sm:flex-row sm:items-center gap-2.5 border-t border-[var(--border-hairline)] pt-4">
-            <p className="text-sm text-text-muted flex-1">
-              Entrou em outro computador ou suspeita de acesso indevido? Encerre a sessão em todos os dispositivos.
-              Limpar só parte dos dados do site no navegador não encerra a sessão: para sair, use Sair.
-            </p>
-            <LogoutButton scope="all" className="ui-btn self-start sm:self-auto">
-              Sair de todos os dispositivos
-            </LogoutButton>
-          </div>
-        </nav>
+            {/* Encerra também as sessões de outros navegadores (ex.: suspeita de acesso indevido). */}
+            <div className="sm:col-span-2 mt-2 flex flex-col sm:flex-row sm:items-center gap-2.5 border-t border-[var(--border-hairline)] pt-4">
+              <p className="text-sm text-text-muted flex-1">
+                Entrou em outro computador ou suspeita de acesso indevido? Encerre a sessão em todos os dispositivos.
+                Limpar só parte dos dados do site no navegador não encerra a sessão: para sair, use Sair.
+              </p>
+              <LogoutButton scope="all" className="ui-btn self-start sm:self-auto">
+                Sair de todos os dispositivos
+              </LogoutButton>
+            </div>
+          </nav>
+        </Reveal>
 
-        <div data-reveal className="md:col-span-6 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] p-6">
+        <Reveal variant="translate" className="md:col-span-6 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] p-6">
           <MyCorrections />
-        </div>
+        </Reveal>
 
         {editorRequest && (
-          <div data-reveal className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] md:col-span-6 p-6">
+          <Reveal variant="translate" className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)] dark:bg-[var(--bg-island)] md:col-span-6 p-6">
             <EditorAccessRequest initial={editorRequest} />
-          </div>
+          </Reveal>
         )}
       </div>
     </div>

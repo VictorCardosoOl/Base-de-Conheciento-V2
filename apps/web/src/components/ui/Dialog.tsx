@@ -2,6 +2,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { Button } from './Button';
+import { useLenis } from '@/context/ScrollContext';
 
 /**
  * Diálogo modal sobre o <dialog> nativo: o navegador prende o foco, fecha no Esc,
@@ -27,6 +28,7 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
+  const { stop, start } = useLenis();
 
   useEffect(() => {
     const dialog = ref.current;
@@ -40,9 +42,16 @@ export function Dialog({
     }
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    stop();
+    return () => start();
+  }, [open, stop, start]);
+
   return (
     <dialog
       ref={ref}
+      data-lenis-prevent
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       className={`ui-dialog ${className}`}
@@ -65,8 +74,8 @@ export function Dialog({
             <h2 id={titleId} className="text-xl font-serif text-text-main leading-snug font-medium">
               {title}
             </h2>
-            <Button variant="ghost" size="sm" icon aria-label="Fechar" onClick={onClose} className="-mr-2 -mt-1">
-              <X size={18} aria-hidden="true" />
+            <Button variant="ghost" size="sm" icon aria-label="Fechar" onClick={onClose} className="group -mr-2 -mt-1">
+              <X size={18} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-90" />
             </Button>
           </div>
           {description && (

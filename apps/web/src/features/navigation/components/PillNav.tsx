@@ -712,7 +712,11 @@ export const PillNav = ({
   }, [collapsed, joined]);
 
   useEffect(() => {
-    if (!collapsed && open) setOpen(false);
+    if (!collapsed && open) {
+      const id = window.setTimeout(() => setOpen(false), 0);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
   }, [collapsed, open]);
 
   useLayoutEffect(() => {
@@ -729,6 +733,7 @@ export const PillNav = ({
     const end = 'inset(0px 0px 0px 0px round 24px)';
     const rows = panel.querySelectorAll('li');
     const running: Animation[] = [];
+    let reduceFrameId = 0;
     if (open) {
       if (reduce) return undefined;
       running.push(
@@ -748,8 +753,8 @@ export const PillNav = ({
       });
     } else {
       if (reduce) {
-        setPanelShown(false);
-        return undefined;
+        reduceFrameId = requestAnimationFrame(() => setPanelShown(false));
+        return () => cancelAnimationFrame(reduceFrameId);
       }
       const morph = panel.animate([{ clipPath: end }, { clipPath: start }], {
         duration: 380,
@@ -766,6 +771,7 @@ export const PillNav = ({
       });
     }
     return () => {
+      if (reduceFrameId) cancelAnimationFrame(reduceFrameId);
       running.forEach((animation) => {
         animation.onfinish = null;
         animation.cancel();

@@ -59,7 +59,7 @@ A partir daí, passamos a documentar o conhecimento de forma colaborativa com o 
 
 A plataforma é o coração operacional da equipe. Ela centraliza as orientações de SST, apoia o onboarding e contribui para reduzir erros e a rotatividade (*turnover*) do time.
 
-> Idealizado e arquitetado por mim, com a parceria essencial de [Guilherme Cruz](https://github.com/https-shini), no apoio ao desenvolvimento, e de [João Sanches](https://github.com/Juao-crtl-c), na curadoria minuciosa do conteúdo. Conheça a equipe em [Créditos](#-créditos).
+> Idealizado, arquitetado e desenvolvido por Victor Cardoso, com o apoio de [João Sanches](https://github.com/Juao-crtl-c) na curadoria minuciosa do conteúdo. Conheça a equipe em [Créditos](#-créditos).
 
 ---
 
@@ -322,20 +322,6 @@ O SST FAQ não é obra de uma pessoa só. Ele existe porque alguém quis resolve
       <br /><br />
       <a href="https://github.com/VictorCardosoOl">GitHub</a> ·
       <a href="https://linkedin.com/in/victorcardosocunha">LinkedIn</a>
-    </td>
-    <td align="center" width="260">
-      <a href="https://github.com/https-shini">
-        <img src="https://github.com/https-shini.png?size=120" width="110" alt="Guilherme Cruz" />
-      </a>
-      <br /><br />
-      <strong>Guilherme Cruz</strong>
-      <br />
-      <sub>Desenvolvimento</sub>
-      <br /><br />
-      <sub>Apoiou a construção da aplicação ao longo do desenvolvimento.</sub>
-      <br /><br />
-      <a href="https://gcruz.dev.br">Portfólio</a> ·
-      <a href="https://github.com/https-shini">GitHub</a>
     </td>
     <td align="center" width="260">
       <a href="https://github.com/Juao-crtl-c">

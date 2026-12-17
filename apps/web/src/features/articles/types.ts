@@ -24,4 +24,10 @@ export interface FAQItem {
   verifiedBy?: string;
   /** Autoria declarada no frontmatter (`author`). */
   author?: string;
+  /** Campos de persistência quando o artigo vem do PostgreSQL (`/articles-db`). */
+  dbId?: string;
+  companyId?: string | null;
+  complexity?: 'facil' | 'intermediario' | 'avancado';
+  isPublished?: boolean;
+  estimatedReadingMinutes?: number;
 }

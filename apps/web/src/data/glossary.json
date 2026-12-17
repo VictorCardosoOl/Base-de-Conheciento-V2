@@ -1,1 +1,26 @@
-{}
+{
+  "PGR": "Programa de Gerenciamento de Riscos (NR-01): documento trabalhista contínuo composto pelo Inventário de Riscos Ocupacionais e pelo Plano de Ação.",
+  "PCMSO": "Programa de Controle Médico de Saúde Ocupacional (NR-07): programa voltado à vigilância epidemiológica, rastreamento e realização dos exames médicos ocupacionais.",
+  "LTCAT": "Laudo Técnico das Condições Ambientais do Trabalho (Lei nº 8.213/1991): documento previdenciário que fundamenta a caracterização de Aposentadoria Especial e o evento S-2240.",
+  "PPP": "Perfil Profissiográfico Previdenciário: histórico laboral do trabalhador emitido em meio eletrônico via eventos de SST no eSocial a partir de 01/01/2023.",
+  "CAT": "Comunicação de Acidente de Trabalho: registro obrigatório de acidente de trabalho, de trajeto ou doença ocupacional enviado pelo evento S-2210 até o 1º dia útil seguinte.",
+  "GRO": "Gerenciamento de Riscos Ocupacionais (NR-01): metodologia sistêmica de identificação de perigos, avaliação de riscos e controle preventivo no ambiente de trabalho.",
+  "e-CAC": "Centro Virtual de Atendimento ao Contribuinte da Receita Federal: portal utilizado para gestão de procurações eletrônicas, certificados e pendências previdenciárias.",
+  "eSocial": "Sistema de Escrituração Digital das Obrigações Fiscais, Previdenciárias e Trabalhistas que unifica o envio de informações trabalhistas e de SST ao Governo Federal.",
+  "S-2210": "Evento do eSocial destinado à Comunicação de Acidente de Trabalho (CAT), com envio obrigatório até o primeiro dia útil seguinte à ocorrência ou de imediato em caso de óbito.",
+  "S-2220": "Evento do eSocial de Monitoramento da Saúde do Trabalhador: registra os Atestados de Saúde Ocupacional (ASO) e exames complementares até o dia 15 do mês subsequente.",
+  "S-2221": "Evento do eSocial para registro do Exame Toxicológico obrigatório de motoristas profissionais (categorias C, D e E), enviado até o dia 15 do mês subsequente.",
+  "S-2240": "Evento do eSocial de Condições Ambientais do Trabalho: informa exposição a agentes nocivos (Tabela 24), EPC/EPI e registros ambientais até o dia 15 do mês subsequente.",
+  "EPI": "Equipamento de Proteção Individual (NR-06): dispositivo de uso individual com Certificado de Aprovação (CA) vigente destinado à proteção contra riscos ocupacionais.",
+  "EPC": "Equipamento de Proteção Coletiva: medida de engenharia instalada no ambiente de trabalho que protege simultaneamente todos os trabalhadores expostos.",
+  "CIPA": "Comissão Interna de Prevenção de Acidentes e de Assédio (NR-05): comissão paritária dedicada à prevenção de acidentes, assédio e doenças decorrentes do trabalho.",
+  "SESMT": "Serviços Especializados em Segurança e em Medicina do Trabalho (NR-04): equipe técnica multidisciplinar dimensionada conforme grau de risco e número de empregados.",
+  "ASO": "Atestado de Saúde Ocupacional: laudo emitido pelo médico examinador que atesta aptidão ou inaptidão para a função nas modalidades admissional, periódica, demissional, retorno ou mudança.",
+  "FAP": "Fator Acidentário de Prevenção: multiplicador anual (0,5000 a 2,0000) que majora ou reduz a alíquota do GIIL-RAT conforme frequência, gravidade e custo acidentário da empresa.",
+  "RAT": "Riscos Ambientais do Trabalho (GIIL-RAT): contribuição previdenciária incidente sobre a folha de pagamento (1%, 2% ou 3%) destinada ao custeio de benefícios acidentários e Aposentadoria Especial.",
+  "NR-01": "Norma Regulamentadora nº 01: estabelece disposições gerais, capacitação, tratamento diferenciado e as diretrizes obrigatórias do GRO e do PGR.",
+  "NR-07": "Norma Regulamentadora nº 07: regulamenta o PCMSO, critérios de periodicidade de exames ocupacionais, prontuários médicos e emissão do ASO.",
+  "NR-15": "Norma Regulamentadora nº 15: define atividades e operações insalubres, limites de tolerância e percentuais de adicional (10%, 20% ou 40% sobre o salário mínimo).",
+  "NR-16": "Norma Regulamentadora nº 16: disciplina atividades e operações perigosas (inflamáveis, explosivos, energia elétrica, radiações, motocicleta e segurança), com adicional de 30% sobre o salário-base.",
+  "NHO-01": "Norma de Higiene Ocupacional nº 01 da Fundacentro: estabelece critérios técnicos e metodologias para avaliação da exposição ocupacional ao ruído contínuo, intermitente e de impacto."
+}

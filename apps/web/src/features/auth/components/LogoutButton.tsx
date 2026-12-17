@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from 'react';
 import { logout, logoutAll } from '@/features/auth/client';
+import { clearTrackedInactivity } from '@/features/auth/inactivity-timeout';
+import { recordClientAuditEvent } from '@/features/audit/audit-client';
 import { hardNavigate } from '@/lib/navigation';
 
 interface LogoutButtonProps {
@@ -27,7 +29,14 @@ export function LogoutButton({ className, children = 'Sair', scope = 'current' }
                 onClick={async () => {
                     setIsLeaving(true);
                     setFailed(false);
+                    // Registra antes de revogar para que o token ainda esteja íntegro no /api/audit-logs.
+                    recordClientAuditEvent({
+                        action: 'auth.logout',
+                        severity: 'info',
+                        summary: scope === 'all' ? 'Encerrou todas as sessões ativas.' : 'Logout manual realizado.',
+                    });
                     if (await (scope === 'all' ? logoutAll() : logout())) {
+                        clearTrackedInactivity();
                         // Navegação completa: descarta o cache do roteador feito com a sessão encerrada.
                         hardNavigate('/login');
                         return;

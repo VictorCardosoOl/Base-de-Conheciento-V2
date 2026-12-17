@@ -1,4 +1,5 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+'use client';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useConsent } from '@/features/consent/ConsentContext';
 import Link from 'next/link';
 import { Cookie, FileText } from 'lucide-react';
@@ -45,7 +46,7 @@ export const CookieBanner: React.FC = () => {
   const { consent, acceptAll, rejectAll } = useConsent();
   const [mounted, setMounted] = useState(false);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     setMounted(true);
   }, []);
 
@@ -89,7 +90,7 @@ export const CookieBanner: React.FC = () => {
       ref={containerRef}
       role="region"
       aria-label="Cookies e privacidade"
-      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[80] max-h-[45dvh] overflow-y-auto overscroll-contain p-4 md:p-5 rounded-2xl bg-bg-island border border-border shadow-2xl text-text-main transform-gpu will-change-[transform,opacity]"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 md:left-auto md:right-6 md:max-w-md z-[45] max-h-[45dvh] overflow-y-auto overscroll-contain p-4 md:p-5 rounded-2xl bg-bg-island border border-border shadow-2xl text-text-main transform-gpu will-change-[transform,opacity]"
     >
       <div className="flex items-start gap-3.5">
         <div className="p-2.5 rounded-xl bg-bg-island border border-border text-text-main shrink-0 mt-0.5">

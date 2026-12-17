@@ -40,6 +40,7 @@ export function useTextHighlighter(
 
       let node: Node | null;
       while ((node = walker.nextNode())) {
+        if (node.parentElement?.closest('pre, code, script, style')) continue;
         const text = node.nodeValue;
         if (!text || text.trim() === '') continue;
 

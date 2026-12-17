@@ -51,19 +51,19 @@ export interface UpdateCompanyPayload {
 
 type Config = Pick<AuthConfig, 'internalUrl'>;
 
-function mapCompany(raw: any): ManagedCompany {
+function mapCompany(raw: Record<string, unknown>): ManagedCompany {
   return {
-    id: raw.id,
-    name: raw.name,
-    tradeName: raw.trade_name ?? null,
-    cnpj: raw.cnpj ?? null,
-    plan: raw.plan,
-    maxUsers: raw.max_users,
+    id: String(raw.id ?? ''),
+    name: String(raw.name ?? ''),
+    tradeName: typeof raw.trade_name === 'string' ? raw.trade_name : null,
+    cnpj: typeof raw.cnpj === 'string' ? raw.cnpj : null,
+    plan: (raw.plan as CompanyPlan) ?? 'starter',
+    maxUsers: Number(raw.max_users ?? 0),
     isActive: Boolean(raw.is_active),
-    contactEmail: raw.contact_email ?? null,
-    contactPhone: raw.contact_phone ?? null,
-    createdAt: raw.created_at,
-    updatedAt: raw.updated_at,
+    contactEmail: typeof raw.contact_email === 'string' ? raw.contact_email : null,
+    contactPhone: typeof raw.contact_phone === 'string' ? raw.contact_phone : null,
+    createdAt: String(raw.created_at ?? ''),
+    updatedAt: String(raw.updated_at ?? ''),
     activeUsersCount: Number(raw.active_users_count || 0),
   };
 }
@@ -85,7 +85,7 @@ export async function listCompanies(
     return { ok: false, error: mapReplyFailure(reply) };
   }
 
-  const raw = reply.body as { items: any[]; total: number; limit: number; offset: number };
+  const raw = reply.body as { items?: Record<string, unknown>[]; total?: number; limit?: number; offset?: number } | null;
   return {
     ok: true,
     value: {
@@ -119,8 +119,11 @@ export async function createCompany(
   if (!reply.ok) {
     return { ok: false, error: mapReplyFailure(reply) };
   }
+  if (!reply.body || typeof reply.body !== 'object') {
+    return { ok: false, error: 'unavailable' };
+  }
 
-  return { ok: true, value: mapCompany(reply.body) };
+  return { ok: true, value: mapCompany(reply.body as Record<string, unknown>) };
 }
 
 export async function updateCompany(
@@ -129,25 +132,37 @@ export async function updateCompany(
   companyId: string,
   payload: UpdateCompanyPayload
 ): Promise<AdminApiResult<ManagedCompany>> {
-  const reply = await executeAuthServiceCall(config, token, `/admin/companies/${companyId}`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      ...(payload.name !== undefined ? { name: payload.name } : {}),
-      ...(payload.tradeName !== undefined ? { trade_name: payload.tradeName } : {}),
-      ...(payload.cnpj !== undefined ? { cnpj: payload.cnpj } : {}),
-      ...(payload.plan !== undefined ? { plan: payload.plan } : {}),
-      ...(payload.maxUsers !== undefined ? { max_users: payload.maxUsers } : {}),
-      ...(payload.isActive !== undefined ? { is_active: payload.isActive } : {}),
-      ...(payload.contactEmail !== undefined ? { contact_email: payload.contactEmail } : {}),
-      ...(payload.contactPhone !== undefined ? { contact_phone: payload.contactPhone } : {}),
-    }),
-  });
+  const trimmedCompanyId = companyId?.trim();
+  if (!trimmedCompanyId) {
+    return { ok: false, error: 'invalid_input' };
+  }
+  const reply = await executeAuthServiceCall(
+    config,
+    token,
+    `/admin/companies/${encodeURIComponent(trimmedCompanyId)}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...(payload.name !== undefined ? { name: payload.name } : {}),
+        ...(payload.tradeName !== undefined ? { trade_name: payload.tradeName } : {}),
+        ...(payload.cnpj !== undefined ? { cnpj: payload.cnpj } : {}),
+        ...(payload.plan !== undefined ? { plan: payload.plan } : {}),
+        ...(payload.maxUsers !== undefined ? { max_users: payload.maxUsers } : {}),
+        ...(payload.isActive !== undefined ? { is_active: payload.isActive } : {}),
+        ...(payload.contactEmail !== undefined ? { contact_email: payload.contactEmail } : {}),
+        ...(payload.contactPhone !== undefined ? { contact_phone: payload.contactPhone } : {}),
+      }),
+    }
+  );
 
   if (!reply.ok) {
     return { ok: false, error: mapReplyFailure(reply) };
   }
+  if (!reply.body || typeof reply.body !== 'object') {
+    return { ok: false, error: 'unavailable' };
+  }
 
-  return { ok: true, value: mapCompany(reply.body) };
+  return { ok: true, value: mapCompany(reply.body as Record<string, unknown>) };
 }
 

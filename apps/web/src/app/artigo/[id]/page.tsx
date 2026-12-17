@@ -1,13 +1,16 @@
 import { Metadata } from 'next';
-import { getArticleById, getAllArticles } from '@/features/articles/article-files';
+import { getArticleById } from '@/features/articles/article-files';
 import { notFound } from 'next/navigation';
-import { marked } from 'marked';
-import { sanitizeArticleHtml } from '@/features/articles/sanitize-html';
+import { loadArticleBySlugForServer } from '@/features/articles/server-articles';
+import { canUserManageArticle, normalizeCategory } from '@/features/articles/db-article-mapper';
+import { fetchDatabaseArticleBySlug } from '@/features/articles/database-articles-client';
 import { ArticleHero } from '@/features/articles/components/ArticleHero';
 import { ArticleReader } from '@/features/articles/components/ArticleReader';
 import { ArticleActions } from '@/features/articles/components/ArticleActions';
 import { readingMinutes } from '@/features/articles/article-meta';
-import { requireSession } from '@/features/auth/session';
+import { loadSessionDeps, requireSession, verifyAccessToken } from '@/features/auth/session';
+
+export const dynamic = 'force-dynamic';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -17,51 +20,82 @@ interface Props {
 const toJsonLd = (data: unknown) =>
   JSON.stringify(data).replace(/</g, '\\u003c');
 
-// Generate static parameters for all articles at build time
-export async function generateStaticParams() {
-  const articles = getAllArticles();
-  return articles.map((article) => ({
-    id: article.id,
-  }));
-}
-
-// Generate dynamic metadata for SEO and Social Sharing
+// Generate dynamic metadata for SEO and Social Sharing (apenas quando autenticado)
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const article = getArticleById(id);
 
-  if (!article) {
+  const deps = await loadSessionDeps().catch(() => null);
+  const tokenState = deps
+    ? await verifyAccessToken(await deps.readAccessToken(), deps.config, deps.keySet).catch(() => null)
+    : null;
+
+  if (!tokenState || tokenState.status !== 'valid') {
     return {
-      title: 'Artigo não encontrado',
+      title: 'Acesso restrito · Base SST',
+      robots: { index: false, follow: false },
     };
   }
 
+  let title: string | undefined;
+  let description: string | undefined;
+  let tags: string[] | undefined;
+  let publishedTime: string | undefined;
+
+  try {
+    const dbRes = await fetchDatabaseArticleBySlug(id, tokenState.token);
+    if (dbRes.ok) {
+      title = dbRes.value.title;
+      description = dbRes.value.summary;
+      tags = dbRes.value.tags ?? undefined;
+      publishedTime = dbRes.value.created_at;
+    }
+  } catch {
+    // fallback para arquivo local
+  }
+
+  if (!title) {
+    const disk = getArticleById(id);
+    if (!disk) {
+      return { title: 'Artigo não encontrado' };
+    }
+    title = disk.question;
+    description = disk.excerpt || disk.answer;
+    tags = disk.tags;
+    publishedTime = disk.date;
+  }
+
   return {
-    title: `${article.question} | SST FAQ`,
-    description: article.excerpt || article.answer,
-    alternates: { canonical: `/artigo/${article.id}` },
+    title,
+    description,
+    alternates: { canonical: `/artigo/${id}` },
     openGraph: {
-      title: article.question,
-      description: article.excerpt || article.answer,
+      title: `${title} | Base SST`,
+      description,
       type: 'article',
-      tags: article.tags,
-      publishedTime: article.date,
+      locale: 'pt_BR',
+      siteName: 'Base SST',
+      tags,
+      publishedTime,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${title} | Base SST`,
+      description,
     },
   };
 }
 
 export default async function ArticlePage({ params }: Props) {
   const { id } = await params;
-  await requireSession(`/artigo/${id}`, undefined);
+  const { user, accessToken } = await requireSession(`/artigo/${id}`, undefined);
 
-  const article = getArticleById(id);
-
-  if (!article || !article.content) {
+  const loaded = await loadArticleBySlugForServer(id, accessToken);
+  if (!loaded) {
     notFound();
   }
 
-  // Markdown → HTML → sanitização no servidor, antes de qualquer renderização
-  const htmlContent = sanitizeArticleHtml(await marked.parse(article.content));
+  const { article, htmlContent } = loaded;
+  const canManage = canUserManageArticle(user.role, user.companyId, article.companyId);
 
   // Dados estruturados para motores de busca e de resposta (AEO)
   const jsonLd = {
@@ -72,10 +106,11 @@ export default async function ArticlePage({ params }: Props) {
         headline: article.question,
         description: article.excerpt || article.answer,
         inLanguage: 'pt-BR',
-        articleSection: article.category,
+        articleSection: normalizeCategory(article.category),
         keywords: article.tags?.join(', '),
         datePublished: article.date,
         dateModified: article.lastReviewed || article.date,
+        publisher: { '@id': 'https://basesst.com.br/#organization' },
         ...(article.author && { author: { '@type': 'Person', name: article.author } }),
         ...(article.verifiedBy && {
           reviewedBy: { '@type': 'Person', name: article.verifiedBy },
@@ -103,8 +138,16 @@ export default async function ArticlePage({ params }: Props) {
       {/* Top Editorial Hero */}
       <ArticleHero
         article={article}
-        minutes={readingMinutes(article.searchText)}
-        actions={<ArticleActions articleId={article.id} title={article.question} summary={article.answer} />}
+        minutes={article.estimatedReadingMinutes ?? readingMinutes(article.searchText)}
+        actions={
+          <ArticleActions
+            articleId={article.id}
+            title={article.question}
+            summary={article.answer}
+            dbId={article.dbId}
+            canManage={canManage}
+          />
+        }
       />
 
       {/* Main Reading Flow & Side Index */}

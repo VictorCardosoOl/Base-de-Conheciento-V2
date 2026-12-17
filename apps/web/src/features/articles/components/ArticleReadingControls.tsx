@@ -2,8 +2,12 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Type, Eye, EyeOff, Check, SlidersHorizontal, RotateCcw } from 'lucide-react';
 import {
   ReadingExperienceService,
-  TypographyPreferences,
+  type TypographyPreferences,
 } from '@/features/reading/reading-experience-service';
+import {
+  SSR_DEFAULT_TYPOGRAPHY,
+  useTypographyPreferences,
+} from '@/features/reading/use-reading-store';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 
@@ -21,10 +25,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
   onTypographyChange,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [localPref, setLocalPref] = useState<TypographyPreferences>(() =>
-    ReadingExperienceService.getTypography()
-  );
-  const pref = typography ?? localPref;
+  const pref = useTypographyPreferences(typography);
   const activeMeasure = pref.measure || 'comfortable';
   const popoverRef = useRef<HTMLDivElement>(null);
   const popoverContentRef = useRef<HTMLDivElement>(null);
@@ -32,19 +33,12 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
 
   const updatePreference = (newPref: Partial<TypographyPreferences>) => {
     const updated = { ...pref, ...newPref };
-    setLocalPref(updated);
     ReadingExperienceService.setTypography(updated);
     if (onTypographyChange) onTypographyChange(updated);
   };
 
   const resetDefaults = () => {
-    const defaults: TypographyPreferences = {
-      fontSize: 'base',
-      lineHeight: 'relaxed',
-      fontFamily: 'serif',
-      measure: 'comfortable',
-    };
-    setLocalPref(defaults);
+    const defaults: TypographyPreferences = { ...SSR_DEFAULT_TYPOGRAPHY };
     ReadingExperienceService.setTypography(defaults);
     if (onTypographyChange) onTypographyChange(defaults);
   };
@@ -105,7 +99,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
         }
         aria-label={isZenMode ? 'Sair do Modo Foco' : 'Ativar Modo Foco'}
         aria-pressed={isZenMode}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
           isZenMode
             ? 'bg-[var(--text-main)] text-[var(--bg-main)] border-[var(--text-main)]'
             : 'bg-[var(--bg-paper)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-main)] hover:bg-[var(--bg-paper-warm)]'
@@ -122,7 +116,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
         title="Ajuste tipografia, entrelinha e largura da coluna"
         aria-label="Ajustar Tipografia e Leitura"
         aria-expanded={isOpen}
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium border transition-colors ${
+        className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
           isOpen
             ? 'bg-[var(--text-main)] text-[var(--bg-main)] border-[var(--text-main)]'
             : 'bg-[var(--bg-paper)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:text-[var(--text-main)] hover:bg-[var(--bg-paper-warm)]'
@@ -164,13 +158,13 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
                       : 'Editorial XL'}
               </span>
             </div>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-[var(--bg-paper)] rounded-md border border-[var(--border-hairline)]">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-[var(--bg-paper)] rounded-full border border-[var(--border-hairline)]">
               {(['sm', 'base', 'lg', 'xl'] as const).map((size) => (
                 <button
                   key={size}
                   type="button"
                   onClick={() => updatePreference({ fontSize: size })}
-                  className={`py-1.5 text-xs font-mono font-semibold rounded transition-colors ${
+                  className={`py-1.5 text-xs font-mono font-semibold rounded-full transition-colors cursor-pointer ${
                     pref.fontSize === size
                       ? 'bg-[var(--text-main)] text-[var(--bg-main)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -202,7 +196,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
                     : '70ch'}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-[var(--bg-paper)] rounded-md border border-[var(--border-hairline)]">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-[var(--bg-paper)] rounded-full border border-[var(--border-hairline)]">
               {(
                 [
                   { id: 'narrow', label: 'Estreita' },
@@ -214,7 +208,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
                   key={col.id}
                   type="button"
                   onClick={() => updatePreference({ measure: col.id })}
-                  className={`py-1.5 text-[11px] font-medium rounded transition-colors ${
+                  className={`py-1.5 text-[11px] font-medium rounded-full transition-colors cursor-pointer ${
                     activeMeasure === col.id
                       ? 'bg-[var(--text-main)] text-[var(--bg-main)]'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -258,7 +252,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
                   onClick={() =>
                     updatePreference({ fontFamily: item.id as TypographyPreferences['fontFamily'] })
                   }
-                  className={`w-full flex items-center justify-between px-3 py-2 text-left text-xs rounded-md border transition-colors ${
+                  className={`w-full flex items-center justify-between px-3.5 py-2 text-left text-xs rounded-2xl border transition-colors cursor-pointer ${
                     pref.fontFamily === item.id
                       ? 'border-[var(--text-main)] bg-[var(--bg-paper-warm)] text-[var(--text-main)] font-medium'
                       : 'border-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-paper)]'
@@ -281,14 +275,14 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
             <label className="text-[11px] font-medium text-[var(--text-secondary)] block">
               Cadência Vertical (Entrelinha)
             </label>
-            <div className="grid grid-cols-4 gap-1 p-1 bg-[var(--bg-paper)] rounded-md border border-[var(--border-hairline)]">
+            <div className="grid grid-cols-4 gap-1 p-1 bg-[var(--bg-paper)] rounded-full border border-[var(--border-hairline)]">
               {(['tight', 'normal', 'relaxed', 'loose'] as const).map(
                 (lh) => (
                   <button
                     key={lh}
                     type="button"
                     onClick={() => updatePreference({ lineHeight: lh })}
-                    className={`py-1.5 text-[11px] font-mono font-semibold tabular-nums rounded transition-colors ${
+                    className={`py-1.5 text-[11px] font-mono font-semibold tabular-nums rounded-full transition-colors cursor-pointer ${
                       pref.lineHeight === lh
                         ? 'bg-[var(--text-main)] text-[var(--bg-main)]'
                         : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
@@ -311,7 +305,7 @@ export const ArticleReadingControls: React.FC<ArticleReadingControlsProps> = ({
             <button
               type="button"
               onClick={resetDefaults}
-              className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--bg-paper)] transition-colors cursor-pointer"
             >
               <RotateCcw size={12} aria-hidden="true" />
               <span>Restaurar padrão</span>

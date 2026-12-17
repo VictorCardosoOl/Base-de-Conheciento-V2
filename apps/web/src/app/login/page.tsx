@@ -6,6 +6,7 @@ import { LoginForm } from './LoginForm';
 // Avisos de quem chega de outro fluxo (ex.: depois de redefinir a senha).
 const NOTICES: Record<string, string> = {
   'senha-redefinida': 'Senha redefinida. Entre com a nova senha.',
+  inatividade: 'Sua sessão foi encerrada após 1 hora de inatividade por segurança.',
 };
 
 export const metadata: Metadata = {

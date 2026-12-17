@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { LogoMark } from '@/components/ui/Logo';
@@ -7,6 +7,7 @@ import { Bell, Bookmark, Moon, Sun } from 'lucide-react';
 import { HeaderSearch } from '@/features/search/components/HeaderSearch';
 import { Category } from '@/features/articles/types';
 import { PillNav, type PillNavItem } from './PillNav';
+import { Magnetic } from '@/components/ui/Magnetic';
 
 export interface AppHeaderProps {
   drawerId: string;
@@ -16,6 +17,7 @@ export interface AppHeaderProps {
   queueCount: number;
   isDarkMode: boolean;
   onToggleTheme: () => void;
+  showThemeToggle?: boolean;
   onAlerts: () => void;
   onHome: () => void;
   accountSlot: React.ReactNode;
@@ -41,7 +43,6 @@ function useSafeCategoryParam(): string | null {
 }
 
 const APP_PILL_ITEMS: Array<PillNavItem & { category: Category | null }> = [
-  { label: 'Catálogo', href: '/artigos', category: null },
   { label: 'GRO & PGR', href: '/artigos?category=GRO', category: Category.GRO },
   { label: 'eSocial', href: '/artigos?category=eSocial', category: Category.ESOCIAL },
   { label: 'Eventos', href: '/artigos?category=Eventos', category: Category.EVENTOS },
@@ -78,6 +79,7 @@ export function AppHeader({
   queueCount,
   isDarkMode,
   onToggleTheme,
+  showThemeToggle = true,
   onAlerts,
   onHome,
   accountSlot,
@@ -88,8 +90,6 @@ export function AppHeader({
   const drawerOpenRef = useRef(drawerOpen);
   const pathname = useSafePathname();
   const categoryParam = useSafeCategoryParam();
-  const [isManualCollapsed, setIsManualCollapsed] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     drawerOpenRef.current = drawerOpen;
@@ -130,10 +130,18 @@ export function AppHeader({
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(update);
     };
+    const onMouseMove = (event: MouseEvent) => {
+      if (event.clientY <= 80 && hidden) {
+        hidden = false;
+        header.removeAttribute('data-hidden');
+      }
+    };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('mousemove', onMouseMove);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, []);
@@ -147,10 +155,7 @@ export function AppHeader({
       const matched = APP_PILL_ITEMS.find((item) => item.category === activeCat);
       if (matched?.href) return matched.href;
     }
-    if (pathname === '/') {
-      return currentCategory === Category.SOBRE ? '/' : '/artigos';
-    }
-    return '/artigos';
+    return '';
   }, [pathname, categoryParam, currentCategory]);
 
   const queueLabel = `Minha Lista (${queueCount} ${queueCount === 1 ? 'item salvo' : 'itens salvos'})`;
@@ -162,25 +167,21 @@ export function AppHeader({
       data-theme={isDarkMode ? 'dark' : 'light'}
       aria-label="Cabeçalho de navegação"
     >
-      <div
-        className={`app-header-left ${isManualCollapsed ? 'is-collapsed' : ''}`}
-        data-collapsed={isManualCollapsed ? '' : undefined}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-      >
+      <div className="app-header-left">
         <PillNav
           logo={<LogoMark size={22} className="app-header-brand-mark" />}
-          logoAlt={isManualCollapsed ? 'Expandir menu de módulos' : 'Recolher menu de módulos'}
-          logoHref="/"
+          logoAlt="Início — Base SST"
+          logoHref="/artigos"
           onLogoClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            setIsManualCollapsed((prev) => !prev);
+            if (onSelectCategory) {
+              event.preventDefault();
+              onSelectCategory(null);
+            }
+            onHome();
           }}
           linkComponent={Link}
           items={APP_PILL_ITEMS}
           activeHref={activeHref}
-          hideBar={isManualCollapsed && !isHovered}
           onItemClick={(_item, index, event) => {
             const target = APP_PILL_ITEMS[index];
             if (target && onSelectCategory) {
@@ -203,38 +204,46 @@ export function AppHeader({
       <div className="app-header-actions">
         <HeaderSearch />
         <HeaderAction tip="Alertas">
-          <button
-            type="button"
-            className="nav-icon-button"
-            aria-label="Alertas"
-            onClick={onAlerts}
-          >
-            <Bell size={18} strokeWidth={1.7} aria-hidden="true" />
-          </button>
+          <Magnetic strength={0.2}>
+            <button
+              type="button"
+              className="nav-icon-button"
+              aria-label="Alertas"
+              onClick={onAlerts}
+            >
+              <Bell size={18} strokeWidth={1.7} aria-hidden="true" />
+            </button>
+          </Magnetic>
         </HeaderAction>
-        <HeaderAction tip={isDarkMode ? 'Modo claro' : 'Modo escuro'}>
-          <button
-            type="button"
-            data-testid="app-theme-toggle"
-            className="nav-icon-button nav-theme-toggle"
-            aria-label={isDarkMode ? 'Ativar modo claro' : 'Ativar modo escuro'}
-            aria-pressed={isDarkMode}
-            data-dark={isDarkMode || undefined}
-            onClick={onToggleTheme}
-          >
-            <Sun size={18} strokeWidth={1.7} aria-hidden="true" className="nav-theme-sun" />
-            <Moon size={17} strokeWidth={1.7} aria-hidden="true" className="nav-theme-moon" />
-          </button>
-        </HeaderAction>
+        {showThemeToggle && (
+          <HeaderAction tip={isDarkMode ? 'Modo claro' : 'Modo escuro'}>
+            <Magnetic strength={0.2}>
+              <button
+                type="button"
+                data-testid="app-theme-toggle"
+                className="nav-icon-button nav-theme-toggle"
+                aria-label={isDarkMode ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                aria-pressed={isDarkMode}
+                data-dark={isDarkMode || undefined}
+                onClick={onToggleTheme}
+              >
+                <Sun size={18} strokeWidth={1.7} aria-hidden="true" className="nav-theme-sun" />
+                <Moon size={17} strokeWidth={1.7} aria-hidden="true" className="nav-theme-moon" />
+              </button>
+            </Magnetic>
+          </HeaderAction>
+        )}
         <HeaderAction tip="Minha Lista">
-          <Link href="/minha-lista" aria-label={queueLabel} className="nav-icon-button">
-            <Bookmark size={18} strokeWidth={1.7} aria-hidden="true" />
-            {queueCount > 0 && (
-              <span className="nav-badge" aria-hidden="true">
-                {queueCount}
-              </span>
-            )}
-          </Link>
+          <Magnetic strength={0.2}>
+            <Link href="/minha-lista" aria-label={queueLabel} className="nav-icon-button">
+              <Bookmark size={18} strokeWidth={1.7} aria-hidden="true" />
+              {queueCount > 0 && (
+                <span className="nav-badge" aria-hidden="true">
+                  {queueCount}
+                </span>
+              )}
+            </Link>
+          </Magnetic>
         </HeaderAction>
         {accountSlot}
       </div>

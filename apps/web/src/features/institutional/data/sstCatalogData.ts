@@ -115,7 +115,7 @@ export const GLEAM_ESSAYS: readonly GleamEssayItem[] = [
     index: '01',
     total: '04',
     dossierCode: 'NR-01',
-    curator: 'Victor Cardoso & Guilherme Cruz · Revisão Sabrina Fraguela & João Sanchez',
+    curator: 'Victor Cardoso · Revisão Sabrina Fraguela & João Sanchez',
     title: 'Gestão de Riscos & Programas',
     subtitle: 'GRO, PGR, PCMSO, LTCAT & Prazos de Validade',
     excerpt:
@@ -136,7 +136,7 @@ export const GLEAM_ESSAYS: readonly GleamEssayItem[] = [
     index: '02',
     total: '04',
     dossierCode: 'S-2240',
-    curator: 'Victor Cardoso & Guilherme Cruz · Revisão Sabrina Fraguela & João Sanchez',
+    curator: 'Victor Cardoso · Revisão Sabrina Fraguela & João Sanchez',
     title: 'Eventos de SST no eSocial',
     subtitle: 'Guias Operacionais S-2210, S-2220, S-2221 e S-2240',
     excerpt:
@@ -145,7 +145,7 @@ export const GLEAM_ESSAYS: readonly GleamEssayItem[] = [
       'Da emissão da CAT (S-2210) à carga inicial de fatores de risco (S-2240): procedimentos claros para evitar rejeições e malha fina.',
     mainImg: '/assets/aistudio/analise-metricas-indicadores_758a83f4.webp',
     subImg1: '/assets/aistudio/reuniao-corporativa-alinhamento_683dc86a.webp',
-    subImg2: '/assets/aistudio/gestao-estoque-logistica_99a8db12.webp',
+    subImg2: '/assets/aistudio/analise-metricas-indicadores_758a83f4.webp',
     plateCaptions: [
       'I · Conferência de Eventos e Lotes XML',
       'II · Parametrização de Ambientes e GHE',
@@ -157,7 +157,7 @@ export const GLEAM_ESSAYS: readonly GleamEssayItem[] = [
     index: '03',
     total: '04',
     dossierCode: 'e-CAC',
-    curator: 'Victor Cardoso & Guilherme Cruz · Revisão Sabrina Fraguela & João Sanchez',
+    curator: 'Victor Cardoso · Revisão Sabrina Fraguela & João Sanchez',
     title: 'Operação e-CAC & Tecnologia',
     subtitle: 'Procuração Eletrônica, Análise de XML, SMTP e VPN',
     excerpt:
@@ -178,14 +178,14 @@ export const GLEAM_ESSAYS: readonly GleamEssayItem[] = [
     index: '04',
     total: '04',
     dossierCode: 'PPP',
-    curator: 'Victor Cardoso & Guilherme Cruz · Revisão Sabrina Fraguela & João Sanchez',
+    curator: 'Victor Cardoso · Revisão Sabrina Fraguela & João Sanchez',
     title: 'Atendimento, Coletivo & INSS',
     subtitle: 'Scripts, Feedback 24h, Protocolos e Aposentadoria Especial',
     excerpt:
       'Reúne os padrões de atendimento da equipe — script de comunicação, tratativa de protocolos, cultura de feedback em 24 horas — e os guias de orientação previdenciária sobre PPP, CAT, aposentadoria especial e por invalidez.',
     highlight:
       'Padronizar o atendimento e manter ciclo de revisão de 12 meses garante que toda a equipe responda com a mesma segurança técnica.',
-    mainImg: '/assets/aistudio/trabalhador-epi-construcao_9cb54beb.webp',
+    mainImg: '/assets/aistudio/equipamentos-protecao-individual_fa593814.webp',
     subImg1: '/assets/aistudio/equipamentos-protecao-individual_fa593814.webp',
     subImg2: '/assets/aistudio/operacao-industrial-maquinario_0f63c8ea.webp',
     plateCaptions: [
@@ -230,7 +230,7 @@ export const MZIA_PILLARS: readonly MziaPillarItem[] = [
     description:
       'Documentação prática sobre PGR, PGRTR, PCMSO, LTCAT, diferenças entre Insalubridade (NR-15) e Periculosidade (NR-16), NRs, PPP e tabela de prazos de validade.',
     imgPrimary: '/assets/aistudio/equipamentos-protecao-individual_fa593814.webp',
-    imgSecondary: '/assets/aistudio/trabalhador-epi-construcao_9cb54beb.webp',
+    imgSecondary: '/assets/aistudio/equipamentos-protecao-individual_fa593814.webp',
     tabTarget: 'gro',
   },
   {
@@ -240,7 +240,7 @@ export const MZIA_PILLARS: readonly MziaPillarItem[] = [
     subtitle: 'Scripts · Protocolos · Feedback 24h · XML · SMTP · VPN',
     description:
       'Padronização da rotina operacional da equipe com scripts de atendimento, tratativa de protocolos, cultura de feedback 24h, leitura de XML, configuração de SMTP e VPN.',
-    imgPrimary: '/assets/aistudio/gestao-estoque-logistica_99a8db12.webp',
+    imgPrimary: '/assets/aistudio/analise-metricas-indicadores_758a83f4.webp',
     imgSecondary: '/assets/aistudio/treinamento-instrucao-equipe_04486f93.webp',
     tabTarget: 'ti',
   },

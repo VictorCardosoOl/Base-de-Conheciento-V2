@@ -1,20 +1,34 @@
+/**
+ * @author Victor Cardoso <https://github.com/VictorCardosoOl>
+ * @provenance vc_f7d89e2a_cunyha_77440146
+ * @brand BRASIL █ ARTE
+ */
+
 import '@/assets/styles/global.css';
 import '@/assets/styles/print.css';
 import { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { ClientLayout } from '@/features/shell/components/ClientLayout';
-import { THEME_STORAGE_KEY } from '@/features/shell/theme-storage';
 import { ConsentProvider } from '@/features/consent/ConsentContext';
 
-import { Inter, Playfair_Display, Lexend } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Lexend } from 'next/font/google';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
 });
-const playfair = Playfair_Display({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  weight: ['400', '500', '600', '700', '800'],
+  style: ['normal', 'italic'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-jetbrains-mono',
   display: 'swap',
 });
 const lexend = Lexend({
@@ -24,29 +38,61 @@ const lexend = Lexend({
 });
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F4F3EF' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B0D10' },
-  ],
+  themeColor: '#F4F3F0',
   width: 'device-width',
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
-  title: 'Base SST | Plataforma Corporativa de Procedimentos e eSocial',
+  title: {
+    default: 'Base SST | Base de Conhecimento em SST e Eventos do eSocial',
+    template: '%s | Base SST',
+  },
   description:
-    'SaaS B2B para governança de Saúde e Segurança do Trabalho: Procedimentos Operacionais Padrão (POP), eventos do eSocial (S-2210, S-2220, S-2240), gestão de conformidade e suporte pericial para empresas e consultorias.',
+    'Base de Conhecimento online de Saúde e Segurança do Trabalho (SST): procedimentos operacionais, eventos do eSocial (S-2210, S-2220, S-2221 e S-2240), PGR, PCMSO, LTCAT, NR-15, NR-16 e e-CAC.',
+  keywords: [
+    'Base de Conhecimento SST',
+    'SST',
+    'eSocial',
+    'Eventos do eSocial',
+    'S-2210',
+    'S-2220',
+    'S-2221',
+    'S-2240',
+    'PGR',
+    'PCMSO',
+    'LTCAT',
+    'NR-01',
+    'PPP Eletrônico',
+  ],
+  creator: 'Victor Cardoso',
+  other: {
+    developer: 'Victor Cardoso (https://github.com/VictorCardosoOl)',
+    'x-author-signature': 'vc_f7d89e2a_cunyha_77440146',
+  },
   manifest: '/manifest.json',
   icons: {
     icon: '/icon.svg',
     shortcut: '/icon.svg',
-    apple: '/icon.svg',
+    apple: '/apple-touch-icon.png',
   },
   metadataBase: new URL('https://basesst.com.br'),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
   openGraph: {
-    title: 'Base SST | Plataforma Corporativa SaaS',
+    url: '/',
+    title: 'Base SST | Base de Conhecimento em SST e Eventos do eSocial',
     description:
-      'Governança centralizada de procedimentos operacionais e conformidade eSocial para equipes técnicas e consultorias de SST.',
+      'Portal online de FAQ técnico, procedimentos operacionais e conformidade de eventos de SST no eSocial (S-2210, S-2220, S-2221 e S-2240).',
     type: 'website',
     siteName: 'Base SST',
     locale: 'pt_BR',
@@ -55,15 +101,15 @@ export const metadata: Metadata = {
         url: '/assets/aistudio/analise-metricas-indicadores_758a83f4.webp',
         width: 1200,
         height: 630,
-        alt: 'Base SST',
+        alt: 'Base SST — Base de Conhecimento em Saúde e Segurança do Trabalho e eSocial',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Base SST',
+    title: 'Base SST | Base de Conhecimento em SST e eSocial',
     description:
-      'Respostas diretas e auditadas sobre SST e eSocial, com procedimentos passo a passo.',
+      'Respostas diretas e revisadas sobre Saúde e Segurança do Trabalho (SST) e eventos do eSocial (S-2210, S-2220, S-2221 e S-2240).',
     images: ['/assets/aistudio/analise-metricas-indicadores_758a83f4.webp'],
   },
 };
@@ -72,13 +118,51 @@ const structuredDataGraph = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'Organization',
+      '@id': 'https://basesst.com.br/#organization',
+      name: 'Base SST',
+      url: 'https://basesst.com.br',
+      logo: 'https://basesst.com.br/pwa-512x512.png',
+      email: 'suporte@basesst.br',
+      areaServed: {
+        '@type': 'Country',
+        name: 'Brasil',
+      },
+      sameAs: ['https://github.com/VictorCardosoOl/Base_de_Conhecimento'],
+      founder: {
+        '@id': 'https://basesst.com.br/#founder',
+      },
+      knowsAbout: [
+        'Saúde e Segurança do Trabalho (SST)',
+        'Eventos do eSocial (S-2210, S-2220, S-2221, S-2240)',
+        'GRO e PGR (NR-01)',
+        'PCMSO (NR-07)',
+        'LTCAT e PPP Eletrônico',
+        'Insalubridade (NR-15) e Periculosidade (NR-16)',
+      ],
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://basesst.com.br/#founder',
+      name: 'Victor Cardoso',
+      jobTitle: 'Idealizador e Arquiteto',
+      url: 'https://victor-cardoso.vercel.app',
+      sameAs: [
+        'https://github.com/VictorCardosoOl',
+        'https://linkedin.com/in/victorccunha',
+      ],
+    },
+    {
       '@type': 'WebSite',
       '@id': 'https://basesst.com.br/#website',
       url: 'https://basesst.com.br',
-      name: 'Base SST | Padrão eSocial',
+      name: 'Base SST | Base de Conhecimento em SST e eSocial',
       description:
-        'Portal técnico de Saúde e Segurança do Trabalho (SST), eventos do eSocial (S-2210, S-2220, S-2221, S-2240), PGR, PCMSO e LTCAT.',
+        'Portal técnico online de Saúde e Segurança do Trabalho (SST), eventos do eSocial (S-2210, S-2220, S-2221, S-2240), PGR, PCMSO e LTCAT.',
       inLanguage: 'pt-BR',
+      publisher: {
+        '@id': 'https://basesst.com.br/#organization',
+      },
     },
     {
       '@type': 'SoftwareApplication',
@@ -86,43 +170,20 @@ const structuredDataGraph = {
       name: 'Base SST',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
+      inLanguage: 'pt-BR',
       description:
-        'Plataforma SaaS de gestão do conhecimento técnico em Saúde e Segurança do Trabalho e mensageria eSocial.',
+        'Base de Conhecimento online e FAQ técnico sobre Saúde e Segurança do Trabalho (SST) e mensageria de eventos do eSocial.',
+      publisher: {
+        '@id': 'https://basesst.com.br/#organization',
+      },
+      author: {
+        '@id': 'https://basesst.com.br/#founder',
+      },
       offers: {
         '@type': 'Offer',
         price: '0',
         priceCurrency: 'BRL',
       },
-    },
-    {
-      '@type': 'FAQPage',
-      '@id': 'https://basesst.com.br/#faq',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: 'Qual a diferença prática entre o PGR (NR-01) e o LTCAT na alimentação do evento S-2240 do eSocial?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'O Programa de Gerenciamento de Riscos (PGR), regido pela NR-01, tem caráter trabalhista e preventivo. Já o LTCAT é estritamente previdenciário (Lei 8.213/91) e fundamenta a declaração no evento S-2240 sobre exposição a agentes nocivos da Tabela 24 para fins de Aposentadoria Especial.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'Quais são os prazos de envio dos eventos S-2210, S-2220 e S-2240 no eSocial?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'O evento S-2210 (CAT) deve ser transmitido até o primeiro dia útil seguinte à ocorrência (ou imediatamente em caso de óbito). Os eventos S-2220 (ASO) e S-2240 (Condições Ambientais) devem ser enviados até o dia 15 do mês subsequente.',
-          },
-        },
-        {
-          '@type': 'Question',
-          name: 'É permitido acumular os adicionais de Insalubridade (NR-15) e Periculosidade (NR-16)?',
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: 'Não há acumulação conforme Art. 193 § 2º da CLT. Na presença simultânea de agentes insalubres e periculosos, o trabalhador deve optar pelo adicional financeiramente mais vantajoso.',
-          },
-        },
-      ],
     },
   ],
 };
@@ -139,66 +200,13 @@ export default function RootLayout({
       lang="pt-BR"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${inter.variable} ${playfair.variable} ${lexend.variable}`}
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${lexend.variable}`}
     >
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredDataGraph) }}
-        />
-        <script
-          id="theme-script"
           dangerouslySetInnerHTML={{
-            __html: `
-              (function () {
-                var path = window.location.pathname || '';
-                var isInstitutionalOrAuth = path === '' || path === '/' || path.startsWith('/login') || path.startsWith('/cadastro') || path.startsWith('/esqueci-senha') || path.startsWith('/redefinir-senha') || path.startsWith('/verificar-email');
-                var shouldBeDark = false;
-                if (!isInstitutionalOrAuth) {
-                  try {
-                    var isDark = localStorage.getItem('${THEME_STORAGE_KEY}');
-                    if (isDark === 'true') {
-                      shouldBeDark = true;
-                    } else if (isDark === 'false') {
-                      shouldBeDark = false;
-                    } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                      shouldBeDark = true;
-                    }
-                  } catch (e) {
-                    try {
-                      shouldBeDark = Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-                    } catch (err) {}
-                  }
-                }
-                function applyTheme(dark) {
-                  window.__SST_THEME_DARK__ = dark;
-                  var root = document.documentElement;
-                  root.classList.toggle('dark', dark);
-                  root.classList.toggle('theme-alabaster', !dark);
-                  root.dataset.theme = dark ? 'dark' : 'light';
-                  root.style.colorScheme = dark ? 'dark' : 'light';
-                  if (document.body) {
-                    document.body.classList.toggle('dark', dark);
-                    document.body.classList.toggle('theme-alabaster', !dark);
-                    document.body.dataset.theme = dark ? 'dark' : 'light';
-                  }
-                }
-                applyTheme(shouldBeDark);
-                document.addEventListener('click', function (e) {
-                  if (window.__SST_REACT_THEME_READY__) return;
-                  var target = e.target && e.target.closest ? e.target.closest('[data-testid="institutional-theme-toggle"], [data-testid="app-theme-toggle"], .nav-theme-toggle') : null;
-                  if (!target) return;
-                  var nextDark = !document.documentElement.classList.contains('dark');
-                  applyTheme(nextDark);
-                  try {
-                    localStorage.setItem('${THEME_STORAGE_KEY}', String(nextDark));
-                  } catch (err) {}
-                  try {
-                    window.dispatchEvent(new CustomEvent('sst-theme-change', { detail: { isDark: nextDark } }));
-                  } catch (err) {}
-                }, true);
-              })();
-            `,
+            __html: JSON.stringify(structuredDataGraph).replace(/</g, '\\u003c'),
           }}
         />
       </head>
@@ -206,6 +214,23 @@ export default function RootLayout({
         className="bg-bg-main text-text-main font-sans antialiased selection:bg-selection"
         suppressHydrationWarning
       >
+        <Script id="theme-script" strategy="beforeInteractive">
+          {`
+            (function () {
+              window.__SST_THEME_DARK__ = false;
+              var root = document.documentElement;
+              root.classList.remove('dark');
+              root.classList.add('theme-alabaster');
+              root.dataset.theme = 'light';
+              root.style.colorScheme = 'light';
+              if (document.body) {
+                document.body.classList.remove('dark');
+                document.body.classList.add('theme-alabaster');
+                document.body.dataset.theme = 'light';
+              }
+            })();
+          `}
+        </Script>
         <ConsentProvider>
           <ClientLayout>{children}{modal}</ClientLayout>
         </ConsentProvider>

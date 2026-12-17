@@ -1,10 +1,10 @@
 ---
 id: 'esocial'
-question: 'eSocial'
+question: 'eSocial — Visão Geral'
 category: 'eSocial'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['eSocial', 'Obrigações', 'SST']
+answer: 'Conceitos gerais do Sistema de Escrituração Digital das Obrigações Fiscais, Previdenciárias e Trabalhistas (eSocial) e impactos em SST.'
 ---
 
 **eSocial**

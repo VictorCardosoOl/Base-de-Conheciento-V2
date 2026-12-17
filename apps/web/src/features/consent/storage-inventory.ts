@@ -80,6 +80,7 @@ export const FEATURE_ITEMS: StorageItem[] = [
   { name: 'sst_article_highlights', kind: 'local', purpose: 'Trechos destacados por você nos artigos.', duration: 'Até você apagar.' },
   { name: 'sst_recent_searches', kind: 'local', purpose: 'Buscas recentes da busca rápida.', duration: 'Até você apagar.' },
   { name: 'sst_recent_articles', kind: 'local', purpose: 'Artigos abertos recentemente.', duration: 'Até você apagar.' },
+  { name: 'sst_funnel_events', kind: 'local', purpose: 'Eventos locais de engajamento (gravados somente com consentimento).', duration: 'Até você apagar.' },
 ];
 
 /** Opcional (consentimento): só existe com o monitoramento ativado e permitido. */
@@ -98,9 +99,13 @@ export const RETIRED_KEYS = ['sst_search_analytics_logs'];
 /** Apaga os dados de recursos guardados neste aparelho. Devolve quantos existiam. */
 export function clearFeatureData(storage: Storage = window.localStorage): number {
   let removed = 0;
-  for (const item of FEATURE_ITEMS) {
-    if (storage.getItem(item.name) !== null) removed += 1;
-    storage.removeItem(item.name);
+  try {
+    for (const item of FEATURE_ITEMS) {
+      if (storage.getItem(item.name) !== null) removed += 1;
+      storage.removeItem(item.name);
+    }
+  } catch {
+    return removed;
   }
   return removed;
 }

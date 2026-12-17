@@ -45,7 +45,7 @@
   color: var(--text-main);
   pointer-events: none;
   transform: translate3d(0, 0, 0);
-  transition: transform 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 400ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1));
   will-change: transform;
 }
 
@@ -228,7 +228,7 @@ html.dark .app-header,
   border: 1px solid var(--hdr-pill-border);
   box-shadow: var(--hdr-pill-shadow);
   transition:
-    transform var(--dur-fast) var(--ease-out-expo),
+    transform 300ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)),
     background-color var(--dur-fast) ease,
     border-color var(--dur-fast) ease;
 }
@@ -445,9 +445,9 @@ html.dark .app-header,
   border-radius: 6px;
   position: relative;
   transition:
-    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 220ms ease;
+    background-color 280ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)),
+    transform 280ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow 280ms ease;
 }
 
 .nav-module:hover {
@@ -552,9 +552,9 @@ html.dark .app-header,
   line-height: 1.35;
   color: var(--text-muted);
   transition:
-    color 180ms ease,
-    background-color 180ms ease,
-    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+    color 240ms ease,
+    background-color 240ms ease,
+    transform 280ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1));
 }
 
 .nav-link:hover {
@@ -617,31 +617,34 @@ html.dark .app-header,
 .header-search-field {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  width: min(24rem, 38vw);
-  height: 2.5rem;
-  padding: 0 0.35rem 0 0.85rem;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--bg-island) 92%, transparent);
-  border: 1px solid color-mix(in srgb, var(--text-main) 12%, transparent);
-  box-shadow: var(--glass-specular);
+  gap: 0.5rem;
+  width: min(21rem, 36vw);
+  height: 34px;
+  padding: 0 0.25rem 0 0.85rem;
+  border-radius: 999px;
+  background: var(--hdr-pill-bg);
+  border: 1px solid var(--hdr-pill-border);
+  box-shadow: var(--hdr-pill-shadow);
   animation: header-search-expand var(--dur-base) var(--ease-out-expo) both;
 }
 
 .header-search-field:focus-within {
-  border-color: color-mix(in srgb, var(--mesh-1) 55%, transparent);
-  box-shadow: var(--glass-specular), 0 0 0 3px color-mix(in srgb, var(--mesh-1) 18%, transparent);
+  border-color: color-mix(in srgb, var(--mesh-1) 55%, var(--hdr-pill-border));
+  box-shadow:
+    var(--hdr-pill-shadow),
+    0 0 0 2px color-mix(in srgb, var(--mesh-1) 20%, transparent);
 }
 
 .header-search-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
-  border-radius: 4px;
+  border-radius: 999px;
   color: var(--text-muted);
+  cursor: pointer;
   transition:
     background-color var(--dur-fast) ease,
     color var(--dur-fast) ease;
@@ -659,14 +662,17 @@ html.dark .app-header,
 
 .header-search-panel {
   position: absolute;
-  top: calc(100% + 0.9rem);
+  top: calc(100% + 0.7rem);
   right: 0;
   width: min(28rem, calc(100vw - 2rem));
   padding: 0.5rem;
-  border-radius: var(--glass-radius-md);
+  border-radius: 18px;
+  border: 1px solid var(--hdr-pill-border);
   background:
     linear-gradient(var(--glass-tint), var(--glass-tint)),
     color-mix(in srgb, var(--bg-island) 96%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  backdrop-filter: blur(20px) saturate(1.5);
   box-shadow: var(--glass-chroma), var(--glass-specular), var(--glass-shadow-3);
   animation: header-search-drop var(--dur-base) var(--ease-out-expo) both;
   z-index: 5;
@@ -685,11 +691,11 @@ html.dark .app-header,
 
 @keyframes header-search-expand {
   from {
-    clip-path: inset(0 0 0 calc(100% - 2.5rem) round 9999px);
+    clip-path: inset(0 0 0 calc(100% - 34px) round 999px);
     opacity: 0.5;
   }
   to {
-    clip-path: inset(0 0 0 0 round 9999px);
+    clip-path: inset(0 0 0 0 round 999px);
     opacity: 1;
   }
 }
@@ -751,6 +757,8 @@ html[data-glass='lite'] .nav-drawer {
 
   .header-search[data-open] .header-search-field {
     width: 100%;
+    height: 36px;
+    border-radius: 999px;
   }
 
   .header-search[data-open] .header-search-panel {

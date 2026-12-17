@@ -31,12 +31,15 @@ export function Field({ label, hint, error, hideLabel, className = '', children 
       <label htmlFor={id} className={hideLabel ? 'sr-only' : 'ui-label'}>
         {label}
       </label>
-      {children({
-        id,
-        'aria-describedby': describedBy,
-        'aria-invalid': error ? true : undefined,
-        className: 'ui-input',
-      })}
+      <div className="ui-input-wrap relative">
+        {children({
+          id,
+          'aria-describedby': describedBy,
+          'aria-invalid': error ? true : undefined,
+          className: 'ui-input',
+        })}
+        <span aria-hidden="true" className="ui-input-underline" />
+      </div>
       {hint && (
         <p id={hintId} className="ui-hint">
           {hint}

@@ -6,6 +6,8 @@
  * autenticação na própria origem e interpreta as respostas do contrato.
  */
 
+import { sanitizeNextPath } from './redirect';
+
 export type Role = 'admin' | 'editor' | 'user';
 
 export interface SessionUser {
@@ -101,6 +103,74 @@ export async function login(email: string, password: string): Promise<LoginResul
     return { ok: false, reason: 'rate_limited', retryAfterSeconds: retryAfterSeconds(reply) };
   }
   if (reply.status === 400) return { ok: false, reason: 'validation' };
+  return { ok: false, reason: 'unavailable' };
+}
+
+export type EmailLoginCodeRequestResult =
+  | { ok: true }
+  | { ok: false; reason: 'validation' | 'unsupported' | 'unavailable' }
+  | { ok: false; reason: 'rate_limited'; retryAfterSeconds: number | null };
+
+export type EmailLoginCodeVerifyResult =
+  | { ok: true; user: SessionUser }
+  | { ok: false; reason: 'invalid_or_expired' | 'validation' | 'unsupported' | 'unavailable' }
+  | { ok: false; reason: 'rate_limited'; retryAfterSeconds: number | null };
+
+/** Solicita um código provisório por e-mail para acesso sem senha (POST /auth/login/code/request). */
+export async function requestEmailLoginCode(email: string): Promise<EmailLoginCodeRequestResult> {
+  let reply: AuthReply;
+  try {
+    reply = await send('/auth/login/code/request', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ email }),
+    });
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+
+  if (reply.status === 200 || reply.status === 202 || reply.status === 204) return { ok: true };
+  if (reply.status === 404 || reply.status === 405 || reply.status === 501) {
+    return { ok: false, reason: 'unsupported' };
+  }
+  if (reply.status === 429) {
+    return { ok: false, reason: 'rate_limited', retryAfterSeconds: retryAfterSeconds(reply) };
+  }
+  if (reply.status === 400) return { ok: false, reason: 'validation' };
+  return { ok: false, reason: 'unavailable' };
+}
+
+/** Valida o código provisório enviado por e-mail e abre a sessão (POST /auth/login/code/verify). */
+export async function verifyEmailLoginCode(
+  email: string,
+  code: string
+): Promise<EmailLoginCodeVerifyResult> {
+  let reply: AuthReply;
+  try {
+    reply = await send('/auth/login/code/verify', {
+      method: 'POST',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ email, code }),
+    });
+  } catch {
+    return { ok: false, reason: 'unavailable' };
+  }
+
+  if (reply.ok) return { ok: true, user: (reply.body as { user: SessionUser }).user };
+  if (reply.status === 404 || reply.status === 405 || reply.status === 501) {
+    return { ok: false, reason: 'unsupported' };
+  }
+  if (reply.status === 401) return { ok: false, reason: 'invalid_or_expired' };
+  if (reply.status === 400) {
+    const tokenErr = errorCodeOf(reply);
+    if (tokenErr === 'INVALID_TOKEN' || tokenErr === 'INVALID_CODE') {
+      return { ok: false, reason: 'invalid_or_expired' };
+    }
+    return { ok: false, reason: 'validation' };
+  }
+  if (reply.status === 429) {
+    return { ok: false, reason: 'rate_limited', retryAfterSeconds: retryAfterSeconds(reply) };
+  }
   return { ok: false, reason: 'unavailable' };
 }
 
@@ -478,7 +548,7 @@ export async function completeSocialSignup(
     return {
       ok: true,
       user: body.user,
-      nextPath: typeof body.next_path === 'string' ? body.next_path : '/conta',
+      nextPath: sanitizeNextPath(body.next_path, '/conta'),
     };
   }
   if (reply.status === 400 && errorCodeOf(reply) === 'INVALID_TOKEN') {
@@ -556,6 +626,8 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
   if (response.status !== 401) return response;
   const reply = await readReply(response.clone());
   if (errorCodeOf(reply) !== 'SESSION_EXPIRED') return response;
-  await response.body?.cancel().catch(() => undefined); // descartada: vamos repetir
-  return (await refreshSession()) ? request() : response;
+  const refreshed = await refreshSession();
+  if (!refreshed) return response;
+  await response.body?.cancel().catch(() => undefined); // descartada: será substituída pela repetição
+  return request();
 }

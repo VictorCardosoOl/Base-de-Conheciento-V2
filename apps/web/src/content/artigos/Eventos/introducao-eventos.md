@@ -1,10 +1,10 @@
 ---
-id: 'introdu--o-aos-eventos'
+id: 'introducao-aos-eventos'
 question: 'Introdução aos eventos'
 category: 'Eventos'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['eSocial', 'Eventos SST', 'S-2210', 'S-2220', 'S-2240']
+answer: 'Visão introdutória dos eventos periódicos e não periódicos de Saúde e Segurança do Trabalho transmitidos ao eSocial.'
 ---
 
 Eventos eSocial SST

@@ -7,43 +7,49 @@
  */
 
 @layer components {
-  /* ── Botões ─────────────────────────────────────────────────────────────── */
+  /* ── Botões (Hierarquia Archival Editorial Light · Cápsulas Táteis) ────── */
   .ui-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: var(--control-h);
-    padding: 0.45rem 1.15rem;
+    padding: 0.5rem 1.35rem;
     border-radius: 9999px;
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.2;
-    color: var(--text-main);
-    background: var(--bg-paper);
-    border: 1px solid var(--border-hairline);
-    box-shadow: var(--glass-shadow-1);
+    color: #0B0B0C;
+    background: #FFFFFF;
+    border: 1px solid rgba(11, 11, 12, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 1px 2px rgba(15, 23, 42, 0.06);
     cursor: pointer;
     text-decoration: none;
     user-select: none;
+    white-space: nowrap;
     transition:
+      transform 300ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1)),
       background-color var(--dur-fast) ease,
-      border-color var(--dur-fast) ease;
+      border-color var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
   }
 
   .ui-btn:hover {
-    background: var(--bg-paper-warm);
-    border-color: var(--border);
+    background: #EAE8E2;
+    border-color: rgba(11, 11, 12, 0.25);
+    transform: translateY(-2px);
   }
 
   .ui-btn:active {
-    transform: none;
+    transform: scale(0.95);
   }
 
   .ui-btn:focus-visible {
     outline: none;
-    border-color: var(--accent-editorial);
-    box-shadow: 0 0 0 1px var(--accent-editorial);
+    border-color: var(--forest-pine, #1C4E46);
+    box-shadow: 0 0 0 1px var(--forest-pine, #1C4E46);
   }
 
   .ui-btn:disabled,
@@ -53,28 +59,19 @@
     transform: none;
   }
 
-  .ui-btn--primary {
-    color: #F4F2ED;
-    background: #1A2E2A;
-    border-color: #1A2E2A;
-  }
-
-  .ui-btn--primary:hover {
-    background: #233D38;
-    border-color: #233D38;
-  }
-
+  .ui-btn--primary,
   :root.dark .ui-btn--primary,
   html.dark .ui-btn--primary {
-    color: #000;
-    background: #ffffff;
-    border-color: #ffffff;
+    color: #FFFFFF;
+    background: #0B0B0C;
+    border-color: #0B0B0C;
   }
 
+  .ui-btn--primary:hover,
   :root.dark .ui-btn--primary:hover,
   html.dark .ui-btn--primary:hover {
-    background: #dddddd;
-    border-color: #dddddd;
+    background: #222226;
+    border-color: #222226;
   }
 
   .ui-btn--danger {
@@ -100,7 +97,7 @@
 
   .ui-btn--sm {
     min-height: var(--control-h-sm);
-    padding: 0.35rem 0.85rem;
+    padding: 0.38rem 1rem;
     font-size: 0.8125rem;
   }
 
@@ -148,6 +145,33 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
+    transition: color 250ms ease;
+  }
+
+  .ui-field:focus-within .ui-label {
+    color: var(--text-main);
+  }
+
+  .ui-input-wrap {
+    position: relative;
+  }
+
+  .ui-input-underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    border-radius: 0;
+    background: var(--gradient-signature, linear-gradient(90deg, #132E29 0%, #1C4E46 52%, #3E685E 100%));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 500ms var(--ease-editorial, cubic-bezier(0.22, 1, 0.36, 1));
+    pointer-events: none;
+  }
+
+  .ui-input-wrap:focus-within .ui-input-underline {
+    transform: scaleX(1);
   }
 
   .ui-input {
@@ -257,8 +281,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: var(--glass-radius-sm, 4px);
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
     font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -298,7 +322,7 @@
     display: inline-flex;
     gap: 0.25rem;
     padding: 0.25rem;
-    border-radius: var(--glass-radius-md, 6px);
+    border-radius: 9999px;
     background: var(--bg-elevated);
     border: 1px solid var(--border-hairline);
     max-width: 100%;
@@ -306,12 +330,14 @@
   }
 
   .ui-tab {
+    position: relative;
+    z-index: 0;
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     min-height: var(--control-h-sm);
-    padding: 0.35rem 0.85rem;
-    border-radius: var(--glass-radius-sm, 4px);
+    padding: 0.35rem 0.95rem;
+    border-radius: 9999px;
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--text-muted);
@@ -331,6 +357,12 @@
     background: var(--bg-island);
     border: 1px solid var(--border-hairline);
     box-shadow: var(--glass-shadow-1);
+  }
+
+  .ui-tab--animated[aria-selected='true'] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
   }
 
   .ui-tab:focus-visible {
@@ -509,6 +541,10 @@
 
   .ui-btn:active {
     transform: none;
+  }
+
+  .ui-input-underline {
+    transition: none;
   }
 }
 

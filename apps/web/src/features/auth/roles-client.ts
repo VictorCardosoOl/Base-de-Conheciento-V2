@@ -1,8 +1,19 @@
 import 'server-only';
 
-import { parseAuthConfig } from './config';
-import { executeAuthServiceCall, mapReplyFailure, type InternalApiReply } from './admin-client';
+import { AuthConfigError, parseAuthConfig, type AuthConfig } from './config';
+import { executeAuthServiceCall, mapReplyFailure } from './admin-client';
 import type { AdminApiResult } from './users';
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function safeParseAuthConfig(): AuthConfig | null {
+  try {
+    return parseAuthConfig();
+  } catch (error) {
+    if (error instanceof AuthConfigError) return null;
+    throw error;
+  }
+}
 
 export interface CompanyRoleItem {
   id: string;
@@ -23,7 +34,9 @@ export async function fetchCompanyRoles(
   accessToken: string,
   companyId?: string | null
 ): Promise<AdminApiResult<CompanyRoleList>> {
-  const config = parseAuthConfig();
+  const config = safeParseAuthConfig();
+  if (!config) return { ok: false, error: 'unavailable' };
+
   const query = companyId ? `?company_id=${encodeURIComponent(companyId)}` : '';
   const reply = await executeAuthServiceCall(config, accessToken, `/admin/roles${query}`, {
     method: 'GET',
@@ -32,7 +45,11 @@ export async function fetchCompanyRoles(
   if (!reply.ok) {
     return { ok: false, error: mapReplyFailure(reply) };
   }
-  return { ok: true, value: reply.body as CompanyRoleList };
+  const body = reply.body;
+  if (!body || typeof body !== 'object' || !Array.isArray((body as CompanyRoleList).roles)) {
+    return { ok: false, error: 'unavailable' };
+  }
+  return { ok: true, value: body as CompanyRoleList };
 }
 
 export async function createCompanyRole(
@@ -45,7 +62,9 @@ export async function createCompanyRole(
   },
   companyId?: string | null
 ): Promise<AdminApiResult<CompanyRoleItem>> {
-  const config = parseAuthConfig();
+  const config = safeParseAuthConfig();
+  if (!config) return { ok: false, error: 'unavailable' };
+
   const query = companyId ? `?company_id=${encodeURIComponent(companyId)}` : '';
   const reply = await executeAuthServiceCall(config, accessToken, `/admin/roles${query}`, {
     method: 'POST',
@@ -56,7 +75,11 @@ export async function createCompanyRole(
   if (!reply.ok) {
     return { ok: false, error: mapReplyFailure(reply) };
   }
-  return { ok: true, value: reply.body as CompanyRoleItem };
+  const body = reply.body;
+  if (!body || typeof body !== 'object' || typeof (body as CompanyRoleItem).id !== 'string') {
+    return { ok: false, error: 'unavailable' };
+  }
+  return { ok: true, value: body as CompanyRoleItem };
 }
 
 export async function updateCompanyRole(
@@ -70,18 +93,33 @@ export async function updateCompanyRole(
   },
   companyId?: string | null
 ): Promise<AdminApiResult<CompanyRoleItem>> {
-  const config = parseAuthConfig();
+  const trimmedRoleId = roleId?.trim();
+  if (!trimmedRoleId || !UUID_RE.test(trimmedRoleId)) {
+    return { ok: false, error: 'invalid_input' };
+  }
+  const config = safeParseAuthConfig();
+  if (!config) return { ok: false, error: 'unavailable' };
+
   const query = companyId ? `?company_id=${encodeURIComponent(companyId)}` : '';
-  const reply = await executeAuthServiceCall(config, accessToken, `/admin/roles/${roleId}${query}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
+  const reply = await executeAuthServiceCall(
+    config,
+    accessToken,
+    `/admin/roles/${encodeURIComponent(trimmedRoleId)}${query}`,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }
+  );
 
   if (!reply.ok) {
     return { ok: false, error: mapReplyFailure(reply) };
   }
-  return { ok: true, value: reply.body as CompanyRoleItem };
+  const body = reply.body;
+  if (!body || typeof body !== 'object' || typeof (body as CompanyRoleItem).id !== 'string') {
+    return { ok: false, error: 'unavailable' };
+  }
+  return { ok: true, value: body as CompanyRoleItem };
 }
 
 export async function deleteCompanyRole(
@@ -89,11 +127,22 @@ export async function deleteCompanyRole(
   roleId: string,
   companyId?: string | null
 ): Promise<AdminApiResult<void>> {
-  const config = parseAuthConfig();
+  const trimmedRoleId = roleId?.trim();
+  if (!trimmedRoleId || !UUID_RE.test(trimmedRoleId)) {
+    return { ok: false, error: 'invalid_input' };
+  }
+  const config = safeParseAuthConfig();
+  if (!config) return { ok: false, error: 'unavailable' };
+
   const query = companyId ? `?company_id=${encodeURIComponent(companyId)}` : '';
-  const reply = await executeAuthServiceCall(config, accessToken, `/admin/roles/${roleId}${query}`, {
-    method: 'DELETE',
-  });
+  const reply = await executeAuthServiceCall(
+    config,
+    accessToken,
+    `/admin/roles/${encodeURIComponent(trimmedRoleId)}${query}`,
+    {
+      method: 'DELETE',
+    }
+  );
 
   if (!reply.ok) {
     return { ok: false, error: mapReplyFailure(reply) };

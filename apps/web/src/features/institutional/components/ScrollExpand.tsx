@@ -82,10 +82,7 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
   const scrimRef = useRef<HTMLDivElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
 
-  const propsRef = useRef<Required<Pick<ScrollExpandProps, ConfigKey>>>(
-    {} as Required<Pick<ScrollExpandProps, ConfigKey>>
-  );
-  propsRef.current = {
+  const propsRef = useRef<Required<Pick<ScrollExpandProps, ConfigKey>>>({
     startWidth,
     startHeight,
     startRadius,
@@ -96,10 +93,31 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
     smoothing,
     overlayScrim,
     useWindowScroll,
-    enabled
-  };
+    enabled,
+  });
 
-  const applyProgress = useCallback((p: number) => {
+  useEffect(() => {
+    propsRef.current = {
+      startWidth,
+      startHeight,
+      startRadius,
+      endRadius,
+      mediaZoom,
+      scrollDistance,
+      holdDistance,
+      smoothing,
+      overlayScrim,
+      useWindowScroll,
+      enabled,
+    };
+  });
+
+  const lastAppliedRef = useRef<number>(-1);
+
+  const applyProgress = useCallback((p: number, force = false) => {
+    if (!force && Math.abs(p - lastAppliedRef.current) < 0.0005) return;
+    lastAppliedRef.current = p;
+
     const frame = frameRef.current;
     const media = mediaRef.current;
     if (!frame || !media) return;
@@ -107,14 +125,11 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
 
     const e = smoothstep(0, 1, p);
 
-    const w = c.startWidth + (100 - c.startWidth) * e;
-    const h = c.startHeight + (100 - c.startHeight) * e;
-    const ix = Math.max(0, (100 - w) / 2);
-    const iy = Math.max(0, (100 - h) / 2);
-    const r = c.startRadius + (c.endRadius - c.startRadius) * e;
-    frame.style.clipPath = `inset(${iy}% ${ix}% ${iy}% ${ix}% round ${r}px)`;
+    const frameScale = 0.84 + 0.16 * e;
+    frame.style.transform = `scale3d(${frameScale}, ${frameScale}, 1)`;
 
-    media.style.transform = `scale(${c.mediaZoom + (1 - c.mediaZoom) * e})`;
+    const mediaScale = 1.12 - 0.12 * e;
+    media.style.transform = `scale3d(${mediaScale}, ${mediaScale}, 1)`;
 
     if (scrimRef.current) scrimRef.current.style.opacity = `${c.overlayScrim * e}`;
 
@@ -143,12 +158,15 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
     const stage = stageRef.current;
     if (!root || !track || !stage) return;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let raf = 0;
     let current = 0;
     let target = 0;
     let stageH = 0;
+    let trackTopDoc = 0;
     let running = false;
 
     const measure = () => {
@@ -157,6 +175,7 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
       if (stageH <= 0) return;
       stage.style.height = `${stageH}px`;
       track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
+      trackTopDoc = track.getBoundingClientRect().top + window.scrollY;
 
       const w = root.clientWidth || stageH;
       stage.style.setProperty('--se-title-size', `${clamp(w * 0.075, 20, 84)}px`);
@@ -167,22 +186,31 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
       if (!c.enabled) return 1;
       const span = stageH * Math.max(0.01, c.scrollDistance);
       if (c.useWindowScroll) {
-        const top = track.getBoundingClientRect().top;
-        return clamp(-top / span, 0, 1);
+        return clamp((window.scrollY - trackTopDoc) / span, 0, 1);
       }
       return clamp(root.scrollTop / span, 0, 1);
     };
 
     const tick = () => {
+      raf = 0;
       const c = propsRef.current;
-      const k = c.smoothing <= 0 ? 1 : 1 - Math.exp(-1 / (60 * c.smoothing));
+      if (c.smoothing <= 0 || reduceMotion) {
+        current = readProgress();
+        target = current;
+        running = false;
+        applyProgress(current);
+        return;
+      }
+      const k = 1 - Math.exp(-1 / (60 * c.smoothing));
       current += (target - current) * k;
       if (Math.abs(target - current) < 0.0004) {
         current = target;
         running = false;
       }
       applyProgress(current);
-      raf = running ? requestAnimationFrame(tick) : 0;
+      if (running) {
+        raf = requestAnimationFrame(tick);
+      }
     };
 
     const kick = () => {
@@ -192,11 +220,8 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
     };
 
     const onScroll = () => {
-      target = readProgress();
-      if (propsRef.current.smoothing <= 0 || reduceMotion) {
-        current = target;
-        applyProgress(current);
-        return;
+      if (propsRef.current.smoothing > 0 && !reduceMotion) {
+        target = readProgress();
       }
       kick();
     };
@@ -205,13 +230,13 @@ const ScrollExpand: React.FC<ScrollExpandProps> = ({
       measure();
       target = readProgress();
       current = target;
-      applyProgress(current);
+      applyProgress(current, true);
     };
 
     measure();
     target = readProgress();
     current = target;
-    applyProgress(current);
+    applyProgress(current, true);
 
     const scroller = useWindowScroll ? window : root;
     scroller.addEventListener('scroll', onScroll, { passive: true });

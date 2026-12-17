@@ -117,7 +117,7 @@ describe('ForgotPasswordForm (/esqueci-senha)', () => {
     const page = (await ForgotPasswordPage({
       searchParams: Promise.resolve({ next: 'https://evil.example' }),
     })) as ReactElement<{ next: string }>;
-    expect(page.props.next).toBe('/');
+    expect(page.props.next).toBe('/artigos');
   });
 });
 

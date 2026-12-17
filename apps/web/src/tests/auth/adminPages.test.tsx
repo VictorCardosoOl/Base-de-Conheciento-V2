@@ -103,7 +103,7 @@ describe('páginas protegidas', () => {
     expect(auth.roleCalls[0][0]).toEqual(['admin']);
     expect(auth.roleCalls[0][1]).toBe('/admin/usuarios');
     expect(users.listCalls[0][0]).toBe('token-do-servidor');
-    expect(users.listCalls[0][2]).toEqual({ limit: 20, offset: 20, query: '' });
+    expect(users.listCalls[0][2]).toEqual({ limit: 20, offset: 20, query: '', companyId: null });
     expect(element.type).toBe(UsersManager);
     expect(element.props).toMatchObject({ page: 2, totalPages: 3, currentUserId: 'u-1' });
     // O token não vai para o componente cliente.
@@ -114,7 +114,7 @@ describe('páginas protegidas', () => {
     for (const pagina of ['0', '-3', 'abc', '99999999']) {
       users.listCalls = [];
       await UsersPage({ searchParams: Promise.resolve({ pagina }) });
-      expect(users.listCalls[0][2]).toEqual({ limit: 20, offset: 0, query: '' });
+      expect(users.listCalls[0][2]).toEqual({ limit: 20, offset: 0, query: '', companyId: null });
     }
   });
 
@@ -123,7 +123,7 @@ describe('páginas protegidas', () => {
     const element = (await UsersPage({
       searchParams: Promise.resolve({ q: ['  maria  ', 'ignorado'] }),
     })) as ReactElement<{ query: string }>;
-    expect(users.listCalls[0][2]).toEqual({ limit: 20, offset: 0, query: 'maria' });
+    expect(users.listCalls[0][2]).toEqual({ limit: 20, offset: 0, query: 'maria', companyId: null });
     expect(element.props.query).toBe('maria');
 
     users.listCalls = [];

@@ -1,24 +1,38 @@
 import { Metadata } from 'next';
-import { requireSession } from '@/features/auth/session';
+import { redirect } from 'next/navigation';
+import { USER_ADMIN_ROLES, requireRole } from '@/features/auth/session';
+import { buildLoginRedirect } from '@/features/auth/redirect';
 import { fetchCompanyRoles } from '@/features/auth/roles-client';
+import { parseUuidParam } from '@/lib/admin-params';
 import { RolesManagerClient } from './RolesManagerClient';
 import { ButtonLink } from '@/components/ui/Button';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Perfis e Permissões | SST Base de Conhecimento',
 };
 
 interface Props {
-  searchParams: Promise<{ company?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export default async function RolesAdminPage({ searchParams }: Props) {
-  const { company } = await searchParams;
-  const session = await requireSession('/admin/cargos', { roles: ['admin', 'editor'] });
+  const params = await searchParams;
+  const session = await requireRole(USER_ADMIN_ROLES, '/admin/cargos', params);
 
-  const rolesResult = await fetchCompanyRoles(session.accessToken, company || session.user.companyId);
-  const roles = rolesResult.ok ? rolesResult.value.roles : [];
+  const requestedCompany = parseUuidParam(params.company);
+  // Supervisor de empresa fica restrito ao próprio tenant; apenas Super Admin pode filtrar ?company=
+  const effectiveCompanyId = session.user.companyId ?? requestedCompany;
+
+  const rolesResult = await fetchCompanyRoles(session.accessToken, effectiveCompanyId);
+  if (!rolesResult.ok) {
+    if (rolesResult.error === 'session_expired' || rolesResult.error === 'unauthenticated') {
+      redirect(buildLoginRedirect('/admin/cargos', params));
+    }
+    throw new Error(`Falha ao carregar perfis (${rolesResult.error})`);
+  }
 
   return (
     <div className="max-w-screen-2xl mx-auto space-y-8 p-1 sm:p-4">
@@ -39,8 +53,8 @@ export default async function RolesAdminPage({ searchParams }: Props) {
       </header>
 
       <RolesManagerClient
-        initialRoles={roles}
-        companyId={company || session.user.companyId}
+        initialRoles={rolesResult.value.roles}
+        companyId={effectiveCompanyId}
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
+import { renderMarkdownToSafeHtmlSync } from '@/features/articles/markdown';
 import { useArticleContent } from '@/features/articles/use-article-content';
 import { FAQItem, Category } from '@/features/articles/types';
 
@@ -19,14 +20,11 @@ describe('useArticleContent Hook (Markdown Parse & Sanitization)', () => {
     );
     const { result } = renderHook(() => useArticleContent(article));
 
-    await waitFor(() => {
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    expect(result.current.htmlContent).toContain(
-      '<h2>Subtítulo do Artigo</h2>'
-    );
+    // Abertura síncrona imediata sem estado de carregamento pendente
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.htmlContent).toContain('<h2>Subtítulo do Artigo</h2>');
     expect(result.current.htmlContent).toContain('<strong>negrito</strong>');
+    expect(renderMarkdownToSafeHtmlSync('**Teste síncrono**')).toContain('<strong>Teste síncrono</strong>');
   });
 
   it('deve carregar conteúdo dinâmico via função assíncrona (lazy import)', async () => {

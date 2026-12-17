@@ -1,6 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
+import {
+  buildArticleExcerpt,
+  sanitizeArticleId,
+  stripMarkdownToPlainText,
+} from './article-text';
 
 /**
  * Leitura dos artigos .md direto do disco, no servidor (build e SSR de /artigo/[id]).
@@ -42,85 +47,135 @@ function getFiles(dir: string, filesList: string[] = []) {
   return filesList;
 }
 
+async function getFilesAsync(dir: string, filesList: string[] = []): Promise<string[]> {
+  try {
+    await fs.promises.access(dir);
+  } catch {
+    return filesList;
+  }
+  const files = await fs.promises.readdir(dir);
+  for (const file of files) {
+    const name = path.join(dir, file);
+    const stat = await fs.promises.stat(name);
+    if (stat.isDirectory()) {
+      await getFilesAsync(name, filesList);
+    } else if (name.endsWith('.md')) {
+      filesList.push(name);
+    }
+  }
+  return filesList;
+}
+
 let cachedCatalog: ArticleFile[] | null = null;
 let cachedById: Map<string, ArticleFile> | null = null;
-const SHOULD_CACHE = process.env.NODE_ENV === 'production';
+let cachedAt = 0;
+const IS_PROD = process.env.NODE_ENV === 'production';
+const DEV_CACHE_TTL_MS = 15_000;
 
-/** Em produção o conteúdo é imutável após o build: lê o disco apenas uma vez. */
+function parseMarkdownArticle(filePath: string, fileContent: string): ArticleFile {
+  const { data, content } = matter(fileContent.trimStart());
+
+  const fileId = String(data.id || path.basename(filePath, '.md'));
+  const rawQuestion =
+    data.question || data.title || path.basename(filePath, '.md');
+  const question =
+    typeof rawQuestion === 'string' && rawQuestion.includes('_')
+      ? rawQuestion.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
+      : rawQuestion;
+
+  const plainText = stripMarkdownToPlainText(content);
+  const sanitizedId = sanitizeArticleId(path.basename(fileId));
+  const excerpt = buildArticleExcerpt(
+    plainText,
+    [String(rawQuestion || ''), String(question || '')],
+    162
+  );
+
+  const rawAnswer = typeof data.answer === 'string' ? data.answer.trim() : '';
+  const isAutoImportPlaceholder = rawAnswer
+    .toLowerCase()
+    .includes('artigo importado automaticamente');
+
+  return {
+    ...data,
+    id: sanitizedId,
+    question,
+    content,
+    excerpt,
+    searchText: plainText,
+    answer: rawAnswer && !isAutoImportPlaceholder ? rawAnswer : excerpt,
+    category: data.category || 'Geral',
+  } as ArticleFile;
+}
+
+/** Em produção o conteúdo é imutável; em dev reutiliza cache por 15s para evitar I/O repetido. */
 export function getAllArticles(): ArticleFile[] {
-  if (SHOULD_CACHE && cachedCatalog) return cachedCatalog;
-  const catalog = readCatalogFromDisk();
-  if (SHOULD_CACHE) {
-    cachedCatalog = catalog;
-    cachedById = new Map(catalog.map((a) => [a.id, a]));
+  const now = Date.now();
+  if (cachedCatalog && (IS_PROD || now - cachedAt < DEV_CACHE_TTL_MS)) {
+    return cachedCatalog;
   }
+  const catalog = readCatalogFromDisk();
+  cachedCatalog = catalog;
+  cachedById = new Map(catalog.map((a) => [a.id, a]));
+  cachedAt = now;
+  return catalog;
+}
+
+/** Versão assíncrona não-bloqueante para SSR. */
+export async function getAllArticlesAsync(): Promise<ArticleFile[]> {
+  const now = Date.now();
+  if (cachedCatalog && (IS_PROD || now - cachedAt < DEV_CACHE_TTL_MS)) {
+    return cachedCatalog;
+  }
+  const files = await getFilesAsync(CONTENT_DIR);
+  const contents = await Promise.all(
+    files.map(async (filePath) => ({
+      filePath,
+      fileContent: await fs.promises.readFile(filePath, 'utf-8'),
+    }))
+  );
+  const catalog = contents.map(({ filePath, fileContent }) =>
+    parseMarkdownArticle(filePath, fileContent)
+  );
+  cachedCatalog = catalog;
+  cachedById = new Map(catalog.map((a) => [a.id, a]));
+  cachedAt = Date.now();
   return catalog;
 }
 
 function readCatalogFromDisk(): ArticleFile[] {
   const files = getFiles(CONTENT_DIR);
-  const catalog: ArticleFile[] = [];
-
-  files.forEach((filePath) => {
+  return files.map((filePath) => {
     const fileContent = fs.readFileSync(filePath, 'utf-8');
-    const { data, content } = matter(fileContent.trimStart());
-
-    const fileId = data.id || path.basename(filePath, '.md');
-    const rawQuestion =
-      data.question || data.title || path.basename(filePath, '.md');
-    const question =
-      typeof rawQuestion === 'string' && rawQuestion.includes('_')
-        ? rawQuestion.replace(/_/g, ' ').replace(/\s+/g, ' ').trim()
-        : rawQuestion;
-
-    const plainText = content
-      .replace(/```[\s\S]*?```/g, ' ')
-      .replace(/<[^>]*>/g, ' ')
-      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-      .replace(/[#*`_~]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    const sanitizedId = path.basename(fileId).replace(/[^a-zA-Z0-9_-]/g, '');
-
-    let cleanedBody = plainText
-      .replace(/^[#=*-\s]+/, '')
-      .replace(/\s+/g, ' ')
-      .trim();
-    for (const prefix of [String(rawQuestion || ''), String(question || '')]) {
-      if (prefix && cleanedBody.toLowerCase().startsWith(prefix.toLowerCase())) {
-        cleanedBody = cleanedBody.slice(prefix.length).replace(/^[\s:=\-–—]+/, '').trim();
-      }
-    }
-    cleanedBody = cleanedBody.replace(/^[A-Za-zÀ-ÿ0-9\s()/,-]{3,70}==+\s*/, '').trim();
-
-    const summarySource = cleanedBody || plainText;
-    const excerpt =
-      summarySource.substring(0, 162).trim() +
-      (summarySource.length > 162 ? '...' : '');
-
-    const rawAnswer = typeof data.answer === 'string' ? data.answer.trim() : '';
-    const isAutoImportPlaceholder = rawAnswer
-      .toLowerCase()
-      .includes('artigo importado automaticamente');
-
-    catalog.push({
-      ...data,
-      id: sanitizedId,
-      question,
-      content,
-      excerpt,
-      searchText: plainText,
-      answer: rawAnswer && !isAutoImportPlaceholder ? rawAnswer : excerpt,
-      category: data.category || 'Geral',
-    } as ArticleFile);
+    return parseMarkdownArticle(filePath, fileContent);
   });
-
-  return catalog;
 }
 
+/**
+ * Mapa de compatibilidade para slugs legados (URLs antigas com hífens duplos),
+ * preservando links externos e favoritos sem retornar 404.
+ */
+export const LEGACY_ARTICLE_SLUG_ALIASES: Record<string, string> = {
+  'eventos-de-sst-no--mbito-dos--rg-os-p-blicos': 'eventos-sst-orgaos-publicos',
+  'introdu--o-aos-eventos': 'introducao-aos-eventos',
+  'funcion-rios-e-declarantes-no-esocial---regras-de-identifica--o':
+    'funcionarios-declarantes-regras-identificacao',
+  'introdu--o---sst--conclu-do': 'introducao-sst',
+  'entendendo-o-mundo-jur-dico---conclu-do': 'entendendo-mundo-juridico',
+  'informa--es-sobre-o-xml': 'informacoes-xml',
+  'nrs---conclu-do': 'nrs',
+};
+
 export function getArticleById(id: string): ArticleFile | null {
+  const canonicalId = LEGACY_ARTICLE_SLUG_ALIASES[id] ?? id;
   const articles = getAllArticles();
-  if (cachedById) return cachedById.get(id) ?? null;
-  return articles.find((a) => a.id === id) ?? null;
+  if (cachedById) return cachedById.get(canonicalId) ?? null;
+  return articles.find((a) => a.id === canonicalId) ?? null;
+}
+
+export async function getArticleByIdAsync(id: string): Promise<ArticleFile | null> {
+  const canonicalId = LEGACY_ARTICLE_SLUG_ALIASES[id] ?? id;
+  const articles = await getAllArticlesAsync();
+  if (cachedById) return cachedById.get(canonicalId) ?? null;
+  return articles.find((a) => a.id === canonicalId) ?? null;
 }

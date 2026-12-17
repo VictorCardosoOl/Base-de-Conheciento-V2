@@ -25,7 +25,6 @@ const SUGGESTED_NORMATIVE_SHORTCUTS = [
 
 export const NotFoundPage: React.FC<NotFoundPageProps> = ({
   attemptedPath,
-  themeMode,
   onReturnHome,
   onOpenSearch,
   onSelectDossierCode,

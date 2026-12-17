@@ -1,7 +1,7 @@
 import 'server-only';
 
 import type { AuthConfig } from './config';
-import type { AdminApiResult, AdminApiError } from './users';
+import type { AdminApiError } from './users';
 
 type Config = Pick<AuthConfig, 'internalUrl'>;
 
@@ -46,16 +46,37 @@ export async function executeAuthServiceCall(
   config: Config,
   token: string,
   path: string,
-  init?: RequestInit
+  init?: RequestInit,
+  fetchImpl: typeof fetch = fetch
 ): Promise<InternalApiReply> {
   const url = `${config.internalUrl}${path}`;
-  const headers = new Headers(init?.headers);
-  headers.set('Authorization', `Bearer ${token}`);
-  headers.set('Accept', 'application/json');
-  headers.set('Origin', 'http://localhost:3000');
+  const headers: Record<string, string> = {};
+  if (init?.headers instanceof Headers) {
+    init.headers.forEach((value, key) => {
+      headers[key] = value;
+    });
+  } else if (Array.isArray(init?.headers)) {
+    for (const [key, value] of init.headers) {
+      headers[key] = value;
+    }
+  } else if (init?.headers) {
+    Object.assign(headers, init.headers as Record<string, string>);
+  }
+  if (token.trim().length > 0) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  headers.Accept = 'application/json';
+  const origin =
+    process.env.APP_ORIGIN?.trim() ||
+    process.env.PUBLIC_APP_URL?.trim() ||
+    process.env.NEXT_PUBLIC_APP_URL?.trim() ||
+    (process.env.NODE_ENV !== 'production' ? 'http://localhost:3000' : '');
+  if (origin) {
+    headers.Origin = origin;
+  }
 
   try {
-    const res = await fetch(url, {
+    const res = await fetchImpl(url, {
       ...init,
       headers,
       cache: 'no-store',

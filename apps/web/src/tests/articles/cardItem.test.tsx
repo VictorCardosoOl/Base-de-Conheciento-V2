@@ -39,4 +39,21 @@ describe('CardItem: botão da lista de leitura', () => {
     expect(onToggleQueue).toHaveBeenCalledTimes(1);
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it('aciona onSelectArticle instantaneamente ao clicar no título do card', () => {
+    const onClick = vi.fn();
+    const onSelectArticle = vi.fn();
+    render(
+      <CardItem
+        item={ITEM}
+        onClick={onClick}
+        onSelectArticle={onSelectArticle}
+        isInQueue={false}
+        onToggleQueue={vi.fn()}
+      />
+    );
+    fireEvent.click(screen.getByRole('link', { name: 'Aposentadoria Especial' }));
+    expect(onSelectArticle).toHaveBeenCalledWith(ITEM);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
 });

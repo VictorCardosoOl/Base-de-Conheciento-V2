@@ -1,5 +1,7 @@
 'use client';
 import React, { useRef } from 'react';
+import { motion } from 'motion/react';
+import { usePrefersReducedMotion } from '@/lib/motion';
 
 export interface TabItem<T extends string> {
   id: T;
@@ -28,6 +30,7 @@ export function Tabs<T extends string>({
   className?: string;
 }) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const reduced = usePrefersReducedMotion();
   const move = (index: number) => {
     const next = (index + items.length) % items.length;
     onChange(items[next].id);
@@ -59,8 +62,16 @@ export function Tabs<T extends string>({
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => onKeyDown(event, index)}
-            className="ui-tab"
+            className="ui-tab ui-tab--animated"
           >
+            {selected && (
+              <motion.span
+                layoutId={`ui-tab-pill-${idPrefix}`}
+                transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 360, damping: 32 }}
+                aria-hidden="true"
+                className="absolute inset-0 rounded-[inherit] bg-[var(--bg-island)] border border-[var(--border-hairline)] shadow-[var(--glass-shadow-1)] -z-10 pointer-events-none"
+              />
+            )}
             {item.label}
             {typeof item.count === 'number' && <span className="tabular-nums opacity-70"> {item.count}</span>}
           </button>

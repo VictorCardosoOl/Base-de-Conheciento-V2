@@ -1,4 +1,6 @@
 import { CONTENT_ROLES, requireRole } from '@/features/auth/session';
+import { loadArticleBySlugForServer } from '@/features/articles/server-articles';
+import { canUserManageArticle } from '@/features/articles/db-article-mapper';
 import { ArticleEditor } from './ArticleEditor';
 
 // Sessão e configuração de autenticação só em tempo de requisição (nunca no build).
@@ -13,8 +15,19 @@ export default async function EditorPage({
   searchParams: SearchParams;
 }) {
   const params = await searchParams;
-  await requireRole(CONTENT_ROLES, '/admin/editor', params);
-  // ?artigo=<id>: revisão de um artigo publicado (o editor só aceita ids do catálogo).
+  const { user, accessToken } = await requireRole(CONTENT_ROLES, '/admin/editor', params);
   const articleId = typeof params.artigo === 'string' ? params.artigo : undefined;
-  return <ArticleEditor key={articleId ?? 'novo'} articleId={articleId} />;
+  const loaded = articleId ? await loadArticleBySlugForServer(articleId, accessToken) : null;
+  const canManageArticle = loaded
+    ? canUserManageArticle(user.role, user.companyId, loaded.article.companyId)
+    : true;
+
+  return (
+    <ArticleEditor
+      key={articleId ?? 'novo'}
+      articleId={articleId}
+      initialArticle={loaded?.article}
+      canManageArticle={canManageArticle}
+    />
+  );
 }

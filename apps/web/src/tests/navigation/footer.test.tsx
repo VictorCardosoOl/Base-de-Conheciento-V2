@@ -16,18 +16,15 @@ import { SessionSummaryContext } from '@/features/auth/use-session-summary';
 
 
 describe('Footer', () => {
-  it('créditos com links para os portfólios, em nova aba e com aviso acessível', () => {
+  it('créditos com link para o GitHub em nova aba e com aviso acessível', () => {
     render(<Footer />);
     const victor = screen.getByRole('link', { name: /Victor Cardoso/ });
-    const guilherme = screen.getByRole('link', { name: /Guilherme Cruz/ });
-    expect(victor.getAttribute('href')).toBe('https://victor-cardoso.vercel.app');
-    expect(guilherme.getAttribute('href')).toBe('https://gcruz.dev.br');
-    for (const link of [victor, guilherme]) {
-      expect(link.getAttribute('target')).toBe('_blank');
-      expect(link.getAttribute('rel')).toBe('noopener noreferrer');
-      expect(link.textContent).toContain('(abre em nova aba)');
-    }
-    expect(victor.closest('p')!.textContent).toMatch(/Design by Victor Cardoso.*and Guilherme Cruz/);
+    expect(victor.getAttribute('href')).toBe('https://github.com/VictorCardosoOl');
+    expect(victor.getAttribute('target')).toBe('_blank');
+    expect(victor.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(victor.textContent).toContain('(abre em nova aba)');
+    expect(victor.closest('p')!.textContent).toMatch(/Desenvolvido por Victor Cardoso/);
+    expect(screen.queryByText(/Guilherme/i)).toBeNull();
   });
 
   it('ordem da faixa inferior: copyright e créditos, versão, links institucionais', () => {
@@ -35,7 +32,7 @@ describe('Footer', () => {
     const legal = screen.getByRole('navigation', { name: 'Documentos legais' });
     const bar = legal.parentElement!;
     const [credits, version, last] = Array.from(bar.children);
-    expect(credits.textContent).toMatch(/^© \d{4} Base SST · Design by Victor Cardoso.*and Guilherme Cruz/);
+    expect(credits.textContent).toMatch(/^© \d{4} Base SST · Desenvolvido por Victor Cardoso/);
     expect(within(version as HTMLElement).getByRole('button', { name: 'Versão v2.0.0: copiar' }).textContent).toBe('v2.0.0');
     expect(last).toBe(legal);
     expect(within(legal).getAllByRole('link').map((l) => [l.textContent, l.getAttribute('href')])).toEqual([

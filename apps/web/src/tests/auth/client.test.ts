@@ -180,6 +180,23 @@ describe('authFetch', () => {
     expect((await authFetch('/b')).status).toBe(403);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('preserva o body original de authFetch quando refreshSession falha', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { code: 'SESSION_EXPIRED' } }), { status: 401 })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { code: 'REFRESH_EXPIRED' } }), { status: 401 })
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const res = await authFetch('/articles-db');
+    expect(res.status).toBe(401);
+    const parsed = (await res.json()) as { error: { code: string } };
+    expect(parsed.error.code).toBe('SESSION_EXPIRED');
+  });
 });
 
 describe('toda resposta de autenticação é lida por inteiro', () => {

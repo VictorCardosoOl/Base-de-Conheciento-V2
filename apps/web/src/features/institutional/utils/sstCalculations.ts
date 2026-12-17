@@ -1,6 +1,9 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ * @author Victor Cardoso <https://github.com/VictorCardosoOl>
+ * @provenance vc_f7d89e2a_cunyha_77440146
+ * @brand BRASIL █ ARTE
  */
 
 /**
@@ -262,17 +265,14 @@ export function getHeroPlateDivergenceVector(plateIndex: number): {
 }
 
 export const PREVENCE_SST_IMAGE_ASSETS = [
-  '/assets/aistudio/ambiente-fabril-manutencao_af304276.webp',
   '/assets/aistudio/analise-metricas-indicadores_758a83f4.webp',
   '/assets/aistudio/canteiro-obras-engenharia_6dfcef7e.webp',
   '/assets/aistudio/consultoria-auditoria-sst_fd37d9f7.webp',
   '/assets/aistudio/equipamentos-protecao-individual_fa593814.webp',
-  '/assets/aistudio/gestao-estoque-logistica_99a8db12.webp',
   '/assets/aistudio/inspecao-seguranca-trabalho_dd5a1bfb.webp',
   '/assets/aistudio/operacao-industrial-maquinario_0f63c8ea.webp',
   '/assets/aistudio/profissional-saude-ocupacional_560cc41f.webp',
   '/assets/aistudio/reuniao-corporativa-alinhamento_683dc86a.webp',
-  '/assets/aistudio/trabalhador-epi-construcao_9cb54beb.webp',
   '/assets/aistudio/trabalho-em-altura-ferramentas_20506a68.webp',
   '/assets/aistudio/treinamento-instrucao-equipe_04486f93.webp',
 ] as const;
@@ -413,7 +413,7 @@ export const PREVENCE_FAQ_ITEMS: readonly SstFaqItem[] = [
     editorialPullQuote:
       'Uma Base de Conhecimento colaborativa, com ciclo de revisão de 12 meses, busca instantânea e moderação técnica.',
     answer:
-      'Idealizada por Victor Cardoso e Guilherme Cruz, com consultoria técnica de Sabrina Fraguela e João Sanchez, a plataforma conta com catálogo público de leitura rápida e sistema completo de contas (AuthService). Usuários autenticados podem avaliar a utilidade dos artigos, enviar sugestões de correção diretamente nos procedimentos, participar de discussões moderadas e solicitar perfil de Editor para publicar e atualizar artigos no painel administrativo.',
+      'Idealizada por Victor Cardoso, com consultoria técnica de Sabrina Fraguela e João Sanchez, a plataforma conta com catálogo público de leitura rápida e sistema completo de contas (AuthService). Usuários autenticados podem avaliar a utilidade dos artigos, enviar sugestões de correção diretamente nos procedimentos, participar de discussões moderadas e solicitar perfil de Editor para publicar e atualizar artigos no painel administrativo.',
     technicalNote:
       'Cada artigo exibe seu status de revisão (Atualizado ou Revisão Pendente após 12 meses), histórico de leitura, diagramas de fluxo e termos técnicos explicados no glossário interativo.',
     actionLabel: 'Criar Conta ou Acessar Plataforma',
@@ -475,7 +475,7 @@ export function formatNormativeCitation(
   title: string,
   normativeRef: string
 ): string {
-  return `BASE DE CONHECIMENTO SST & ESOCIAL — [${code.trim()}] ${title.trim()}. Fundamento Legal: ${normativeRef.trim()}. Idealização: Victor Cardoso & Guilherme Cruz · Consultoria Técnica: Sabrina Fraguela & João Sanchez (2026).`;
+  return `BASE DE CONHECIMENTO SST & ESOCIAL — [${code.trim()}] ${title.trim()}. Fundamento Legal: ${normativeRef.trim()}. Idealização: Victor Cardoso · Consultoria Técnica: Sabrina Fraguela & João Sanchez (2026).`;
 }
 
 export interface HeroArchitecturalPlate {
@@ -496,7 +496,7 @@ export const HERO_ARCHITECTURAL_PLATES: readonly HeroArchitecturalPlate[] = [
     label: 'Eventos de SST no eSocial',
     caption: 'Procedimentos passo a passo para envio de CAT (S-2210), ASO (S-2220), Toxicológico (S-2221) e Fatores de Risco (S-2240).',
     normativeAnchor: 'S-2240 · Tabela 24',
-    imageSrc: '/assets/aistudio/ambiente-fabril-manutencao_af304276.webp',
+    imageSrc: '/assets/aistudio/operacao-industrial-maquinario_0f63c8ea.webp',
   },
   {
     id: 'plate-engenharia',
@@ -539,7 +539,7 @@ export const NORMATIVE_DOSSIERS: readonly NormativeDossier[] = [
     title: 'Comunicação de Acidente de Trabalho (CAT Eletrônica)',
     normativeRef: 'Art. 22 da Lei nº 8.213/91 · Leiaute S-1.3 · Tabelas 13 a 17',
     readingTime: '4 min de leitura',
-    imageSrc: '/assets/aistudio/trabalhador-epi-construcao_9cb54beb.webp',
+    imageSrc: '/assets/aistudio/equipamentos-protecao-individual_fa593814.webp',
     pullQuote:
       'A tempestividade na emissão da CAT protege o segurado e preserva a fidedignidade estatística do FAP empresarial.',
     synthesis:
@@ -575,7 +575,7 @@ export const NORMATIVE_DOSSIERS: readonly NormativeDossier[] = [
     title: 'Exame Toxicológico do Motorista Profissional',
     normativeRef: 'CLT Art. 168 §§ 6º e 7º · Portaria MTE nº 612/2024',
     readingTime: '3 min de leitura',
-    imageSrc: '/assets/aistudio/gestao-estoque-logistica_99a8db12.webp',
+    imageSrc: '/assets/aistudio/analise-metricas-indicadores_758a83f4.webp',
     pullQuote:
       'A rastreabilidade laboratorial de 90 dias fortalece a segurança viária e a conformidade trabalhista nas frotas.',
     synthesis:
@@ -783,7 +783,7 @@ export interface FooterSocialChannel {
 export const INSTITUTIONAL_FOOTER_LINKS: readonly FooterInstitutionalLink[] = [
   { id: 'hero', label: 'Visão Geral', href: '#hero', indexCode: '01' },
   { id: 'ideia', label: 'Origem & Arquitetura', href: '#ideia', indexCode: '02' },
-  { id: 'ensaio', label: 'Cadernos do Acervo', href: '#ensaio', indexCode: '03' },
+  { id: 'artigos', label: 'Cadernos do Acervo', href: '/artigos', indexCode: '03' },
   { id: 'modulos', label: 'Módulos & Laboratório', href: '#modulos', indexCode: '04' },
   { id: 'tecnologia', label: 'Recursos da Plataforma', href: '#tecnologia', indexCode: '05' },
   { id: 'criadores', label: 'Equipe & Idealizadores', href: '#criadores', indexCode: '06' },
@@ -805,12 +805,6 @@ export const INSTITUTIONAL_SOCIAL_CHANNELS: readonly FooterSocialChannel[] = [
     href: 'https://victor-cardoso.vercel.app',
   },
   {
-    id: 'youtube',
-    label: 'Guilherme Cruz',
-    handle: 'Idealizador & Desenvolvedor',
-    href: 'https://gcruz.dev.br/links',
-  },
-  {
     id: 'instagram',
     label: 'Sobre a Equipe',
     handle: 'História & Consultoria Técnica',
@@ -823,7 +817,7 @@ export const INSTITUTIONAL_SOCIAL_CHANNELS: readonly FooterSocialChannel[] = [
  */
 export function formatFooterCopyright(year: number = new Date().getFullYear()): string {
   const safeYear = Number.isFinite(year) && year >= 2024 ? Math.floor(year) : 2026;
-  return `© ${safeYear} ${PROJECT_TITLE} · Idealizado por Victor Cardoso & Guilherme Cruz. Todos os direitos reservados.`;
+  return `© ${safeYear} ${PROJECT_TITLE} · Idealizado por Victor Cardoso. Todos os direitos reservados.`;
 }
 
 export interface CardSpotlightCoords {
@@ -1258,7 +1252,7 @@ export const ARCHITECTURE_SCROLL_EXPAND_PLATES: readonly ArchitectureScrollPlate
     footerLegendText:
       'Levantamento quantitativo de agentes ambientais integrado nativamente ao Inventário de Riscos do PGR (NR-01), ao LTCAT previdenciário e à mensageria XML do evento S-2240.',
     normativeAnchor: 'NR-01 (GRO) · Lei 8.213/91 Art. 58 · Evento S-2240',
-    technicalSpec: 'Curadoria Guilherme & Victor · Conformidade Auditável',
+    technicalSpec: 'Curadoria Victor Cardoso · Conformidade Auditável',
   },
   {
     id: 'arch-inspecao-fabril',

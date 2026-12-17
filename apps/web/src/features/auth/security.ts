@@ -59,6 +59,56 @@ const COMMON_PASSWORDS = new Set([
   'administrador',
 ]);
 
+export interface PasswordRequirementItem {
+  id: string;
+  label: string;
+  met: boolean;
+}
+
+export function evaluatePasswordChecklist(
+  password: string,
+  username = ''
+): PasswordRequirementItem[] {
+  const cleanUser = username.trim().toLowerCase();
+  const items: PasswordRequirementItem[] = [
+    {
+      id: 'minLength',
+      label: 'Mínimo de 12 caracteres',
+      met: password.length >= 12,
+    },
+    {
+      id: 'hasLower',
+      label: 'Pelo menos 1 letra minúscula (a-z)',
+      met: /[a-z]/.test(password),
+    },
+    {
+      id: 'hasUpper',
+      label: 'Pelo menos 1 letra maiúscula (A-Z)',
+      met: /[A-Z]/.test(password),
+    },
+    {
+      id: 'hasDigit',
+      label: 'Pelo menos 1 número (0-9)',
+      met: /[0-9]/.test(password),
+    },
+    {
+      id: 'hasSpecial',
+      label: 'Pelo menos 1 símbolo especial (@, #, !, $...)',
+      met: /[^a-zA-Z0-9]/.test(password),
+    },
+  ];
+
+  if (cleanUser.length >= 3) {
+    items.push({
+      id: 'noUsername',
+      label: 'Não contém o nome de usuário',
+      met: password.length > 0 && !password.toLowerCase().includes(cleanUser),
+    });
+  }
+
+  return items;
+}
+
 export function evaluatePasswordStrength(password: string, username = ''): PasswordStrength {
   const feedback: string[] = [];
   if (!password) {

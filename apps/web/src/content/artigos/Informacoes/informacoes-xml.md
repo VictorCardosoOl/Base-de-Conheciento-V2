@@ -1,10 +1,10 @@
 ---
-id: 'informa--es-sobre-o-xml'
+id: 'informacoes-xml'
 question: 'Informações sobre o XML'
 category: 'Informações'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['XML', 'eSocial', 'Integração', 'Leiaute']
+answer: 'Estrutura, geração e validação dos arquivos XML transmitidos nos leiautes oficiais do eSocial.'
 ---
 
 **XML**

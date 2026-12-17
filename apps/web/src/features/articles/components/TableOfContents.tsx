@@ -80,7 +80,9 @@ export const TableOfContents: React.FC<TableOfContentsProps> = ({
           ? prev
           : tocItems
       );
-      setActiveId((current) => current || tocItems[0]?.id || '');
+      setActiveId((current) =>
+        tocItems.some((item) => item.id === current) ? current : tocItems[0]?.id || ''
+      );
     };
     const schedule = () => {
       window.clearTimeout(timer);

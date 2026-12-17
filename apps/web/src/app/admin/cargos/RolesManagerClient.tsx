@@ -288,9 +288,8 @@ export function RolesManagerClient({
                     {group.items.map((perm) => {
                       const checked = formPerms.includes(perm.code);
                       return (
-                        <div
+                        <label
                           key={perm.code}
-                          onClick={() => togglePermission(perm.code)}
                           className={`p-3 rounded border text-xs cursor-pointer select-none transition-all flex items-start gap-2.5 ${
                             checked
                               ? 'border-accent bg-accent/5 text-text-main'
@@ -300,14 +299,14 @@ export function RolesManagerClient({
                           <input
                             type="checkbox"
                             checked={checked}
-                            onChange={() => {}} // tratado no onClick do container
+                            onChange={() => togglePermission(perm.code)}
                             className="mt-0.5 rounded border-[var(--border)]"
                           />
                           <div>
                             <p className="font-semibold">{perm.label}</p>
                             <p className="text-[11px] opacity-80 mt-0.5">{perm.desc}</p>
                           </div>
-                        </div>
+                        </label>
                       );
                     })}
                   </div>

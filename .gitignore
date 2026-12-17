@@ -92,6 +92,15 @@ desktop.ini
 *.temp
 *.log
 logs/
+.data/
 
 # Pastas locais de testes manuais
 Teste-BAse/
+
+# Credenciais e URLs operacionais locais
+docs/credenciais_teste.txt
+docs/urls_localhost.txt
+
+# Artefatos de assistentes / sessões de IA
+.aistudio/
+curriculo-portfolio/

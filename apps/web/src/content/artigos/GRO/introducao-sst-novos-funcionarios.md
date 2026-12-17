@@ -1,4 +1,4 @@
-﻿---
+---
 id: 'introducao-sst-novos-funcionarios'
 question: 'Introdução SST'
 category: 'GRO'

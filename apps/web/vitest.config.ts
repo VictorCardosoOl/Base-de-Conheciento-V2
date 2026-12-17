@@ -8,20 +8,13 @@ export default defineConfig({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.ts'],
-    // Por padrão (desenvolvimento ágil de frontend), foca exclusivamente nas telas e UI
-    include: [
-      'src/tests/articles/**/*.{test,spec}.{ts,tsx}',
-      'src/tests/navigation/**/*.{test,spec}.{ts,tsx}',
-      'src/tests/search/**/*.{test,spec}.{ts,tsx}',
-      'src/tests/shell/**/*.{test,spec}.{ts,tsx}',
-      'src/tests/sobre/**/*.{test,spec}.{ts,tsx}',
-      'src/tests/consent/**/*.{test,spec}.{ts,tsx}',
-    ],
+    // Inclui toda a suíte unitária e de integração em src/
+    include: ['src/**/*.{test,spec}.{ts,tsx}'],
     maxWorkers: '50%',
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      exclude: ['node_modules/', 'src/test/', '**/*.d.ts', 'dist/', 'scripts/'],
+      exclude: ['node_modules/', 'src/tests/', '**/*.d.ts', 'dist/', 'scripts/'],
       thresholds: {
         lines: 70,
         functions: 70,

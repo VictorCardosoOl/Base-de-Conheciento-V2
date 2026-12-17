@@ -5,11 +5,10 @@ import { ArticleHighlightsToolbar } from './ArticleHighlightsToolbar';
 import { useMermaidRenderer } from '../hooks/use-mermaid-renderer';
 import { useTextHighlighter } from '../hooks/use-text-highlighter';
 import {
-  READING_EVENTS,
-  ReadingExperienceService,
-  type HighlightItem,
-  type TypographyPreferences,
-} from '@/features/reading/reading-experience-service';
+  useArticleHighlights,
+  useTypographyPreferences,
+} from '@/features/reading/use-reading-store';
+import type { TypographyPreferences } from '@/features/reading/reading-experience-service';
 
 interface ArticleContentProps {
   htmlContent: string;
@@ -31,38 +30,21 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
 
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
   const [lightboxAlt, setLightboxAlt] = useState<string>('');
-  const [typography, setTypography] = useState<TypographyPreferences | null>(
-    () => propTypography || (typeof window !== 'undefined' ? ReadingExperienceService.getTypography() : null)
-  );
-  const [activeHighlights, setActiveHighlights] = useState<HighlightItem[]>(
-    () => (articleId && typeof window !== 'undefined' ? ReadingExperienceService.getHighlights(articleId) : [])
-  );
+  const activeTypo = useTypographyPreferences(propTypography);
+  const activeHighlights = useArticleHighlights(articleId);
+  const copyTimersRef = useRef<Set<number>>(new Set());
 
-  // Sincronização de preferências de leitura e destaques
   useEffect(() => {
-    const handleSettingsUpdate = () => {
-      setTypography(ReadingExperienceService.getTypography());
-    };
-
-    const handleHighlightsUpdate = (e: Event) => {
-      const evt = e as CustomEvent<{ articleId?: string }>;
-      if (articleId && (!evt.detail?.articleId || evt.detail.articleId === articleId)) {
-        setActiveHighlights(ReadingExperienceService.getHighlights(articleId));
-      }
-    };
-
-    window.addEventListener(READING_EVENTS.typographyUpdated, handleSettingsUpdate);
-    window.addEventListener(READING_EVENTS.highlightsUpdated, handleHighlightsUpdate);
-
+    const timers = copyTimersRef.current;
     return () => {
-      window.removeEventListener(READING_EVENTS.typographyUpdated, handleSettingsUpdate);
-      window.removeEventListener(READING_EVENTS.highlightsUpdated, handleHighlightsUpdate);
+      timers.forEach((id) => window.clearTimeout(id));
+      timers.clear();
     };
-  }, [articleId]);
+  }, []);
 
-  // Hooks especializados
-  useMermaidRenderer(htmlContent);
+  // Hooks especializados: destaca primeiro e renderiza Mermaid no HTML final
   const processedHtml = useTextHighlighter(htmlContent, activeHighlights, isMounted);
+  useMermaidRenderer(processedHtml, contentRef);
 
   const handleCloseLightbox = useCallback(() => {
     setLightboxSrc(null);
@@ -139,7 +121,13 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
     // 4. Botão de cópia em blocos técnicos (<pre>)
     const preBlocks = root.querySelectorAll('pre');
     preBlocks.forEach((pre) => {
-      if (pre.querySelector('.editorial-code-copy') || pre.classList.contains('mermaid')) return;
+      if (
+        pre.querySelector('.editorial-code-copy') ||
+        pre.classList.contains('mermaid') ||
+        pre.querySelector('.language-mermaid')
+      ) {
+        return;
+      }
       const codeEl = pre.querySelector('code');
       const codeText = (codeEl?.textContent || pre.textContent || '').trim();
       if (!codeText) return;
@@ -148,31 +136,49 @@ export const ArticleContent: React.FC<ArticleContentProps> = ({
       btn.type = 'button';
       btn.className = 'editorial-code-copy no-print';
       btn.textContent = 'Copiar';
+      btn.dataset.codeText = codeText;
       btn.setAttribute('aria-label', 'Copiar trecho técnico');
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        navigator.clipboard?.writeText(codeText).then(() => {
-          btn.textContent = 'Copiado';
-          btn.setAttribute('data-copied', 'true');
-          window.setTimeout(() => {
-            btn.textContent = 'Copiar';
-            btn.removeAttribute('data-copied');
-          }, 1800);
-        });
-      });
       pre.appendChild(btn);
     });
   }, [processedHtml]);
 
   const handleContentClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
+    const copyBtn = target.closest<HTMLButtonElement>('.editorial-code-copy');
+    if (copyBtn) {
+      e.stopPropagation();
+      const codeText = copyBtn.dataset.codeText ?? '';
+      if (!codeText) return;
+      const scheduleReset = (label: string, copiedAttr: boolean) => {
+        copyBtn.textContent = label;
+        if (copiedAttr) copyBtn.setAttribute('data-copied', 'true');
+        else copyBtn.removeAttribute('data-copied');
+        const timerId = window.setTimeout(() => {
+          copyTimersRef.current.delete(timerId);
+          copyBtn.textContent = 'Copiar';
+          copyBtn.removeAttribute('data-copied');
+        }, 1800);
+        copyTimersRef.current.add(timerId);
+      };
+
+      if (!navigator.clipboard?.writeText) {
+        scheduleReset('Indisponível', false);
+        return;
+      }
+
+      navigator.clipboard
+        .writeText(codeText)
+        .then(() => scheduleReset('Copiado', true))
+        .catch(() => scheduleReset('Falhou', false));
+      return;
+    }
+
     if (target.tagName === 'IMG') {
       setLightboxSrc(target.getAttribute('src'));
       setLightboxAlt(target.getAttribute('alt') || 'Imagem do Artigo');
     }
   }, []);
 
-  const activeTypo = propTypography || typography;
   const typoClasses = [
     activeTypo?.fontFamily === 'sans'
       ? 'article-font-sans'

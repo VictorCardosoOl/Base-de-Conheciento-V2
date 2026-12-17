@@ -20,8 +20,26 @@ describe('buildLoginRedirect', () => {
 describe('proxy (checagem rápida, não é autorização)', () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it('só intercepta as áreas protegidas (/admin e /conta)', () => {
-    expect(config.matcher).toEqual(['/admin', '/admin/:path*', '/conta', '/conta/:path*']);
+  it('intercepta as áreas protegidas (/admin, /conta, /artigos, /artigo e /minha-lista)', () => {
+    expect(config.matcher).toEqual([
+      '/admin',
+      '/admin/:path*',
+      '/conta',
+      '/conta/:path*',
+      '/artigos',
+      '/artigo/:path*',
+      '/minha-lista',
+    ]);
+  });
+
+  it('faz trim em AUTH_ACCESS_COOKIE_NAME quando há espaços residuais', () => {
+    vi.stubEnv('AUTH_ACCESS_COOKIE_NAME', '  kb_at  ');
+    const request = new NextRequest('http://localhost:3000/artigos', {
+      headers: { cookie: 'kb_at=qualquer-valor' },
+    });
+    const response = proxy(request);
+    expect(response.headers.get('x-middleware-next')).toBe('1');
+    expect(response.headers.get('location')).toBeNull();
   });
 
   it('sem cookie de access → redireciona para o login com next', () => {

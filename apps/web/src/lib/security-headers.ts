@@ -14,23 +14,33 @@ export interface SecurityHeader {
   value: string;
 }
 
-export function contentSecurityPolicy(isDev: boolean): string {
+export function contentSecurityPolicy(isDev: boolean, nonce?: string): string {
+  const defaultSrc = isDev ? "default-src 'self' https: data: blob:" : "default-src 'self'";
+
   const scriptSrc = isDev
     ? "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:"
-    : "script-src 'self' 'unsafe-inline' https: blob:";
+    : nonce
+      ? `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`
+      : "script-src 'self' 'unsafe-inline'";
+
+  const styleSrc = isDev
+    ? "style-src 'self' 'unsafe-inline' https:"
+    : "style-src 'self' 'unsafe-inline'";
+
+  const fontSrc = isDev ? "font-src 'self' data: https:" : "font-src 'self' data:";
 
   const connectSrc = isDev
     ? "connect-src 'self' ws: wss: https: http:"
-    : "connect-src 'self' https: wss:";
+    : "connect-src 'self' https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://*.ingest.de.sentry.io";
 
   const frameAncestors = isDev ? "frame-ancestors *" : "frame-ancestors 'none'";
 
   return [
-    "default-src 'self' https: data: blob:",
+    defaultSrc,
     scriptSrc,
-    "style-src 'self' 'unsafe-inline' https:",
+    styleSrc,
     "img-src 'self' blob: data: https:",
-    "font-src 'self' data: https:",
+    fontSrc,
     connectSrc,
     "object-src 'none'",
     "base-uri 'self'",
@@ -39,9 +49,9 @@ export function contentSecurityPolicy(isDev: boolean): string {
   ].join('; ');
 }
 
-export function securityHeaders(isDev: boolean): SecurityHeader[] {
+export function securityHeaders(isDev: boolean, nonce?: string): SecurityHeader[] {
   const headers: SecurityHeader[] = [
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy(isDev) },
+    { key: 'Content-Security-Policy', value: contentSecurityPolicy(isDev, nonce) },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },

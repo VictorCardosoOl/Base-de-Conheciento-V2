@@ -112,7 +112,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
           <div
             role="group"
             aria-label="Período de análise"
-            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-black/5  border border-[var(--border-hairline)] gap-1 max-w-full"
+            className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#EAE8E2] border border-[var(--border-hairline)] gap-1 max-w-full"
           >
             {(
               [
@@ -129,10 +129,10 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   aria-pressed={active}
                   data-testid={`esocial-period-${item.id}`}
                   onClick={() => setPeriod(item.id)}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-spectral-gradient text-white shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'bg-[#0B0B0C] text-[#FFFFFF]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   {item.label}
@@ -144,7 +144,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
           <div
             role="group"
             aria-label="Modo de visualização do gráfico"
-            className="inline-flex flex-wrap items-center p-1 rounded-xl bg-black/5  border border-[var(--border-hairline)] gap-1 max-w-full"
+            className="inline-flex flex-wrap items-center p-1 rounded-lg bg-[#EAE8E2] border border-[var(--border-hairline)] gap-1 max-w-full"
           >
             {(
               [
@@ -161,10 +161,10 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   aria-pressed={active}
                   data-testid={`esocial-mode-${mode.id}`}
                   onClick={() => setChartMode(mode.id)}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-spectral-gradient text-white shadow-sm'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      ? 'bg-[#0B0B0C] text-[#FFFFFF]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#FFFFFF]'
                   }`}
                 >
                   {mode.label}
@@ -195,10 +195,10 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                 aria-pressed={isSelected}
                 data-testid={`esocial-filter-${ev.id}`}
                 onClick={() => setEventFilter(ev.id)}
-                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-md text-xs transition-all whitespace-nowrap shrink-0 cursor-pointer border ${
                   isSelected
-                    ? 'bg-spectral-gradient text-white font-medium border-transparent shadow-sm'
-                    : 'bg-black/[0.02]  border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]'
+                    ? 'bg-[#0B0B0C] text-[#FFFFFF] font-medium border-[#0B0B0C]'
+                    : 'bg-[#FFFFFF] border-[var(--border-hairline)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[#EAE8E2] hover:border-[var(--border)]'
                 }`}
               >
                 {ev.label}
@@ -315,12 +315,12 @@ export const EsocialComplianceAnalytics: React.FC = () => {
               {chartMode === 'area' && (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2E665A]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#132E29]" />
                     Conformidade (%)
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#4A728A]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#3E685E]" />
                     Prazo legal (%)
                   </span>
                 </>
@@ -328,17 +328,17 @@ export const EsocialComplianceAnalytics: React.FC = () => {
               {chartMode === 'bars' && (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2E665A]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#132E29]" />
                     S-2240
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#4A728A]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#1C4E46]" />
                     S-2220
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#6E8A9C]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#3E685E]" />
                     S-2221 / S-2210
                   </span>
                 </>
@@ -346,12 +346,12 @@ export const EsocialComplianceAnalytics: React.FC = () => {
               {chartMode === 'audit' && (
                 <>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#2E665A]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#1C4E46]" />
                     Revisões
                   </span>
                   <span aria-hidden="true">·</span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#4A728A]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#3E685E]" />
                     Conformidade (%)
                   </span>
                 </>
@@ -367,45 +367,71 @@ export const EsocialComplianceAnalytics: React.FC = () => {
             <svg
               viewBox={`0 0 ${svgWidth} ${svgHeight}`}
               className="w-full h-full overflow-visible"
-              preserveAspectRatio="none"
+              preserveAspectRatio="xMidYMid meet"
               onMouseLeave={() => setHoverIndex(null)}
             >
               <defs>
                 <linearGradient id="svgComplianceGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#2E665A" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#2E665A" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#132E29" stopOpacity="0.34" />
+                  <stop offset="100%" stopColor="#132E29" stopOpacity="0.02" />
                 </linearGradient>
                 <linearGradient id="svgSlaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#4A728A" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#4A728A" stopOpacity="0.02" />
+                  <stop offset="0%" stopColor="#3E685E" stopOpacity="0.26" />
+                  <stop offset="100%" stopColor="#3E685E" stopOpacity="0.02" />
                 </linearGradient>
               </defs>
 
               {/* Horizontal Grid Lines & Y-Axis Labels */}
-              {[100, 99, 98, 97].map((val) => {
-                const y = getY(val);
-                return (
-                  <g key={val}>
-                    <line
-                      x1={padLeft}
-                      y1={y}
-                      x2={svgWidth - padRight}
-                      y2={y}
-                      stroke="currentColor"
-                      strokeOpacity="0.12"
-                      strokeDasharray="4 4"
-                    />
-                    <text
-                      x={padLeft - 8}
-                      y={y + 3}
-                      textAnchor="end"
-                      className="text-[10px] fill-[var(--text-muted)] font-mono"
-                    >
-                      {val}%
-                    </text>
-                  </g>
-                );
-              })}
+              {chartMode === 'bars'
+                ? [1, 0.67, 0.33, 0].map((ratio) => {
+                    const y = padTop + chartH * (1 - ratio);
+                    const val = Math.round(maxBarVolume * ratio);
+                    return (
+                      <g key={`vol-${ratio}`}>
+                        <line
+                          x1={padLeft}
+                          y1={y}
+                          x2={svgWidth - padRight}
+                          y2={y}
+                          stroke="currentColor"
+                          strokeOpacity="0.12"
+                          strokeDasharray="4 4"
+                        />
+                        <text
+                          x={padLeft - 8}
+                          y={y + 3}
+                          textAnchor="end"
+                          className="text-[10px] fill-[var(--text-muted)] font-mono"
+                        >
+                          {val}
+                        </text>
+                      </g>
+                    );
+                  })
+                : [100, 99, 98, 97].map((val) => {
+                    const y = getY(val);
+                    return (
+                      <g key={val}>
+                        <line
+                          x1={padLeft}
+                          y1={y}
+                          x2={svgWidth - padRight}
+                          y2={y}
+                          stroke="currentColor"
+                          strokeOpacity="0.12"
+                          strokeDasharray="4 4"
+                        />
+                        <text
+                          x={padLeft - 8}
+                          y={y + 3}
+                          textAnchor="end"
+                          className="text-[10px] fill-[var(--text-muted)] font-mono"
+                        >
+                          {val}%
+                        </text>
+                      </g>
+                    );
+                  })}
 
               {/* Chart Content based on mode */}
               {chartMode === 'area' ? (
@@ -418,14 +444,14 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   <path
                     d={linePathConf}
                     fill="none"
-                    stroke="#2E665A"
+                    stroke="#132E29"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
                   <path
                     d={linePathSla}
                     fill="none"
-                    stroke="#4A728A"
+                    stroke="#3E685E"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                   />
@@ -437,8 +463,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                       cx={pt.x}
                       cy={pt.y}
                       r={hoverIndex === i ? 6 : 4}
-                      fill="#FAF9F6"
-                      stroke="#2E665A"
+                      fill="#FFFFFF"
+                      stroke="#132E29"
                       strokeWidth={hoverIndex === i ? 2.5 : 1.5}
                       className="transition-all duration-150"
                     />
@@ -449,8 +475,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                       cx={pt.x}
                       cy={pt.y}
                       r={hoverIndex === i ? 5 : 3.5}
-                      fill="#FAF9F6"
-                      stroke="#4A728A"
+                      fill="#FFFFFF"
+                      stroke="#3E685E"
                       strokeWidth={hoverIndex === i ? 2 : 1.5}
                       className="transition-all duration-150"
                     />
@@ -477,7 +503,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                           y={baseY - h2240}
                           width={barW}
                           height={h2240}
-                          fill="#2E665A"
+                          fill="#132E29"
+                          opacity={eventFilter === 'ALL' || eventFilter === 'S-2240' ? 1 : 0.15}
                           rx={3}
                         />
                         <rect
@@ -485,7 +512,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                           y={baseY - h2240 - h2220}
                           width={barW}
                           height={h2220}
-                          fill="#4A728A"
+                          fill="#1C4E46"
+                          opacity={eventFilter === 'ALL' || eventFilter === 'S-2220' ? 1 : 0.15}
                           rx={3}
                         />
                         <rect
@@ -493,7 +521,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                           y={baseY - h2240 - h2220 - h2221}
                           width={barW}
                           height={h2221}
-                          fill="#6E8A9C"
+                          fill="#3E685E"
+                          opacity={eventFilter === 'ALL' || eventFilter === 'S-2221' ? 1 : 0.15}
                           rx={2}
                         />
                         <rect
@@ -501,7 +530,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                           y={baseY - h2240 - h2220 - h2221 - h2210}
                           width={barW}
                           height={h2210}
-                          fill="#94A3B8"
+                          fill="#6D8C84"
+                          opacity={eventFilter === 'ALL' || eventFilter === 'S-2210' ? 1 : 0.15}
                           rx={2}
                         />
                       </g>
@@ -523,8 +553,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                         y={padTop + chartH - barH}
                         width={barW}
                         height={barH}
-                        fill="#2E665A"
-                        opacity={hoverIndex === i ? 0.95 : 0.75}
+                        fill="#1C4E46"
+                        opacity={hoverIndex === i ? 0.95 : 0.78}
                         rx={4}
                       />
                     );
@@ -532,7 +562,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   <path
                     d={linePathConf}
                     fill="none"
-                    stroke="#4A728A"
+                    stroke="#3E685E"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                   />
@@ -542,8 +572,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                       cx={pt.x}
                       cy={pt.y}
                       r={hoverIndex === i ? 6 : 4}
-                      fill="#FAF9F6"
-                      stroke="#4A728A"
+                      fill="#FFFFFF"
+                      stroke="#132E29"
                       strokeWidth={2}
                     />
                   ))}
@@ -563,7 +593,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                         y1={padTop}
                         x2={x}
                         y2={padTop + chartH}
-                        stroke="#B27E29"
+                        stroke="#1C4E46"
                         strokeWidth="1.5"
                         strokeDasharray="3 3"
                         opacity="0.8"
@@ -599,7 +629,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
             {/* Interactive Floating Tooltip */}
             {activeHoverData && (
               <div
-                className="absolute top-3 right-3 p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-paper)]/95  shadow-lg text-xs space-y-1.5 min-w-[190px] pointer-events-none transition-all z-20 backdrop-blur-md"
+                className="archival-card-precision absolute top-3 right-3 p-3 text-xs space-y-1.5 min-w-[190px] pointer-events-none transition-all z-20"
               >
                 <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-1 text-[var(--text-muted)]">
                   <span className="font-semibold text-[var(--text-primary)]">
@@ -608,13 +638,13 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   <span>eSocial S-1.3</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#2E665A] font-medium">Conformidade:</span>
+                  <span className="text-[#132E29] font-medium">Conformidade:</span>
                   <strong className="font-mono text-[var(--text-primary)]">
                     {activeHoverData.conformidadePct.toFixed(1)}%
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#4A728A] font-medium">No prazo legal:</span>
+                  <span className="text-[#3E685E] font-medium">No prazo legal:</span>
                   <strong className="font-mono text-[var(--text-primary)]">
                     {activeHoverData.slaTempestividadePct.toFixed(1)}%
                   </strong>
@@ -654,7 +684,7 @@ export const EsocialComplianceAnalytics: React.FC = () => {
           {/* Clean Horizontal Performance Bar Visualizer */}
           <div className="w-full space-y-3 py-1">
             {ESOCIAL_EVENT_BREAKDOWNS.map((entry, idx) => {
-              const tones = ['#2E665A', '#4A728A', '#6E8A9C', '#94A3B8'];
+              const tones = ['#132E29', '#1C4E46', '#3E685E', '#5D8077'];
               const color = tones[idx % tones.length];
               const pctWidth = Math.max(0, Math.min(100, (entry.compliancePct - 95) * 20));
 
@@ -668,12 +698,12 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                       {entry.compliancePct.toFixed(1)}%
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-black/5  overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-[#EAE8E2] overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
                         width: `${pctWidth}%`,
-                        backgroundColor: color,
+                        background: idx === 0 ? 'var(--gradient-signature)' : color,
                       }}
                     />
                   </div>
@@ -696,8 +726,8 @@ export const EsocialComplianceAnalytics: React.FC = () => {
                   }
                   className={`w-full text-left py-3 px-3 transition-all cursor-pointer flex flex-col justify-center rounded-lg ${
                     isSelected
-                      ? 'bg-[#2E665A]/10  font-medium'
-                      : 'hover:bg-black/[0.02] '
+                      ? 'bg-[#1C4E46]/10 font-medium'
+                      : 'hover:bg-[#EAE8E2]/60'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">

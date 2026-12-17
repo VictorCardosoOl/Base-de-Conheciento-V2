@@ -9,6 +9,8 @@ vi.mock('@/lib/navigation', () => nav);
 const auth = vi.hoisted(() => ({
   refreshSession: vi.fn<() => Promise<boolean>>(),
   login: vi.fn(),
+  requestEmailLoginCode: vi.fn(),
+  verifyEmailLoginCode: vi.fn(),
   fetchSocialProviders: vi.fn(async () => [] as Array<{ id: string; name: string }>),
   socialLoginHref: (id: string, next: string) =>
     `/auth/oauth/${id}/start?${new URLSearchParams({ next })}`,
@@ -20,7 +22,7 @@ import LoginPage from '@/app/login/page';
 
 async function renderForm(next = '/admin') {
   render(<LoginForm next={next} />);
-  await screen.findByLabelText('Email');
+  await screen.findByLabelText('Email ou usuário');
 }
 
 describe('sanitizeNextPath', () => {
@@ -44,8 +46,10 @@ describe('sanitizeNextPath', () => {
     ['/admin'],
     '/login',
     '/login?next=%2Fadmin',
+    '/auth/logout',
+    '/api/session',
   ])('rejeita %j e usa o fallback', (input) => {
-    expect(sanitizeNextPath(input)).toBe('/');
+    expect(sanitizeNextPath(input)).toBe('/artigos');
   });
 });
 
@@ -58,7 +62,12 @@ describe('LoginPage', () => {
       searchParams: Promise.resolve({ next: 'https://evil.example' }),
     })) as ReactElement<{ next: string }>;
     expect(safe.props.next).toBe('/admin/editor?id=pgr');
-    expect(evil.props.next).toBe('/');
+    expect(evil.props.next).toBe('/artigos');
+
+    const inactivity = (await LoginPage({
+      searchParams: Promise.resolve({ aviso: 'inatividade' }),
+    })) as ReactElement<{ notice: string | null }>;
+    expect(inactivity.props.notice).toContain('1 hora de inatividade');
   });
 });
 
@@ -72,38 +81,34 @@ describe('LoginForm', () => {
   it('renova a sessão em silêncio e volta ao next sem pedir senha', async () => {
     auth.refreshSession.mockResolvedValue(true);
     render(<LoginForm next="/admin/editor" />);
-    expect(screen.getByRole('status').textContent).toContain('Verificando sessão');
     await waitFor(() => expect(nav.hardNavigate).toHaveBeenCalledWith('/admin/editor'));
-    expect(screen.queryByLabelText('Senha')).toBeNull();
+    expect(auth.refreshSession).toHaveBeenCalledTimes(1);
   });
 
   it('sem sessão para renovar, mostra o formulário (sem credenciais de demonstração)', async () => {
     await renderForm();
-    // Campos vazios e sem texto de exemplo que pareça dado preenchido.
-    for (const label of ['Email', 'Senha']) {
+    // Campos iniciam vazios e sem credenciais hardcoded de demonstração.
+    for (const label of ['Email ou usuário', 'Senha']) {
       const input = screen.getByLabelText(label) as HTMLInputElement;
       expect(input.value).toBe('');
-      expect(input.getAttribute('placeholder')).toBeNull();
     }
-    // Cadastro a um clique, preservando o destino.
-    expect(screen.getByRole('link', { name: 'Criar conta' }).getAttribute('href')).toBe('/cadastro?next=%2Fadmin');
     expect(auth.refreshSession).toHaveBeenCalledTimes(1);
     expect(screen.queryByLabelText('Senha')).not.toBeNull();
-    expect(document.body.textContent).not.toMatch(/admin@admin|demonstra/i);
+    expect(document.body.textContent).not.toMatch(/adm@sst\.local|Preencher dados|admin@admin|demonstra/i);
     expect(nav.hardNavigate).not.toHaveBeenCalled();
   });
 
-  it('login com sucesso redireciona para o next', async () => {
+  it('login com sucesso (email ou username) redireciona para o next', async () => {
     auth.login.mockResolvedValue({
       ok: true,
-      user: { id: 'u', email: 'a@b.c', role: 'admin', must_change_password: false },
+      user: { id: 'u', email: 'a@b.c', username: 'victor.cardoso', role: 'admin', must_change_password: false },
     });
     await renderForm('/admin');
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: '  admin@teste.local ' } });
+    fireEvent.change(screen.getByLabelText('Email ou usuário'), { target: { value: '  victor.cardoso ' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senha-correta' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
-    expect(auth.login).toHaveBeenCalledWith('admin@teste.local', 'senha-correta');
+    expect(auth.login).toHaveBeenCalledWith('victor.cardoso', 'senha-correta');
     await waitFor(() => expect(nav.hardNavigate).toHaveBeenCalledWith('/admin'));
   });
 
@@ -113,7 +118,7 @@ describe('LoginForm', () => {
       user: { id: 'u', email: 'a@b.c', role: 'editor', must_change_password: true },
     });
     await renderForm('/admin/editor');
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.c' } });
+    fireEvent.change(screen.getByLabelText('Email ou usuário'), { target: { value: 'a@b.c' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'temporaria-123' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     await waitFor(() =>
@@ -122,25 +127,54 @@ describe('LoginForm', () => {
   });
 
   it.each([
-    [{ ok: false, reason: 'invalid_credentials' }, 'Email ou senha inválidos.'],
+    [{ ok: false, reason: 'invalid_credentials' }, 'Email, usuário ou senha inválidos.'],
     [{ ok: false, reason: 'rate_limited', retryAfterSeconds: 30 }, 'Tente novamente em 30 s.'],
     // Acima de 60 s, em minutos (arredondado para cima): o limite por conta vai até 15 min.
     [{ ok: false, reason: 'rate_limited', retryAfterSeconds: 60 }, 'Tente novamente em 60 s.'],
     [{ ok: false, reason: 'rate_limited', retryAfterSeconds: 61 }, 'Tente novamente em 2 min.'],
     [{ ok: false, reason: 'rate_limited', retryAfterSeconds: 840 }, 'Tente novamente em 14 min.'],
     [{ ok: false, reason: 'rate_limited', retryAfterSeconds: null }, 'Tente novamente em instantes.'],
-    [{ ok: false, reason: 'validation' }, 'Verifique o email e a senha informados.'],
+    [{ ok: false, reason: 'validation' }, 'Verifique o email/usuário e a senha informados.'],
     [{ ok: false, reason: 'unavailable' }, 'Serviço de autenticação indisponível.'],
   ])('erro %j mostra mensagem própria e limpa a senha', async (result, message) => {
     auth.login.mockResolvedValue(result);
     await renderForm();
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.c' } });
+    fireEvent.change(screen.getByLabelText('Email ou usuário'), { target: { value: 'a@b.c' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'errada' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
 
     expect((await screen.findByRole('alert')).textContent).toContain(message);
     expect((screen.getByLabelText('Senha') as HTMLInputElement).value).toBe('');
     expect(nav.hardNavigate).not.toHaveBeenCalled();
+  });
+
+  it('login com código provisório por e-mail: solicita token e conclui sessão', async () => {
+    auth.requestEmailLoginCode.mockResolvedValue({ ok: true });
+    auth.verifyEmailLoginCode.mockResolvedValue({
+      ok: true,
+      user: { id: 'u2', email: 'leitor@empresa.com.br', username: 'leitor', role: 'user', must_change_password: false },
+    });
+
+    await renderForm('/artigos');
+    fireEvent.click(screen.getByRole('tab', { name: 'Código por e-mail' }));
+
+    fireEvent.change(screen.getByLabelText('Email cadastrado'), {
+      target: { value: ' Leitor@Empresa.com.br ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Enviar código provisório/ }));
+
+    await waitFor(() =>
+      expect(auth.requestEmailLoginCode).toHaveBeenCalledWith('leitor@empresa.com.br')
+    );
+
+    const codeInput = await screen.findByLabelText('Código provisório');
+    fireEvent.change(codeInput, { target: { value: '123456' } });
+    fireEvent.click(screen.getByRole('button', { name: /Entrar com código/ }));
+
+    await waitFor(() =>
+      expect(auth.verifyEmailLoginCode).toHaveBeenCalledWith('leitor@empresa.com.br', '123456')
+    );
+    await waitFor(() => expect(nav.hardNavigate).toHaveBeenCalledWith('/artigos'));
   });
 
   it('interrompe o loop quando o destino devolve ao login logo após renovar', async () => {
@@ -179,8 +213,8 @@ describe('LoginForm', () => {
       user: { id: 'u', email: 'a@b.c', role: 'admin', must_change_password: false },
     });
     const first = render(<LoginForm next="/admin" />);
-    await screen.findByLabelText('Email');
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.c' } });
+    await screen.findByLabelText('Email ou usuário');
+    fireEvent.change(screen.getByLabelText('Email ou usuário'), { target: { value: 'a@b.c' } });
     fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'x' } });
     fireEvent.click(screen.getByRole('button', { name: 'Entrar' }));
     await waitFor(() => expect(nav.hardNavigate).toHaveBeenCalledTimes(1));

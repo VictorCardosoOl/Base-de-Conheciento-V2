@@ -11,10 +11,18 @@ import { useReadingProgress } from '@/features/reading/use-reading-progress';
 import { ArticleContent } from './ArticleContent';
 import { ArticleReadingControls } from './ArticleReadingControls';
 import {
+  READING_EVENTS,
   ReadingExperienceService,
   type TypographyPreferences,
 } from '@/features/reading/reading-experience-service';
 import { trackTelemetryEvent } from '@/features/telemetry/tracker';
+
+const SSR_DEFAULT_TYPOGRAPHY: TypographyPreferences = {
+  fontSize: 'base',
+  lineHeight: 'relaxed',
+  fontFamily: 'serif',
+  measure: 'comfortable',
+};
 
 /**
  * Leitura na página do artigo: caderno editorial sobre superfície de papel arquival,
@@ -35,28 +43,26 @@ export function ArticleReader({
   const barRef = useRef<HTMLDivElement>(null);
   const [showDock, setShowDock] = useState(false);
   const [isZenMode, setIsZenMode] = useState(false);
-  const [typography, setTypography] = useState<TypographyPreferences>(() =>
-    ReadingExperienceService.getTypography()
-  );
+  const [typography, setTypography] = useState<TypographyPreferences>(SSR_DEFAULT_TYPOGRAPHY);
   const { shareContent, shareFeedback } = useShare();
 
-  // Telemetria B2B SaaS: Registra leitura do artigo e duração
   useEffect(() => {
-    trackTelemetryEvent({
-      event_type: 'article_view',
-      target_id: articleId,
-    });
+    const syncTypography = () => setTypography(ReadingExperienceService.getTypography());
+    syncTypography();
+    window.addEventListener(READING_EVENTS.typographyUpdated, syncTypography);
+    return () => window.removeEventListener(READING_EVENTS.typographyUpdated, syncTypography);
+  }, []);
 
+  // Telemetria B2B SaaS: Registra uma única visualização com a duração real ao sair do artigo
+  useEffect(() => {
     const startTime = Date.now();
     return () => {
-      const durationSeconds = Math.round((Date.now() - startTime) / 1000);
-      if (durationSeconds >= 5) {
-        trackTelemetryEvent({
-          event_type: 'article_view',
-          target_id: articleId,
-          duration_seconds: durationSeconds,
-        });
-      }
+      const durationSeconds = Math.max(0, Math.round((Date.now() - startTime) / 1000));
+      trackTelemetryEvent({
+        event_type: 'article_view',
+        target_id: articleId,
+        duration_seconds: durationSeconds,
+      });
     };
   }, [articleId]);
 

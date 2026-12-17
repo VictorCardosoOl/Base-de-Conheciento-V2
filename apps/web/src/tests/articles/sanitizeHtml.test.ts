@@ -64,4 +64,19 @@ describe('sanitizeArticleHtml (XSS)', () => {
     expect(outAnchor).not.toContain('name="testClobber"');
     expect(outAnchor).toContain('href="/test"');
   });
+
+  it('bloqueia data URI com maiúsculas/espaços contendo SVG ou HTML e preserva image/jpg base64', () => {
+    const upperSvg = sanitizeArticleHtml('<img src="DATA:image/svg+xml;base64,PHN2Zy8+">');
+    expect(upperSvg).not.toContain('image/svg+xml');
+
+    const mixedHtml = sanitizeArticleHtml('<img src="Data:text/html;base64,PHNjcmlwdD4=">');
+    expect(mixedHtml).not.toContain('text/html');
+
+    const paddedSvg = sanitizeArticleHtml('<img src=" data:image/svg+xml;base64,PHN2Zy8+">');
+    expect(paddedSvg).not.toContain('image/svg+xml');
+
+    const jpg = 'data:image/jpg;base64,/9j/4AAQ=';
+    const outJpg = sanitizeArticleHtml(`<img src="${jpg}">`);
+    expect(outJpg).toContain(`src="${jpg}"`);
+  });
 });

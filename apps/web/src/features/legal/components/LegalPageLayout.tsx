@@ -2,6 +2,7 @@ import React from 'react';
 import { type LegalPageHref } from '../institutional';
 import type { LegalLink } from '../documents';
 import { LegalPager } from './LegalPager';
+import { Reveal } from '@/components/ui/Reveal';
 
 export interface TocEntry {
   id: string;
@@ -35,14 +36,17 @@ export function LegalPageLayout({
     <article className="legal-page mx-auto max-w-5xl py-4" aria-labelledby="legal-title">
       <header className="max-w-[var(--measure-reading)]">
         <p className="ui-eyebrow">Documentos institucionais</p>
-        <h1 id="legal-title" className="ui-page-title mt-2">
-          {title}
-        </h1>
+        <Reveal variant="clip">
+          <h1 id="legal-title" className="ui-page-title mt-2">
+            {title}
+          </h1>
+        </Reveal>
         {meta && <p className="mt-3 text-sm text-text-muted">{meta}</p>}
         <div className="mt-5 text-base sm:text-lg leading-relaxed text-text-body">{intro}</div>
       </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
+      <Reveal variant="translate" delay={80}>
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start">
         <div className="reading-surface min-w-0 px-5 py-8 sm:px-10 sm:py-10">
           <div className="legal-content max-w-[var(--measure-reading)]">{children}</div>
           {references && references.length > 0 && (
@@ -70,7 +74,7 @@ export function LegalPageLayout({
           <ol className="mt-3 space-y-1.5 text-sm">
             {toc.map((entry) => (
               <li key={entry.id}>
-                <a href={`#${entry.id}`} className="text-text-muted hover:text-text-main rounded-sm glass-focus">
+                <a href={`#${entry.id}`} className="inline-block text-text-muted hover:text-text-main hover:translate-x-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] rounded-sm glass-focus">
                   {entry.title}
                 </a>
               </li>
@@ -78,6 +82,7 @@ export function LegalPageLayout({
           </ol>
         </nav>
       </div>
+      </Reveal>
     </article>
   );
 }

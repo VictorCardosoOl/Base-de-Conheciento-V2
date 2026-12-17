@@ -183,6 +183,9 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
     let cachedNaturalTopsDoc: number[] = [];
     let cachedViewHeight = window.innerHeight;
     let cachedStackTop = 0;
+    let cachedFirstTopDoc = 0;
+    let cachedLastBottomDoc = 0;
+    let lastInRange = true;
 
     const readScroll = () => (windowed ? window.scrollY : root.scrollTop);
     const maxScroll = () =>
@@ -251,6 +254,11 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
         return point;
       });
       reach = Math.max(40, (cachedHeights[0] + settings.itemDistance - offset) / 2);
+      cachedFirstTopDoc = cachedNaturalTopsDoc[0] ?? 0;
+      cachedLastBottomDoc =
+        (cachedNaturalTopsDoc[cachedNaturalTopsDoc.length - 1] ?? 0) +
+        (cachedHeights[cachedHeights.length - 1] ?? 0);
+      lastInRange = true;
 
       update();
     };
@@ -261,6 +269,11 @@ const ScrollStack: React.FC<ScrollStackProps> = ({
       if (!settings || !cachedSlots.length) return;
 
       const scrollPos = readScroll();
+      const inRange =
+        scrollPos >= cachedFirstTopDoc - cachedViewHeight &&
+        scrollPos <= cachedLastBottomDoc + cachedViewHeight;
+      if (!inRange && !lastInRange) return;
+      lastInRange = inRange;
       const offset = settings.itemStackDistance;
 
       const coverList = cachedSlots.slice(1).map((_, idx) => {

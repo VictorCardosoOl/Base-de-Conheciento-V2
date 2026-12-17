@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Building2, Plus, Search, Users, CheckCircle2, AlertCircle, ArrowLeft, Shield } from 'lucide-react';
+import { Building2, Plus, Search, Users, CheckCircle2, AlertCircle, ArrowLeft } from 'lucide-react';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/StateMessage';
 import type { ManagedCompany } from '@/features/auth/companies';

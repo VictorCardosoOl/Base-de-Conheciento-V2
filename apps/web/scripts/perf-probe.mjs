@@ -15,29 +15,6 @@ const url = process.argv[2] ?? 'http://localhost:3000/';
 // CSS extra para isolar custos (ex.: desligar um efeito e comparar).
 const injectCss = process.env.PERF_CSS ?? '';
 
-const SAMPLE = `async (ms, action) => {
-  const frames = []; let last = performance.now(); let run = true; const loaf = [];
-  let po;
-  try {
-    po = new PerformanceObserver((l) => l.getEntries().forEach((e) => loaf.push(e.duration)));
-    po.observe({ type: 'long-animation-frame', buffered: false });
-  } catch {}
-  const tick = (t) => { frames.push(t - last); last = t; if (run) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-  if (action) await action();
-  await new Promise((r) => setTimeout(r, ms));
-  run = false; po?.disconnect();
-  const f = frames.slice(2).sort((a, b) => a - b);
-  const avg = f.reduce((a, b) => a + b, 0) / Math.max(1, f.length);
-  return {
-    fps: Math.round(1000 / avg),
-    p95ms: Math.round(f[Math.floor(f.length * 0.95)] ?? 0),
-    janky: f.filter((x) => x > 34).length,
-    longFrames: loaf.length,
-    worstLongFrameMs: Math.round(Math.max(0, ...loaf)),
-  };
-}`;
-
 async function metrics(cdp) {
   const { metrics } = await cdp.send('Performance.getMetrics');
   const pick = (name) => metrics.find((m) => m.name === name)?.value ?? 0;
@@ -75,48 +52,120 @@ if (injectCss) await page.addStyleTag({ content: injectCss });
 await page.waitForTimeout(1500);
 
 const results = {};
-async function scenario(name, action, ms = 1500) {
+async function scenario(name, actionFn, ms = 1500) {
   const before = await metrics(cdp);
-  const frames = await page.evaluate(
-    ([sample, ms, actionSrc]) => {
-      const fn = eval(sample);
-      const act = actionSrc ? eval(actionSrc) : undefined;
-      return fn(ms, act);
-    },
-    [SAMPLE, ms, action ?? null]
-  );
+  const startMeasure = page.evaluate(async (durationMs) => {
+    const frames = [];
+    let last = performance.now();
+    let run = true;
+    const loaf = [];
+    let po;
+    try {
+      po = new PerformanceObserver((list) =>
+        list.getEntries().forEach((entry) => loaf.push(entry.duration))
+      );
+      po.observe({ type: 'long-animation-frame', buffered: false });
+    } catch {
+      // navegador sem suporte a long-animation-frame
+    }
+    const tick = (t) => {
+      frames.push(t - last);
+      last = t;
+      if (run) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    await new Promise((resolve) => setTimeout(resolve, durationMs));
+    run = false;
+    po?.disconnect();
+    const f = frames.slice(2).sort((a, b) => a - b);
+    const avg = f.reduce((a, b) => a + b, 0) / Math.max(1, f.length);
+    return {
+      fps: Math.round(1000 / avg),
+      p95ms: Math.round(f[Math.floor(f.length * 0.95)] ?? 0),
+      janky: f.filter((x) => x > 34).length,
+      longFrames: loaf.length,
+      worstLongFrameMs: Math.round(Math.max(0, ...loaf)),
+    };
+  }, ms);
+
+  if (actionFn) {
+    await actionFn();
+  }
+  const frames = await startMeasure;
   results[name] = { ...frames, ...diff(before, await metrics(cdp)) };
 }
 
 await scenario('ocioso', null, 2000);
 await scenario(
   'menu-abrir',
-  `async () => document.querySelector('[aria-controls="nav-drawer"], [aria-controls="staggered-menu-panel"]').click()`
+  () =>
+    page.evaluate(() =>
+      document
+        .querySelector('[aria-controls="nav-drawer"], [aria-controls="staggered-menu-panel"]')
+        ?.click()
+    ),
+  1500
 );
 await page.keyboard.press('Escape');
 await page.waitForTimeout(800);
 await scenario(
   'rolagem',
-  `async () => { let y = 0; const id = setInterval(() => { y += 40; window.scrollTo(0, y); }, 16); setTimeout(() => clearInterval(id), 1800); }`,
+  () =>
+    page.evaluate(() => {
+      let y = 0;
+      const id = setInterval(() => {
+        y += 40;
+        window.scrollTo(0, y);
+      }, 16);
+      setTimeout(() => clearInterval(id), 1800);
+    }),
   2000
 );
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(500);
 await scenario(
   'busca-abrir-digitar',
-  `async () => { document.querySelector('[aria-label="Pesquisar artigos"]')?.click(); await new Promise(r => setTimeout(r, 120)); const i = document.querySelector('input[role="combobox"]'); if (i) { const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; for (const ch of 'esocial') { set.call(i, i.value + ch); i.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 60)); } } }`
+  () =>
+    page.evaluate(async () => {
+      document.querySelector('[aria-label="Pesquisar artigos"]')?.click();
+      await new Promise((r) => setTimeout(r, 120));
+      const input = document.querySelector('input[role="combobox"]');
+      if (input) {
+        const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
+        for (const ch of 'esocial') {
+          setter?.call(input, input.value + ch);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          await new Promise((r) => setTimeout(r, 60));
+        }
+      }
+    }),
+  1500
 );
 await page.keyboard.press('Escape');
 await page.keyboard.press('Escape');
 await page.waitForTimeout(500);
 await scenario(
   'artigo-abrir',
-  `async () => { const a = document.querySelector('main article a[href^="/artigo/"], main a[href^="/artigo/"]'); a?.click(); }`,
+  () =>
+    page.evaluate(() => {
+      const a = document.querySelector('main article a[href^="/artigo/"], main a[href^="/artigo/"]');
+      a?.click();
+    }),
   2500
 );
 await scenario(
   'artigo-rolar',
-  `async () => { const c = document.querySelector('[role="dialog"] .overflow-y-auto') || document.scrollingElement; let y = 0; const id = setInterval(() => { y += 40; c.scrollTo(0, y); }, 16); setTimeout(() => clearInterval(id), 1800); }`,
+  () =>
+    page.evaluate(() => {
+      const c = document.querySelector('[role="dialog"] .overflow-y-auto') || document.scrollingElement;
+      if (!c) return;
+      let y = 0;
+      const id = setInterval(() => {
+        y += 40;
+        c.scrollTo(0, y);
+      }, 16);
+      setTimeout(() => clearInterval(id), 1800);
+    }),
   2000
 );
 

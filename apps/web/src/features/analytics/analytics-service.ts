@@ -1,4 +1,5 @@
 import { safeStorage } from '@/lib/storage';
+import { hasUserConsented } from '@/features/consent/consent-storage';
 
 const COMPLETED_ARTICLES_KEY = 'sst_completed_articles';
 const FUNNEL_EVENTS_KEY = 'sst_funnel_events';
@@ -41,6 +42,7 @@ export const AnalyticsService = {
     name: ProductFunnelEventName,
     metadata?: Record<string, string | number | boolean>
   ): void {
+    if (!hasUserConsented()) return;
     try {
       const existing = safeStorage.getItem<ProductFunnelEvent[]>(FUNNEL_EVENTS_KEY, []);
       const nextEvent: ProductFunnelEvent = {

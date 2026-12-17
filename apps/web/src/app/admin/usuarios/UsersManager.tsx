@@ -29,9 +29,10 @@ const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', {
 const SELF_PATH = '/admin/usuarios';
 const SEARCH_DEBOUNCE_MS = 350;
 
-/** URL da lista com busca e página (página 1 e busca vazia ficam de fora). */
-function listHref(query: string, page = 1): string {
+/** URL da lista com busca, página e empresa selecionada (página 1 e busca vazia ficam de fora). */
+function listHref(query: string, page = 1, companyId?: string | null): string {
   const params = new URLSearchParams();
+  if (companyId) params.set('company', companyId);
   if (query) params.set('q', query);
   if (page > 1) params.set('pagina', String(page));
   const search = params.toString();
@@ -46,6 +47,7 @@ interface UsersManagerProps {
   total: number;
   /** Termo de busca atual (?q=), já aplicado pelo servidor. */
   query: string;
+  companyId?: string | null;
 }
 
 type Revealed = { email: string; password: string; reason: 'created' | 'reset' };
@@ -53,7 +55,7 @@ type Pending = { id: string; kind: 'deactivate' | 'reset' } | null;
 
 const runActionHere = (action: () => Promise<UserActionResult>) => runAction(action, SELF_PATH);
 
-export function UsersManager({ users, currentUserId, page, totalPages, total, query }: UsersManagerProps) {
+export function UsersManager({ users, currentUserId, page, totalPages, total, query, companyId }: UsersManagerProps) {
   const router = useRouter();
   const [search, setSearch] = useState(query);
   const [isSearching, startSearch] = useTransition();
@@ -90,16 +92,16 @@ export function UsersManager({ users, currentUserId, page, totalPages, total, qu
     if (term === lastApplied.current) return;
     const timer = setTimeout(() => {
       lastApplied.current = term;
-      startSearch(() => router.replace(listHref(term)));
+      startSearch(() => router.replace(listHref(term, 1, companyId)));
     }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [search, router]);
+  }, [search, router, companyId]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const term = search.trim();
     lastApplied.current = term;
-    startSearch(() => router.replace(listHref(term)));
+    startSearch(() => router.replace(listHref(term, 1, companyId)));
   };
 
   const closeCreate = () => {
@@ -333,13 +335,13 @@ export function UsersManager({ users, currentUserId, page, totalPages, total, qu
         {totalPages > 1 && (
           <nav aria-label="Paginação" className="flex items-center justify-between text-sm">
             {page > 1 ? (
-              <Link href={listHref(query, page - 1)} className="underline text-text-main">Anterior</Link>
+              <Link href={listHref(query, page - 1, companyId)} className="underline text-text-main">Anterior</Link>
             ) : (
               <span />
             )}
             <span className="text-text-muted">Página {page} de {totalPages}</span>
             {page < totalPages ? (
-              <Link href={listHref(query, page + 1)} className="underline text-text-main">Próxima</Link>
+              <Link href={listHref(query, page + 1, companyId)} className="underline text-text-main">Próxima</Link>
             ) : (
               <span />
             )}

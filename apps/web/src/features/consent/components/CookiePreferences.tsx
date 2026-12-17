@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ui/Dialog';
 import { useToast } from '@/components/ui/Toast';
 import { useConsent } from '@/features/consent/ConsentContext';
 import { FEATURE_ITEMS, clearFeatureData } from '@/features/consent/storage-inventory';
+import { useBrowserSnapshot } from '@/hooks/use-browser-snapshot';
 
 /** O monitoramento só existe quando a instalação tem um DSN do Sentry configurado. */
 export const MONITORING_AVAILABLE = Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN);
@@ -37,7 +38,9 @@ export function CookiePreferences() {
   const name = useId();
   const [choice, setChoice] = useState<Choice | null>(null);
   const [status, setStatus] = useState('');
-  const [localCount, setLocalCount] = useState<number | null>(() => (typeof window !== 'undefined' ? countFeatureData() : null));
+  const storedCount = useBrowserSnapshot(countFeatureData, null);
+  const [clearedCount, setClearedCount] = useState<number | null>(null);
+  const localCount = clearedCount ?? storedCount;
   const [confirmClear, setConfirmClear] = useState(false);
 
   // A escolha gravada chega depois da hidratação (localStorage).
@@ -70,7 +73,7 @@ export function CookiePreferences() {
   const clearLocal = () => {
     clearFeatureData();
     setConfirmClear(false);
-    setLocalCount(0);
+    setClearedCount(0);
     // Recarrega para que tema, Minha Lista e demais recursos reflitam a limpeza.
     window.location.reload();
   };

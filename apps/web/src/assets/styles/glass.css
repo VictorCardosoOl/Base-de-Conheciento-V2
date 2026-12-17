@@ -17,63 +17,65 @@
  * vira superfície sólida, sem desfoque. Movimento só com transform/opacity e desligado
  * por prefers-reduced-motion.
  */
-:root {
-  /* ── Paleta Arquitetural Sóbria & Editorial ────────────────────────────── */
-  --mesh-1: #16181A;
-  --mesh-2: #3B4045;
-  --mesh-3: #234F46;
-  --mesh-4: #595E66;
-  --mesh-base: var(--bg-main, #F4F2ED);
-  --glass-accent-deep: #16181A;
+:root,
+:root.dark,
+html.dark {
+  /* ── Paleta Archival Editorial Light (Verdes Escuros Sóbrios) ───────────── */
+  --mesh-1: #0B0B0C;
+  --mesh-2: #55555E;
+  --mesh-3: #1C4E46;
+  --mesh-4: #3E685E;
+  --mesh-base: var(--bg-main, #F4F3F0);
+  --glass-accent-deep: #0B0B0C;
 
-  /* ── Superfície Sólida (Zero Glassmorphism Slop) ───────────────────────── */
-  --glass-surface: var(--bg-paper, #FAF9F6);
-  --glass-bg: var(--bg-island, #FFFFFF);
-  --glass-bg-strong: var(--bg-elevated, #EAE7DF);
-  --glass-bg-hover: var(--bg-paper-warm, #EFECE5);
+  /* ── Superfícies Elevadas (Light-Only) ─────────────────────────────────── */
+  --glass-surface: rgba(255, 255, 255, 0.95);
+  --glass-bg: #FFFFFF;
+  --glass-bg-strong: #EAE8E2;
+  --glass-bg-hover: #EAE8E2;
   --glass-tint: transparent;
 
-  /* ── Cromo Sólido (Sem desfoques pesados de GPU) ────────────────────────── */
+  /* ── Cromo Plano (Sem Glassmorphism Excessivo) ─────────────────────────── */
   --glass-blur: 0px;
   --glass-blur-strong: 0px;
   --glass-saturate: 100%;
 
-  /* ── Linhas de Borda Secas de Baixo Contraste (1px) ────────────────────── */
-  --glass-edge: var(--border-hairline, rgba(22, 24, 26, 0.11));
+  /* ── Linhas de Borda Hairlines (1px) & Elevação Mínima ─────────────────── */
+  --glass-edge: rgba(11, 11, 12, 0.10);
   --glass-edge-width: 1px;
   --glass-specular: none;
-  --glass-shadow-1: 0 1px 2px rgba(22, 24, 26, 0.04);
-  --glass-shadow-2: 0 1px 3px rgba(22, 24, 26, 0.06);
-  --glass-shadow-3: 0 2px 6px rgba(22, 24, 26, 0.08);
+  --glass-shadow-1: 0 1px 0 rgba(11, 11, 12, 0.04);
+  --glass-shadow-2: 0 1px 0 rgba(11, 11, 12, 0.04);
+  --glass-shadow-3: 0 1px 0 rgba(11, 11, 12, 0.05);
   --glass-chroma: none;
 
-  /* Superfície de leitura: papel de arquivo com texto escuro profundo */
-  --reading-surface: var(--bg-island, #FFFFFF);
-  --reading-text: var(--text-main, #16181A);
+  /* Superfície de leitura: papel branco arquitetônico com tinta obsidiana */
+  --reading-surface: #FFFFFF;
+  --reading-text: #0B0B0C;
 
-  /* ── Estados Técnicos Integrados à Paleta Editorial ────────────────────── */
-  --tone-info: #234F46;
-  --tone-info-bg: rgba(35, 79, 70, 0.06);
-  --tone-success: #234F46;
-  --tone-success-bg: rgba(35, 79, 70, 0.06);
-  --tone-warning: #B27E29;
-  --tone-warning-bg: rgba(178, 126, 41, 0.08);
-  --tone-danger: #A3221B;
-  --tone-danger-bg: rgba(163, 34, 27, 0.07);
+  /* ── Estados Técnicos Integrados à Paleta Verde-Floresta ───────────────── */
+  --tone-info: #1C4E46;
+  --tone-info-bg: rgba(28, 78, 70, 0.06);
+  --tone-success: #1C4E46;
+  --tone-success-bg: rgba(28, 78, 70, 0.06);
+  --tone-warning: #7D581B;
+  --tone-warning-bg: rgba(125, 88, 27, 0.08);
+  --tone-danger: #9B241E;
+  --tone-danger-bg: rgba(155, 36, 30, 0.07);
 
   /* ── Tipografia e ritmo ────────────────────────────────────────────────── */
   --measure-reading: 70ch;
   --space-page: clamp(1rem, 0.6rem + 1.6vw, 2rem);
-  --control-h: 2.5rem;
-  --control-h-sm: 2.125rem;
+  --control-h: 2.75rem;
+  --control-h-sm: 2.25rem;
 
-  /* ── Forma: Raios Contidos Sóbrios (4px a 8px) ─────────────────────────── */
+  /* ── Forma: Escala Consistente (6px botões/inputs · 8px cards) ───────────── */
   --glass-radius-unified: 8px;
   --glass-radius-sm: 4px;
   --glass-radius-md: 6px;
   --glass-radius-lg: 8px;
-  --glass-radius-xl: 10px;
-  --glass-radius-pill: 6px;
+  --glass-radius-xl: 8px;
+  --glass-radius-pill: 9999px;
 
   /* ── Movimento: Rápido e Silencioso (120ms a 180ms ease-out) ───────────── */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -84,40 +86,6 @@
   --dur-fast: 140ms;
   --dur-base: 180ms;
   --dur-slow: 240ms;
-}
-
-:root.dark,
-html.dark {
-  --mesh-1: #F2F0EB;
-  --mesh-2: #B4BCC6;
-  --mesh-3: #8AB5A8;
-  --mesh-4: #848D99;
-  --mesh-base: var(--bg-main, #0B0D10);
-  --glass-accent-deep: #F2F0EB;
-
-  --glass-surface: var(--bg-paper, #11151A);
-  --glass-bg: var(--bg-island, #11151A);
-  --glass-bg-strong: var(--bg-elevated, #161B21);
-  --glass-bg-hover: var(--bg-paper-warm, #161B21);
-  --glass-tint: transparent;
-  --glass-edge: var(--border-hairline, rgba(242, 240, 235, 0.12));
-  --glass-specular: none;
-  --glass-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --glass-shadow-2: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --glass-shadow-3: 0 2px 6px rgba(0, 0, 0, 0.6);
-  --glass-chroma: none;
-
-  --reading-surface: var(--bg-island, #11151A);
-  --reading-text: var(--text-main, #F2F0EB);
-
-  --tone-info: #8AB5A8;
-  --tone-info-bg: rgba(138, 181, 168, 0.08);
-  --tone-success: #8AB5A8;
-  --tone-success-bg: rgba(138, 181, 168, 0.08);
-  --tone-warning: #D9A44E;
-  --tone-warning-bg: rgba(217, 164, 78, 0.1);
-  --tone-danger: #F26A36;
-  --tone-danger-bg: rgba(242, 106, 54, 0.1);
 }
 
 /* ── 1. Fundo: Superfície Sólida Limpa (Sem Malhas Sintéticas de IA) ─────── */

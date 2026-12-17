@@ -12,8 +12,31 @@ import {
 } from '@/features/consent/storage-inventory';
 
 export const metadata: Metadata = {
-  title: 'Preferências de Cookie | Base SST',
+  title: 'Preferências de Cookie',
   description: 'Cookies e dados guardados no navegador pela Base SST, suas finalidades e o controle do monitoramento opcional.',
+  alternates: { canonical: '/cookies' },
+  openGraph: {
+    url: '/cookies',
+    title: 'Preferências de Cookie | Base SST',
+    description: 'Cookies e dados guardados no navegador pela Base SST, suas finalidades e o controle do monitoramento opcional.',
+    type: 'website',
+    locale: 'pt_BR',
+    siteName: 'Base SST',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Preferências de Cookie | Base SST',
+    description: 'Controle de cookies e privacidade na Base SST.',
+  },
+};
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://basesst.com.br/' },
+    { '@type': 'ListItem', position: 2, name: 'Preferências de Cookie', item: 'https://basesst.com.br/cookies' },
+  ],
 };
 
 const TOC = [
@@ -80,7 +103,14 @@ function StorageTable({ items, caption }: { items: StorageItem[]; caption: strin
 
 export default function CookiesPage() {
   return (
-    <LegalPageLayout
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+      <LegalPageLayout
       current="/cookies"
       title="Preferências de Cookie"
       meta="Última revisão do texto em 10 de outubro de 2026"
@@ -176,5 +206,6 @@ export default function CookiesPage() {
         </p>
       </section>
     </LegalPageLayout>
+    </>
   );
 }

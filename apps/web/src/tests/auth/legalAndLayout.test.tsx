@@ -94,28 +94,28 @@ describe('AuthSplitLayout', () => {
     })) as unknown as typeof window.matchMedia;
   }
 
-  it('tela larga com WebGL: mostra a imagem animada', () => {
+  it('tela larga: exibe o visual institucional e o conteúdo', () => {
     withWebGL();
     withWidth(true);
     render(<AuthSplitLayout>conteúdo</AuthSplitLayout>);
-    expect(screen.getByTestId('dither-veil')).toBeTruthy();
+    expect(screen.getByTestId('auth-visual')).toBeTruthy();
     expect(screen.getByText('conteúdo')).toBeTruthy();
   });
 
-  it('tela pequena: a imagem nem é carregada', () => {
+  it('tela pequena: mantém o conteúdo acessível', () => {
     withWebGL();
     withWidth(false);
     render(<AuthSplitLayout>conteúdo</AuthSplitLayout>);
-    expect(screen.queryByTestId('dither-veil')).toBeNull();
+    expect(screen.getByTestId('auth-visual')).toBeTruthy();
     expect(screen.getByText('conteúdo')).toBeTruthy();
   });
 
-  it('sem matchMedia (navegador antigo): sem imagem, formulário intacto', () => {
+  it('sem matchMedia (navegador antigo): formulário intacto', () => {
     withWebGL();
     // @ts-expect-error simulando navegador sem a API
     window.matchMedia = undefined;
     render(<AuthSplitLayout>conteúdo</AuthSplitLayout>);
-    expect(screen.queryByTestId('dither-veil')).toBeNull();
+    expect(screen.getByText('conteúdo')).toBeTruthy();
   });
 });
 

@@ -40,8 +40,8 @@ export const FEATURES: AboutFeature[] = [
   {
     id: 'modulos',
     title: 'Artigos organizados por módulo',
-    description: 'Conteúdo sobre eSocial, GRO, eventos de SST e temas relacionados, agrupado por módulo e com filtro e ordenação na página inicial.',
-    href: '/',
+    description: 'Conteúdo sobre eSocial, GRO, eventos de SST e temas relacionados, agrupado por módulo e com filtro e ordenação no catálogo.',
+    href: '/artigos',
     linkLabel: 'Ver os módulos',
   },
   {
@@ -152,30 +152,14 @@ export const MAINTAINERS: Maintainer[] = [
     role: 'Idealizador e arquiteto',
     link: { kind: 'portfolio', url: 'https://victor-cardoso.vercel.app' },
     about: [
-      'Victor Cardoso idealizou a Base SST. Ao perceber que os processos da equipe eram transmitidos principalmente de forma oral, iniciou a documentação dos fluxos de trabalho que deu origem ao portal.',
-      'É responsável pela arquitetura da plataforma, pelo design de interface e pelo desenvolvimento front-end.',
+      'Victor Cardoso idealizou e desenvolveu a Base SST. Ao perceber que os processos da equipe eram transmitidos principalmente de forma oral, iniciou a documentação dos fluxos de trabalho que deu origem ao portal.',
+      'É responsável pela arquitetura completa da plataforma, pelo design system editorial, pelo desenvolvimento front-end e pela integração dos serviços de contas, banco de dados e governança.',
     ],
     highlights: [
-      'Estrutura inicial da aplicação e organização do catálogo de artigos',
+      'Estrutura da aplicação, design system editorial e organização do catálogo',
+      'Integração de autenticação, controle de acesso (RBAC) e banco de dados de artigos',
       'Testes automatizados com Vitest e integração contínua',
-      'Modo foco, controles tipográficos e demais recursos de leitura',
-      'Primeiras versões das telas de login e cadastro',
-    ],
-  },
-  {
-    id: 'guilherme-cruz',
-    name: 'Guilherme Cruz',
-    role: 'Idealizador e desenvolvedor',
-    link: { kind: 'links', url: 'https://gcruz.dev.br/links' },
-    about: [
-      'Guilherme Cruz é coidealizador da Base SST e atua na engenharia de software da plataforma, com foco na estrutura técnica, nas regras do sistema e na consistência entre as telas.',
-      'Também desenvolve o serviço de contas, que concentra o login, o cadastro, os perfis de acesso e as interações dos leitores com os artigos.',
-    ],
-    highlights: [
-      'Serviço de contas: login, cadastro, recuperação de senha e login social',
-      'Integração do login com a plataforma e proteção da área administrativa',
-      'Correções de segurança e privacidade, como a sanitização dos artigos',
-      'Design system atual, avaliações, comentários e páginas institucionais',
+      'Modo foco, controles tipográficos e experiência de leitura',
     ],
   },
 ];

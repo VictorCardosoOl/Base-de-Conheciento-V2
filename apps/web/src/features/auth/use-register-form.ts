@@ -20,7 +20,9 @@ import {
 } from '@/features/auth/signup-messages';
 import { PRIVACY_VERSION, TERMS_VERSION } from '@/features/legal/documents';
 import { hardNavigate } from '@/lib/navigation';
+import { recordClientAuditEvent } from '@/features/audit/audit-client';
 import {
+  evaluatePasswordChecklist,
   evaluatePasswordStrength,
   isDisposableEmail,
   sanitizeInput,
@@ -39,8 +41,8 @@ export interface RegisterInitialPrefill {
 export function useRegisterForm(next: string, initialPrefill?: RegisterInitialPrefill) {
   const [email, setEmail] = useState(initialPrefill?.email ?? '');
   const [emailError, setEmailError] = useState<string | null>(null);
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
+  const [password, setPasswordState] = useState('');
+  const [confirm, setConfirmState] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [username, setUsername] = useState('');
@@ -69,6 +71,27 @@ export function useRegisterForm(next: string, initialPrefill?: RegisterInitialPr
     () => evaluatePasswordStrength(password, username),
     [password, username]
   );
+
+  const passwordChecklist = useMemo(
+    () => evaluatePasswordChecklist(password, username),
+    [password, username]
+  );
+
+  const handlePasswordChange = useCallback(
+    (value: string) => {
+      setPasswordState(value);
+      setPasswordError(null);
+      if (confirm && value === confirm) {
+        setConfirmError(null);
+      }
+    },
+    [confirm]
+  );
+
+  const handleConfirmChange = useCallback((value: string) => {
+    setConfirmState(value);
+    setConfirmError(null);
+  }, []);
 
   const validateEmail = useCallback((val: string) => {
     const trimmed = val.trim();
@@ -178,6 +201,12 @@ export function useRegisterForm(next: string, initialPrefill?: RegisterInitialPr
     });
 
     if (result.ok) {
+      recordClientAuditEvent({
+        action: 'auth.register',
+        severity: 'info',
+        identifier: email.trim().toLowerCase(),
+        summary: `Novo usuário cadastrado (${cleanUser}).`,
+      });
       hardNavigate(next);
       return;
     }
@@ -203,14 +232,15 @@ export function useRegisterForm(next: string, initialPrefill?: RegisterInitialPr
     validateEmail,
     emailRef,
     password,
-    setPassword,
+    setPassword: handlePasswordChange,
     confirm,
-    setConfirm,
+    setConfirm: handleConfirmChange,
     showPassword,
     setShowPassword,
     showConfirm,
     setShowConfirm,
     passwordStrength,
+    passwordChecklist,
     passwordError,
     setPasswordError,
     confirmError,

@@ -6,7 +6,7 @@ import { buildLoginRedirect } from '@/features/auth/redirect';
  * A proteção definitiva é exercida no servidor via requireSession().
  */
 export function proxy(request: NextRequest) {
-  const cookieName = process.env.AUTH_ACCESS_COOKIE_NAME;
+  const cookieName = process.env.AUTH_ACCESS_COOKIE_NAME?.trim();
   if (!cookieName || !request.cookies.has(cookieName)) {
     const { pathname, searchParams } = request.nextUrl;
     return NextResponse.redirect(new URL(buildLoginRedirect(pathname, searchParams), request.url));
@@ -15,6 +15,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin', '/admin/:path*', '/conta', '/conta/:path*'],
+  matcher: ['/admin', '/admin/:path*', '/conta', '/conta/:path*', '/artigos', '/artigo/:path*', '/minha-lista'],
 };
 

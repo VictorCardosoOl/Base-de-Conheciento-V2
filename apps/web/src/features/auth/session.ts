@@ -179,7 +179,7 @@ export async function fetchCurrentUser(
     username: body.username,
     displayName: body.display_name,
     role: body.role,
-    companyId: typeof body.company_id === 'string' ? body.company_id : null,
+    companyId: typeof body.company_id === 'string' && body.company_id.trim().length > 0 ? body.company_id.trim() : null,
     mustChangePassword: body.must_change_password,
     ...(typeof body.email_verified === 'boolean' ? { emailVerified: body.email_verified } : {}),
     ...(typeof body.has_password === 'boolean' ? { hasPassword: body.has_password } : {}),

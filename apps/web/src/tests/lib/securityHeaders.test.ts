@@ -11,10 +11,18 @@ describe('securityHeaders', () => {
     expect(h['Content-Security-Policy']).toContain("object-src 'none'");
     expect(h['Content-Security-Policy']).toContain("form-action 'self'");
     expect(h['Content-Security-Policy']).not.toContain('unsafe-eval');
+    expect(h['Content-Security-Policy']).not.toMatch(/script-src[^;]*https:/);
+    expect(h['Content-Security-Policy']).not.toMatch(/script-src[^;]*blob:/);
     expect(h['Content-Security-Policy']).not.toMatch(/connect-src[^;]*ws:/);
     expect(h['X-Frame-Options']).toBe('DENY');
     expect(h['X-Content-Type-Options']).toBe('nosniff');
     expect(h['Strict-Transport-Security']).toMatch(/max-age=31536000/);
+  });
+
+  it('produção com nonce: remove unsafe-inline e habilita strict-dynamic', () => {
+    const h = Object.fromEntries(securityHeaders(false, 'nonce-abc-123').map((item) => [item.key, item.value]));
+    expect(h['Content-Security-Policy']).toContain("script-src 'self' 'nonce-nonce-abc-123' 'strict-dynamic'");
+    expect(h['Content-Security-Policy']).not.toMatch(/script-src[^;]*'unsafe-inline'/);
   });
 
   it('desenvolvimento: libera eval/websocket do HMR e não envia HSTS', () => {

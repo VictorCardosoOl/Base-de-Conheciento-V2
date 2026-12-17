@@ -303,12 +303,9 @@ export const IntroHero: React.FC = () => {
                 <div className="space-y-2 w-full">
                   <p className="text-xs sm:text-[13px] leading-relaxed text-text-muted font-sans font-normal">
                     Para que esta visão se tornasse realidade e para garantir a
-                    excelência em termos de Design e UX que implementei, contei
-                    com a parceria essencial de dois grandes membros da equipa:
-                    Guilherme Cruz (@https-shini), que auxiliou profundamente no
-                    desenvolvimento e na estruturação do código da aplicação, e
-                    João Sanches (@Juao-crtl-c), que atuou brilhantemente na
-                    revisão minuciosa e curadoria dos textos antes da minha
+                    excelência em Design, Engenharia e UX que implementei, contei
+                    com a colaboração de João Sanches (@Juao-crtl-c), que atuou
+                    na revisão minuciosa e curadoria dos textos antes da minha
                     integração e aprovação final.
                   </p>
                 </div>

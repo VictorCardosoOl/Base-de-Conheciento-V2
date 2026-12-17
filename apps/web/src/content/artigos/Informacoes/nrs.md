@@ -1,10 +1,10 @@
 ---
-id: 'nrs---conclu-do'
-question: 'NRs - Concluído'
+id: 'nrs'
+question: 'Normas Regulamentadoras (NRs)'
 category: 'Informações'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['NRs', 'Legislação', 'MTE', 'SST']
+answer: 'Resumo estruturado das Normas Regulamentadoras (NRs) do Ministério do Trabalho aplicáveis à Segurança e Saúde no Trabalho.'
 ---
 
 **NRs (Normas Regulamentadoras)**

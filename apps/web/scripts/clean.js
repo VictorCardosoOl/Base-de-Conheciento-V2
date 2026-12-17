@@ -6,7 +6,7 @@ if (target) {
   const dirPath = path.resolve(process.cwd(), target);
   try {
     fs.rmSync(dirPath, { recursive: true, force: true });
-  } catch (err) {
+  } catch {
     // Silently ignore if already removed or not present
   }
 }

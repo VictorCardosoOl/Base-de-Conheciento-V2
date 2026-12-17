@@ -212,6 +212,7 @@ describe('fetchCurrentUser', () => {
       username: 'admin',
       displayName: 'Pessoa admin',
       role: 'admin',
+      companyId: null,
       mustChangePassword: false,
     });
     const [url, init] = (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0];

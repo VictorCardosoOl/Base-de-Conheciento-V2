@@ -90,8 +90,9 @@ export function Sidebar({
         onToggleDrawer={() => setOpen((value) => !value)}
         toggleRef={toggleRef}
         queueCount={queueCount}
-        isDarkMode={isDarkMode}
+        isDarkMode={false}
         onToggleTheme={toggleDark}
+        showThemeToggle={false}
         onAlerts={handleAlertClick}
         onHome={() => {
           close();

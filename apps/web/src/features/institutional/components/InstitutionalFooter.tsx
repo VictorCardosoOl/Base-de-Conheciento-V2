@@ -3,18 +3,28 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ * @author Victor Cardoso <https://github.com/VictorCardosoOl>
+ * @provenance vc_f7d89e2a_cunyha_77440146
+ * @brand BRASIL █ ARTE
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowUp, ArrowUpRight } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight } from 'lucide-react';
 import {
   INSTITUTIONAL_FOOTER_LINKS,
   INSTITUTIONAL_SOCIAL_CHANNELS,
   formatFooterCopyright,
   type FooterSocialChannel,
 } from '../utils/sstCalculations';
+import { usePageTransition } from '@/components/motion/PageTransition';
+import { ArchivalMicroDots } from '@/components/ui/ArchivalMarkers';
+import { FlipLink } from '@/components/ui/FlipLink';
+import { Magnetic } from '@/components/ui/Magnetic';
+import { prefersReducedMotion } from '@/lib/motion';
 
 export interface InstitutionalFooterProps {
   onOpenLogin?: () => void;
@@ -77,10 +87,37 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
   const router = useRouter();
   const isHomeRoute = pathname === '/';
   const currentYear = new Date().getFullYear();
+  const { navigateToSection } = usePageTransition();
+  const footerRef = useRef<HTMLElement>(null);
+  const watermarkRef = useRef<HTMLDivElement>(null);
 
-  const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  useEffect(() => {
+    const footer = footerRef.current;
+    const watermark = watermarkRef.current;
+    if (!footer || !watermark || typeof window.matchMedia !== 'function' || prefersReducedMotion()) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+
+    mm.add('(min-width: 768px)', () => {
+      gsap.fromTo(
+        watermark,
+        { yPercent: 8 },
+        {
+          yPercent: -10,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: footer,
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: true,
+          },
+        }
+      );
+    });
+
+    return () => mm.revert();
+  }, []);
 
   const handleSectionAnchorClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -96,22 +133,16 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         router.push(href === '#hero' ? '/' : `/${href}`);
         return;
       }
-      const id = href.slice(1);
-      const target = document.getElementById(id);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        window.history.pushState(null, '', href);
-      } else if (href === '#hero') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
+      navigateToSection(href);
     }
   };
 
   return (
     <footer
+      ref={footerRef}
       data-testid="institutional-footer"
       aria-label="Rodapé Institucional Base de Conhecimento"
-      className="relative overflow-hidden border-t border-[var(--border-hairline)] mesh-gradient-footer bg-[var(--bg-canvas)] text-[var(--text-primary)] pt-14 pb-12 lg:pt-24 lg:pb-16 2xl:pt-32 2xl:pb-24 3xl:pt-40 3xl:pb-32 4xl:pt-48 4xl:pb-36"
+      className="relative overflow-hidden border-t border-[var(--border-hairline)] archival-footer-horizon text-[var(--text-primary)] pt-14 pb-12 lg:pt-24 lg:pb-16 2xl:pt-32 2xl:pb-24 3xl:pt-40 3xl:pb-32 4xl:pt-48 4xl:pb-36"
       style={{ paddingBottom: 'max(3rem, env(safe-area-inset-bottom))' }}
     >
       <div className="relative z-10 w-full max-w-[1920px] 3xl:max-w-[2200px] 4xl:max-w-[2560px] mx-auto px-4 sm:px-8 lg:px-16 2xl:px-24 3xl:px-32 4xl:px-44">
@@ -126,11 +157,14 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                 className="group block focus:outline-none"
                 aria-label="Base SST — Voltar ao início"
               >
-                <span className="block font-editorial text-3xl sm:text-4xl 2xl:text-[42px] font-normal tracking-[-0.01em] leading-[1.08] text-[var(--text-primary)]">
-                  Base <span className="text-[#B27E29]">SST</span>{' '}
-                  <span className="italic font-light text-[var(--accent-editorial)]">
-                    &amp; eSocial
+                <span className="inline-flex flex-wrap items-center gap-3 font-editorial text-3xl sm:text-4xl 2xl:text-[42px] font-semibold tracking-[-0.03em] leading-[1.08] text-[var(--text-primary)]">
+                  <span>
+                    Base <span className="text-[#1C4E46]">SST</span>{' '}
+                    <span className="italic font-medium text-[#132E29]">
+                      &amp; eSocial
+                    </span>
                   </span>
+                  <ArchivalMicroDots />
                 </span>
               </a>
 
@@ -141,11 +175,10 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               </p>
             </div>
 
-            <div className="pt-2 space-y-2 text-xs text-[var(--text-muted)]">
+            <address className="not-italic pt-2 space-y-2 text-xs text-[var(--text-muted)]">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span>
-                  Idealizado por <strong className="text-[var(--text-primary)] font-medium">Victor Cardoso</strong> &amp;{' '}
-                  <strong className="text-[var(--text-primary)] font-medium">Guilherme Cruz</strong>
+                  Idealizado por <strong className="text-[var(--text-primary)] font-medium">Victor Cardoso</strong>
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>Consultoria Técnica: Sabrina Fraguela &amp; João Sanchez</span>
@@ -157,11 +190,11 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>Leiaute eSocial S-1.3</span>
               </div>
-            </div>
+            </address>
           </div>
 
           {/* Column 6-8: Institutional Navigation Links */}
-          <div className="lg:col-span-3 space-y-3">
+          <nav aria-label="Navegação do Portal" className="lg:col-span-3 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
               Navegação do Portal
             </h2>
@@ -176,16 +209,16 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                       onClick={(e) => handleSectionAnchorClick(e, link.href)}
                       className="min-h-[40px] inline-flex items-center text-xs sm:text-[13px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1"
                     >
-                      <span>{link.label}</span>
+                      <FlipLink>{link.label}</FlipLink>
                     </a>
                   </li>
                 );
               })}
             </ul>
-          </div>
+          </nav>
 
           {/* Column 9-10: Real Modules & Platform Access */}
-          <div className="lg:col-span-2 space-y-3">
+          <nav aria-label="Módulos do Acervo" className="lg:col-span-2 space-y-3">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
               Módulos do Acervo
             </h2>
@@ -243,7 +276,7 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
                 </Link>
               </div>
             </div>
-          </div>
+          </nav>
 
           {/* Column 11-12: Project Channels & Authors */}
           <div className="lg:col-span-2 space-y-4">
@@ -258,23 +291,24 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
               {INSTITUTIONAL_SOCIAL_CHANNELS.map((channel) => {
                 const isExternal = channel.href.startsWith('http');
                 return (
-                  <a
-                    key={channel.id}
-                    href={channel.href}
-                    target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noopener noreferrer' : undefined}
-                    onClick={!isExternal ? (e) => handleSectionAnchorClick(e, channel.href) : undefined}
-                    aria-label={`${channel.label} — ${channel.handle}`}
-                    className="group glass-interactive-tile min-h-[44px] flex items-center justify-between gap-2 px-3.5 py-2.5 transition-all"
-                  >
-                    <span className="inline-flex items-center gap-2.5 text-xs font-medium text-[var(--text-primary)]">
-                      <span className="text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
-                        {renderSocialIcon(channel.id)}
+                  <Magnetic key={channel.id} strength={0.25} className="block w-full">
+                    <a
+                      href={channel.href}
+                      target={isExternal ? '_blank' : undefined}
+                      rel={isExternal ? 'noopener noreferrer' : undefined}
+                      onClick={!isExternal ? (e) => handleSectionAnchorClick(e, channel.href) : undefined}
+                      aria-label={`${channel.label} — ${channel.handle}`}
+                      className="group glass-interactive-tile min-h-[44px] flex items-center justify-between gap-2 px-4 py-2.5 !rounded-full transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+                    >
+                      <span className="inline-flex items-center gap-2.5 text-xs font-medium text-[var(--text-primary)]">
+                        <span className="text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] transition-colors">
+                          {renderSocialIcon(channel.id)}
+                        </span>
+                        <span>{channel.label}</span>
                       </span>
-                      <span>{channel.label}</span>
-                    </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] transition-colors shrink-0" />
-                  </a>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--text-primary)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all shrink-0" />
+                    </a>
+                  </Magnetic>
                 );
               })}
             </div>
@@ -282,52 +316,60 @@ export const InstitutionalFooter: React.FC<InstitutionalFooterProps> = ({
         </div>
 
         {/* Bottom Copyright, Legal Links & Back-to-Top Bar */}
-        <div className="pt-8 lg:pt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--text-muted)]">
+        <div className="pt-8 lg:pt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#0B0B0C]/75">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="text-xs text-[var(--text-secondary)]">
-              {formatFooterCopyright(currentYear)}
+            <p className="text-xs text-[#0B0B0C]/85">
+              {formatFooterCopyright(currentYear)} · Desenvolvido por{' '}
+              <a
+                href="https://github.com/VictorCardosoOl"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-editorial)] underline underline-offset-4 transition-colors"
+              >
+                Victor Cardoso
+                <span className="sr-only"> (abre em nova aba)</span>
+              </a>
             </p>
             <Link
               href="/artigos"
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-4 transition-colors py-1"
+              className="text-xs text-[#0B0B0C]/80 hover:text-[#0B0B0C] underline underline-offset-4 transition-colors py-1"
             >
               Catálogo (/artigos)
             </Link>
             <Link
               href="/sobre"
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] underline underline-offset-4 transition-colors py-1"
+              className="text-xs text-[#0B0B0C]/80 hover:text-[#0B0B0C] underline underline-offset-4 transition-colors py-1"
             >
               Sobre o Projeto (/sobre)
             </Link>
             <Link
               href="/termos"
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-1"
+              className="text-xs text-[#0B0B0C]/80 hover:text-[#0B0B0C] transition-colors py-1"
             >
               Termos de Uso
             </Link>
             <Link
               href="/privacidade"
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-1"
+              className="text-xs text-[#0B0B0C]/80 hover:text-[#0B0B0C] transition-colors py-1"
             >
               Privacidade
             </Link>
             <Link
               href="/cookies"
-              className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors py-1"
+              className="text-xs text-[#0B0B0C]/80 hover:text-[#0B0B0C] transition-colors py-1"
             >
               Cookies
             </Link>
           </div>
+        </div>
 
-          <button
-            type="button"
-            onClick={handleScrollToTop}
-            aria-label="Voltar ao topo da página"
-            className="group glass-interactive-tile min-h-[44px] inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[var(--text-primary)] transition-all cursor-pointer shrink-0"
-          >
-            <span>Voltar ao topo</span>
-            <ArrowUp className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform duration-200" />
-          </button>
+        {/* Marca d'água monumental com parallax inverso no rodapé */}
+        <div
+          ref={watermarkRef}
+          aria-hidden="true"
+          className="mt-10 lg:mt-14 pt-6 border-t border-[#0B0B0C]/15 text-center font-editorial font-bold text-[14vw] sm:text-[13vw] leading-[0.86] tracking-[-0.045em] text-[#070E0D]/80 select-none pointer-events-none uppercase"
+        >
+          BASE SST
         </div>
       </div>
     </footer>

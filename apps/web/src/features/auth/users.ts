@@ -1,5 +1,11 @@
 import 'server-only';
 
+import {
+  executeAuthServiceCall,
+  mapReplyFailure,
+  parseConflictField,
+  type InternalApiReply,
+} from './admin-client';
 import type { AuthConfig } from './config';
 import type { Role } from './session';
 
@@ -47,39 +53,10 @@ type Config = Pick<AuthConfig, 'internalUrl'>;
 const ROLES: readonly Role[] = ['admin', 'editor', 'user'];
 
 /** Resposta já lida por inteiro (corpo sem ler prende a conexão do fetch do Node). */
-interface Reply {
-  status: number;
-  ok: boolean;
-  body: unknown;
-}
-
-function errorCodeOf(reply: Reply): string | null {
-  const code = (reply.body as { error?: { code?: unknown } } | null)?.error?.code;
-  return typeof code === 'string' ? code : null;
-}
-
-/** Campo apontado por um 409 do AuthService (`details[0].field`). */
-function conflictField(reply: Reply): string | null {
-  const details = (reply.body as { error?: { details?: unknown } } | null)?.error?.details;
-  const field = Array.isArray(details) ? (details[0] as { field?: unknown } | null)?.field : null;
-  return typeof field === 'string' ? field : null;
-}
+type Reply = InternalApiReply;
 
 function failure(reply: Reply, conflict: AdminApiError): AdminApiError {
-  switch (reply.status) {
-    case 400:
-      return 'invalid_input';
-    case 401:
-      return errorCodeOf(reply) === 'SESSION_EXPIRED' ? 'session_expired' : 'unauthenticated';
-    case 403:
-      return 'forbidden';
-    case 404:
-      return 'not_found';
-    case 409:
-      return conflict;
-    default:
-      return 'unavailable';
-  }
+  return mapReplyFailure(reply, conflict);
 }
 
 async function call(
@@ -89,30 +66,22 @@ async function call(
   init: RequestInit,
   fetchImpl: typeof fetch
 ): Promise<Reply | null> {
-  try {
-    const response = await fetchImpl(`${config.internalUrl}${path}`, {
+  const reply = await executeAuthServiceCall(
+    config,
+    token,
+    path,
+    {
       ...init,
       headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
+        ...(init.headers ?? {}),
         ...(init.body ? { 'Content-Type': 'application/json' } : {}),
       },
-      cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
-    });
-    const text = await response.text();
-    let body: unknown = null;
-    if (text) {
-      try {
-        body = JSON.parse(text);
-      } catch {
-        body = undefined; // corpo que não é JSON: fora do contrato
-      }
-    }
-    return { status: response.status, ok: response.ok, body };
-  } catch {
-    return null;
-  }
+    },
+    fetchImpl
+  );
+  // Mantém semântica histórica de `null` quando a rede/serviço falha no fetch
+  if (reply.status === 503 && reply.body === null) return null;
+  return reply;
 }
 
 function toManagedUser(raw: unknown): ManagedUser | null {
@@ -149,13 +118,15 @@ function toManagedUser(raw: unknown): ManagedUser | null {
 export async function listUsers(
   token: string,
   config: Config,
-  page: { limit: number; offset: number; query?: string },
+  page: { limit: number; offset: number; query?: string; companyId?: string | null },
   fetchImpl: typeof fetch = fetch
 ): Promise<AdminApiResult<UserPage>> {
   const query = new URLSearchParams({ limit: String(page.limit), offset: String(page.offset) });
   // Busca em usuário, nome e email (feita pelo AuthService).
   const term = page.query?.trim();
   if (term) query.set('q', term);
+  const companyId = page.companyId?.trim();
+  if (companyId) query.set('company_id', companyId);
   const response = await call(config, token, `/admin/users?${query}`, { method: 'GET' }, fetchImpl);
   if (!response) return { ok: false, error: 'unavailable' };
   if (!response.ok) return { ok: false, error: failure(response, 'unavailable') };
@@ -199,7 +170,7 @@ export async function createUser(
   );
   if (!response) return { ok: false, error: 'unavailable' };
   if (response.status !== 201) {
-    const conflict = conflictField(response) === 'username' ? 'username_taken' : 'email_taken';
+    const conflict = parseConflictField(response) === 'username' ? 'username_taken' : 'email_taken';
     return { ok: false, error: failure(response, conflict) };
   }
   const user = toManagedUser(response.body);

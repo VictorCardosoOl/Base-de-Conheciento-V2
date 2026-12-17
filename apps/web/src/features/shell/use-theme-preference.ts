@@ -15,6 +15,7 @@ declare global {
 const THEME_CHANGE_EVENT = 'sst-theme-change';
 const listeners = new Set<ThemeListener>();
 let currentThemeState: boolean | null = null;
+let globalListenersAttached = false;
 
 export function readDomThemeState(): boolean | null {
   if (typeof document === 'undefined' || !document.documentElement) return null;
@@ -30,14 +31,14 @@ export function readDomThemeState(): boolean | null {
 
 function readInitialClientTheme(): boolean {
   if (typeof window === 'undefined') return false;
-  const domState = readDomThemeState();
-  if (domState !== null) return domState;
-  if (typeof window.__SST_THEME_DARK__ === 'boolean') {
-    return window.__SST_THEME_DARK__;
-  }
   const saved = safeStorage.getString(THEME_STORAGE_KEY, '');
   if (saved === 'true') return true;
   if (saved === 'false') return false;
+  if (typeof window.__SST_THEME_DARK__ === 'boolean') {
+    return window.__SST_THEME_DARK__;
+  }
+  const domState = readDomThemeState();
+  if (domState !== null) return domState;
   return Boolean(
     window.matchMedia &&
       window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -63,15 +64,6 @@ export function applyThemeToDom(isDark: boolean) {
 
 function getThemeSnapshot(): boolean {
   if (typeof window === 'undefined') return false;
-  const domState = readDomThemeState();
-  if (domState !== null) {
-    currentThemeState = domState;
-    return domState;
-  }
-  if (typeof window.__SST_THEME_DARK__ === 'boolean') {
-    currentThemeState = window.__SST_THEME_DARK__;
-    return window.__SST_THEME_DARK__;
-  }
   if (currentThemeState === null) {
     currentThemeState = readInitialClientTheme();
   }
@@ -82,62 +74,70 @@ function getServerThemeSnapshot(): boolean {
   return false;
 }
 
+function notifyListeners() {
+  listeners.forEach((listener) => listener());
+}
+
+function handleStorageEvent(event: StorageEvent) {
+  if (event.key === THEME_STORAGE_KEY && event.newValue !== null) {
+    const next = event.newValue === 'true';
+    if (currentThemeState !== next) {
+      currentThemeState = next;
+      applyThemeToDom(next);
+      notifyListeners();
+    }
+  }
+}
+
+function handleCustomThemeEvent(event: Event) {
+  const customEvent = event as CustomEvent<{ isDark?: boolean }>;
+  const next =
+    typeof customEvent.detail?.isDark === 'boolean'
+      ? customEvent.detail.isDark
+      : readInitialClientTheme();
+  if (currentThemeState !== next) {
+    currentThemeState = next;
+    notifyListeners();
+  }
+}
+
+function ensureGlobalListeners() {
+  if (globalListenersAttached || typeof window === 'undefined') return;
+  window.addEventListener('storage', handleStorageEvent);
+  window.addEventListener(THEME_CHANGE_EVENT, handleCustomThemeEvent);
+  globalListenersAttached = true;
+}
+
+function releaseGlobalListenersIfEmpty() {
+  if (!globalListenersAttached || listeners.size > 0 || typeof window === 'undefined') return;
+  window.removeEventListener('storage', handleStorageEvent);
+  window.removeEventListener(THEME_CHANGE_EVENT, handleCustomThemeEvent);
+  globalListenersAttached = false;
+}
+
 function subscribeTheme(listener: ThemeListener): () => void {
   listeners.add(listener);
   if (typeof window !== 'undefined') {
     window.__SST_REACT_THEME_READY__ = true;
   }
+  ensureGlobalListeners();
 
-  const handleStorage = (event: StorageEvent) => {
-    if (event.key === THEME_STORAGE_KEY && event.newValue !== null) {
-      const next = event.newValue === 'true';
-      if (currentThemeState !== next) {
-        currentThemeState = next;
-        applyThemeToDom(next);
-        listeners.forEach((l) => l());
-      }
-    }
-  };
-
-  const handleCustomThemeEvent = (event: Event) => {
-    const customEvent = event as CustomEvent<{ isDark?: boolean }>;
-    const next =
-      typeof customEvent.detail?.isDark === 'boolean'
-        ? customEvent.detail.isDark
-        : getThemeSnapshot();
-    currentThemeState = next;
-    listeners.forEach((l) => l());
-  };
-
-  if (typeof window !== 'undefined') {
-    window.addEventListener('storage', handleStorage);
-    window.addEventListener(THEME_CHANGE_EVENT, handleCustomThemeEvent);
-  }
   return () => {
     listeners.delete(listener);
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('storage', handleStorage);
-      window.removeEventListener(THEME_CHANGE_EVENT, handleCustomThemeEvent);
-    }
+    releaseGlobalListenersIfEmpty();
   };
 }
 
 export function setGlobalThemePreference(
   nextOrUpdater: boolean | ((prev: boolean) => boolean)
 ) {
-  const domState = readDomThemeState();
-  const prev = domState !== null ? domState : getThemeSnapshot();
+  const prev = getThemeSnapshot();
   const next =
     typeof nextOrUpdater === 'function' ? nextOrUpdater(prev) : Boolean(nextOrUpdater);
   currentThemeState = next;
   safeStorage.setItem(THEME_STORAGE_KEY, String(next));
   applyThemeToDom(next);
-  listeners.forEach((listener) => listener());
-  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-    window.dispatchEvent(
-      new CustomEvent(THEME_CHANGE_EVENT, { detail: { isDark: next } })
-    );
-  }
+  notifyListeners();
 }
 
 const emptySubscribe = () => () => {};
@@ -165,14 +165,7 @@ export function useThemePreference() {
     if (typeof window !== 'undefined') {
       window.__SST_REACT_THEME_READY__ = true;
     }
-    const domState = readDomThemeState();
-    const resolved = domState !== null ? domState : isDarkMode;
-    applyThemeToDom(resolved);
-    if (resolved !== currentThemeState) {
-      currentThemeState = resolved;
-      listeners.forEach((l) => l());
-    }
-  }, [isDarkMode, isMounted]);
+  }, [isMounted]);
 
   const setIsDarkMode = useCallback(
     (value: boolean | ((prev: boolean) => boolean)) => {

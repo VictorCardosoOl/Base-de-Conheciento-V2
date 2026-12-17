@@ -1,10 +1,10 @@
 ---
-id: 'entendendo-o-mundo-jur-dico---conclu-do'
-question: 'Entendendo o Mundo Jurídico - Concluído'
+id: 'entendendo-mundo-juridico'
+question: 'Entendendo o Mundo Jurídico'
 category: 'Informações'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['Natureza Jurídica', 'CNPJ', 'Empresas', 'SST']
+answer: 'Classificação das naturezas jurídicas empresariais e os impactos tributários, trabalhistas e previdenciários nas rotinas de SST e eSocial.'
 ---
 
 **Entendendo o Mundo Jurídico**

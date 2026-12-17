@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import test from 'node:test';
+import { test } from 'vitest';
 import assert from 'node:assert/strict';
 import {
   clamp,
@@ -103,10 +103,10 @@ test('getHeroPlateDivergenceVector returns 4 distinct quadrant vectors for Barra
   assert.ok(v3.x > 0 && v3.y > 0);
 });
 
-test('PREVENCE_SST_IMAGE_ASSETS registers all 13 local .webp SST images without external URLs', () => {
-  assert.equal(PREVENCE_SST_IMAGE_ASSETS.length, 13);
+test('PREVENCE_SST_IMAGE_ASSETS registers all 10 local .webp SST images without external URLs', () => {
+  assert.equal(PREVENCE_SST_IMAGE_ASSETS.length, 10);
   const uniquePaths = new Set(PREVENCE_SST_IMAGE_ASSETS);
-  assert.equal(uniquePaths.size, 13);
+  assert.equal(uniquePaths.size, 10);
   for (const path of PREVENCE_SST_IMAGE_ASSETS) {
     assert.ok(path.startsWith('/assets/aistudio/'));
     assert.ok(path.endsWith('.webp'));
@@ -167,10 +167,10 @@ test('PROJECT_TITLE, calculateReadingProgress, formatNormativeCitation, and NORM
   assert.equal(CINEMA_BREAKPOINTS['4xl'], 2560);
 
   assert.equal(INSTITUTIONAL_FOOTER_LINKS.length, 8);
-  assert.equal(INSTITUTIONAL_SOCIAL_CHANNELS.length, 4);
+  assert.equal(INSTITUTIONAL_SOCIAL_CHANNELS.length, 3);
   assert.equal(
     formatFooterCopyright(2026),
-    '© 2026 Base de Conhecimento · Idealizado por Guilherme & Victor. Todos os direitos reservados.'
+    '© 2026 Base SST · Idealizado por Victor Cardoso. Todos os direitos reservados.'
   );
 
   const spotlight = calculateCardSpotlightCoords(

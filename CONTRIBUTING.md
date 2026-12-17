@@ -1,7 +1,7 @@
 # 🤝 Como contribuir
 
 Guia para quem altera o código ou a documentação deste repositório. Para escrever artigos, veja
-[BaseCore/docs/INSERCAO_ARTIGOS.md](./BaseCore/docs/INSERCAO_ARTIGOS.md).
+[apps/web/docs/INSERCAO_ARTIGOS.md](./apps/web/docs/INSERCAO_ARTIGOS.md).
 
 ---
 
@@ -37,10 +37,10 @@ feat(conta): botão para sair de todos os dispositivos
 ## Testes
 
 - Toda correção de defeito vem com um teste que **falha antes** e passa depois.
-- **AuthService:** testes em `AuthService/tests/`, contra um PostgreSQL real. Regressões de autenticação
+- **API (`apps/api`):** testes em `apps/api/tests/`, contra um PostgreSQL real. Regressões de autenticação
   ficam em `tests/test_auditoria_autenticacao.py`.
-- **BaseCore:** testes de unidade e de componentes em `BaseCore/src/tests/`, organizados como
-  `src/features/`. Fluxos de ponta a ponta em `BaseCore/e2e/`.
+- **Web (`apps/web`):** testes de unidade e de componentes em `apps/web/src/tests/`, organizados por
+  domínio (ex.: `src/tests/auth/`, `src/tests/articles/`, `src/tests/motion/`). Fluxos de ponta a ponta em `apps/web/e2e/`.
 - Teste instável não se resolve aumentando timeout nem com retry: encontre a causa. Veja
   [docs/TESTES.md](./docs/TESTES.md#instabilidades-conhecidas-e-por-quê).
 - Mudou a API do AuthService? Regenere o contrato: `python -m backend.scripts.export_openapi`.
@@ -51,18 +51,15 @@ feat(conta): botão para sair de todos os dispositivos
 
 | Serviço | Na pasta do serviço |
 | --- | --- |
-| BaseCore | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
-| AuthService | `ruff check backend migrations tests`, `ruff format --check backend migrations tests`, `mypy`, `pytest` |
+| Web (`apps/web`) | `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` |
+| API (`apps/api`) | `ruff check backend migrations tests`, `ruff format --check backend migrations tests`, `mypy`, `pytest` |
 
 Se mudou fluxos de tela, rode também o E2E ([docs/TESTES.md](./docs/TESTES.md#e2e-playwright)).
 
 ### Hooks de commit (husky)
 
-A pasta `BaseCore/.husky/` tem um `pre-commit` que roda `npx lint-staged`, e o `package.json` da BaseCore
-tem a configuração do lint-staged. **Hoje esse hook não roda:** husky e lint-staged não estão instalados nas
-dependências, e nada configura o `core.hooksPath` do Git. Por isso, rode as verificações da tabela acima
-manualmente. O prettier está instalado, mas `npm run format:check` ainda acusa arquivos fora do padrão e não
-faz parte do CI. Instalar os hooks e padronizar a formatação estão registrados como pendência no
+O projeto usa hooks e pipelines no repositório raiz; rode manualmente as verificações da tabela acima
+antes de abrir um PR (ex.: `npm run check --workspace=apps/web`). Instalar os hooks automáticos e padronizar a formatação estão registrados no
 [CHANGELOG](./CHANGELOG.md).
 
 ---
@@ -73,9 +70,9 @@ Cada serviço tem o próprio workflow em `.github/workflows/`, que só roda quan
 
 | Workflow | Roda quando muda | O que verifica |
 | --- | --- | --- |
-| `ci-quality-gates.yml` | `BaseCore/` | lint, tipos, testes com cobertura, build, `npm audit` e varredura de segredos; E2E sob demanda |
-| `ci-authservice.yml` | `AuthService/` | ruff, mypy, migrations (ida, volta e ida), pytest com cobertura, build da imagem e gitleaks (só os commits do push ou do pull request) |
-| `codeql.yml` | `AuthService/` | análise de segurança do código Python |
+| `ci-quality-gates.yml` | `apps/web/` | lint, tipos, testes com cobertura, build, `npm audit` e varredura de segredos; E2E sob demanda |
+| `ci-authservice.yml` | `apps/api/` | ruff, mypy, migrations (ida, volta e ida), pytest com cobertura, build da imagem e gitleaks (só os commits do push ou do pull request) |
+| `codeql.yml` | `apps/api/` | análise de segurança do código Python |
 
 ---
 

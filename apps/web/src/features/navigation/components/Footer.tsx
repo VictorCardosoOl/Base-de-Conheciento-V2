@@ -1,4 +1,11 @@
 'use client';
+
+/**
+ * @author Victor Cardoso <https://github.com/VictorCardosoOl>
+ * @provenance vc_f7d89e2a_cunyha_77440146
+ * @brand BRASIL █ ARTE
+ */
+
 import React from 'react';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/Logo';
@@ -8,13 +15,15 @@ import { recentArticles } from '@/features/articles/article-meta';
 import { Category } from '@/features/articles/types';
 import { useCurrentSession } from '@/features/auth/use-session-summary';
 import { VersionButton } from './VersionButton';
+import { ArchivalMicroDots } from '@/components/ui/ArchivalMarkers';
+import { FlipLink } from '@/components/ui/FlipLink';
+import { Magnetic } from '@/components/ui/Magnetic';
 
 
 const SUPPORT_EMAIL = 'suporte@basesst.br';
 
 const DESIGNERS = [
-  { name: 'Victor Cardoso', href: 'https://victor-cardoso.vercel.app' },
-  { name: 'Guilherme Cruz', href: 'https://gcruz.dev.br' },
+  { name: 'Victor Cardoso', href: 'https://github.com/VictorCardosoOl' },
 ];
 
 // Números do acervo publicado (catálogo do build): nada estimado.
@@ -26,12 +35,13 @@ const MODULE_COUNTS = Object.values(Category)
 const RECENT = recentArticles(3);
 
 const linkClass =
-  'inline-flex min-h-8 items-center text-sm text-text-muted hover:text-text-main transition-colors rounded-md glass-focus';
-const headingClass = 'ui-label mb-3';
+  'inline-flex min-h-8 items-center text-sm text-text-muted hover:text-text-main transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] rounded-full glass-focus';
+const headingClass =
+  'font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-text-muted mb-4';
 
 /**
- * Rodapé: marca e números do acervo, todos os módulos, artigos atualizados
- * recentemente, atalhos de conta (conforme a sessão), créditos e documentos legais. Preferências visuais ficam em Minha conta. Nenhum link sem destino.
+ * Rodapé editorial completo da plataforma: marca e métricas do acervo, módulos em
+ * cápsula, publicações recentes, atalhos de conta e faixa legal alinhada.
  */
 export const Footer = () => {
   const session = useCurrentSession();
@@ -49,64 +59,80 @@ export const Footer = () => {
       ];
 
   return (
-    <footer className="relative z-10 w-full text-text-body font-sans px-5 sm:px-8 2xl:px-16 3xl:px-24 4xl:px-32 pb-20 sm:pb-8 pt-12 2xl:pt-16 3xl:pt-24 4xl:pt-32">
-      <div className="glass-card max-w-[2000px] 3xl:max-w-[2240px] 4xl:max-w-[2560px] mx-auto rounded-lg p-6 sm:p-8 lg:p-10 2xl:p-12 3xl:p-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-6">
-          <div className="sm:col-span-2 lg:col-span-4 flex flex-col gap-5">
-            <Link href="/" aria-label="Base SST - início" className="self-start rounded-md glass-focus">
-              <Logo />
-            </Link>
-            <p className="text-sm text-text-muted max-w-sm leading-relaxed">
-              Respostas diretas e revisadas sobre Saúde e Segurança do Trabalho e eSocial, para quem opera os eventos no dia a dia.
-            </p>
-            <dl className="grid grid-cols-2 gap-3 max-w-xs">
-              <div className="glass-flat px-3 py-2.5">
-                <dt className="text-xs text-text-muted">Artigos</dt>
-                <dd className="text-xl font-semibold text-text-main tabular-nums">{PUBLISHED.length}</dd>
+    <footer className="relative z-10 w-full bg-[#FAF9F6]/90 backdrop-blur-sm border-t border-[var(--border-hairline)] text-text-body font-sans px-6 md:px-12 2xl:px-16 pb-20 sm:pb-10 pt-14 lg:pt-16">
+      <div className="max-w-[1720px] mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+          <div className="md:col-span-2 lg:col-span-4 flex flex-col justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <Link href="/artigos" aria-label="Base SST - início" className="self-start rounded-full glass-focus">
+                  <Logo />
+                </Link>
+                <ArchivalMicroDots />
               </div>
-              <div className="glass-flat px-3 py-2.5">
-                <dt className="text-xs text-text-muted">Módulos</dt>
-                <dd className="text-xl font-semibold text-text-main tabular-nums">{MODULE_COUNTS.length}</dd>
-              </div>
-            </dl>
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="ui-link">
+              <p className="text-sm text-text-muted max-w-sm leading-relaxed">
+                Respostas diretas e revisadas sobre Saúde e Segurança do Trabalho e eSocial, para quem opera os eventos no dia a dia.
+              </p>
+              <dl className="inline-flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-baseline gap-2.5 px-4 py-2 rounded-full bg-white border border-[var(--border-hairline)] shadow-[0_1px_0_rgba(11,11,12,0.03)]">
+                  <dt className="text-[11px] font-mono uppercase tracking-wider text-text-muted">Artigos</dt>
+                  <dd className="text-base font-semibold text-text-main tabular-nums">{PUBLISHED.length}</dd>
+                </div>
+                <div className="inline-flex items-baseline gap-2.5 px-4 py-2 rounded-full bg-white border border-[var(--border-hairline)] shadow-[0_1px_0_rgba(11,11,12,0.03)]">
+                  <dt className="text-[11px] font-mono uppercase tracking-wider text-text-muted">Módulos</dt>
+                  <dd className="text-base font-semibold text-text-main tabular-nums">{MODULE_COUNTS.length}</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 text-sm">
+              <a
+                href={`mailto:${SUPPORT_EMAIL}`}
+                className="inline-flex min-h-9 items-center px-4 py-1.5 rounded-full bg-white border border-[var(--border-hairline)] text-xs font-medium text-text-main hover:bg-[#EAE8E2] transition-colors glass-focus"
+              >
                 {SUPPORT_EMAIL}
               </a>
-              <a
-                href="https://github.com/VictorCardosoOl/Base_de_Conhecimento"
-                className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon"
-                aria-label="Código-fonte no GitHub"
-              >
-                <GithubIcon />
-              </a>
+              <Magnetic strength={0.25}>
+                <a
+                  href="https://github.com/VictorCardosoOl/Base_de_Conhecimento"
+                  className="ui-btn ui-btn--ghost ui-btn--sm ui-btn--icon"
+                  aria-label="Código-fonte no GitHub"
+                >
+                  <GithubIcon />
+                </a>
+              </Magnetic>
             </div>
           </div>
 
           <nav aria-label="Módulos" className="lg:col-span-2">
             <h2 className={headingClass}>Módulos</h2>
-            <ul className="flex flex-col gap-0.5">
+            <ul className="flex flex-col gap-1.5">
               {MODULE_COUNTS.map(({ cat, count }) => (
                 <li key={cat}>
-                  <Link href={`/artigos?category=${encodeURIComponent(cat)}`} className={`${linkClass} gap-2`}>
-                    {cat}
-                    <span className="text-xs tabular-nums opacity-70">{count}</span>
+                  <Link
+                    href={`/artigos?category=${encodeURIComponent(cat)}`}
+                    className={`${linkClass} w-full justify-between gap-2 px-1 py-0.5 hover:bg-black/[0.03]`}
+                  >
+                    <span className="truncate">{cat}</span>
+                    <span className="inline-flex items-center justify-center min-w-[1.6rem] px-2 py-0.5 rounded-full bg-[#EAE8E2]/80 text-[11px] font-mono text-text-main tabular-nums">
+                      {count}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <nav aria-label="Atualizados recentemente" className="lg:col-span-3">
+          <nav aria-label="Atualizados recentemente" className="lg:col-span-4">
             <h2 className={headingClass}>Atualizados recentemente</h2>
-            <ul className="flex flex-col gap-3">
+            <ul className="divide-y divide-[var(--border-hairline)]">
               {RECENT.map((item) => (
-                <li key={item.id}>
+                <li key={item.id} className="first:pt-0 py-3 last:pb-0">
                   <Link href={`/artigo/${item.id}`} className="group block rounded-md glass-focus">
-                    <span className="block text-sm text-text-main group-hover:underline underline-offset-2 line-clamp-2">
+                    <span className="block text-sm font-medium text-text-main group-hover:italic group-hover:text-[#1C4E46] line-clamp-2 transition-colors duration-300">
                       {item.question}
                     </span>
-                    <span className="block text-xs text-text-muted">
+                    <span className="mt-1 block text-[11px] font-mono text-text-muted">
                       {item.category} · {item.lastReviewed || item.date}
                     </span>
                   </Link>
@@ -115,20 +141,20 @@ export const Footer = () => {
             </ul>
           </nav>
 
-          <div className="sm:col-span-2 lg:col-span-3 flex flex-col gap-6">
+          <div className="lg:col-span-2 flex flex-col gap-6">
             <nav aria-label={signedIn ? 'Sua conta' : 'Participe'}>
               <h2 className={headingClass}>{signedIn ? 'Sua conta' : 'Participe'}</h2>
-              <ul className="flex flex-col gap-0.5">
+              <ul className="flex flex-col gap-1">
                 {account.map((link) => (
                   <li key={link.href}>
                     <Link href={link.href} className={linkClass}>
-                      {link.label}
+                      <FlipLink>{link.label}</FlipLink>
                     </Link>
                   </li>
                 ))}
                 <li>
                   <Link href="/sobre" className={linkClass}>
-                    Sobre o projeto
+                    <FlipLink>Sobre o projeto</FlipLink>
                   </Link>
                 </li>
               </ul>
@@ -137,9 +163,9 @@ export const Footer = () => {
         </div>
 
         {/* Ordem em todas as larguras: copyright e créditos, versão (centralizada), links institucionais. */}
-        <div className="mt-8 pt-5 border-t border-[color:color-mix(in_srgb,var(--text-main)_9%,transparent)] grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3 text-xs text-text-muted">
+        <div className="mt-12 pt-6 border-t border-[var(--border-hairline)] grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-4 text-xs text-text-muted">
           <p className="text-center lg:text-left lg:justify-self-start">
-            © {new Date().getFullYear()} Base SST · Design by{' '}
+            © {new Date().getFullYear()} Base SST · Desenvolvido por{' '}
             {DESIGNERS.map((designer, index) => (
               <React.Fragment key={designer.href}>
                 {index > 0 && ' and '}
@@ -153,14 +179,14 @@ export const Footer = () => {
           <div className="justify-self-center">
             <VersionButton />
           </div>
-          <nav aria-label="Documentos legais" className="flex flex-wrap items-center justify-center lg:justify-self-end gap-x-4 gap-y-1">
-            <Link href="/termos" className={linkClass + ' !text-xs'}>
+          <nav aria-label="Documentos legais" className="flex flex-wrap items-center justify-center lg:justify-self-end gap-x-5 gap-y-1">
+            <Link href="/termos" className="inline-flex min-h-8 items-center text-xs text-text-muted hover:text-text-main transition-colors glass-focus">
               Termos de uso
             </Link>
-            <Link href="/privacidade" className={linkClass + ' !text-xs'}>
+            <Link href="/privacidade" className="inline-flex min-h-8 items-center text-xs text-text-muted hover:text-text-main transition-colors glass-focus">
               Privacidade
             </Link>
-            <Link href="/cookies" className={linkClass + ' !text-xs'}>
+            <Link href="/cookies" className="inline-flex min-h-8 items-center text-xs text-text-muted hover:text-text-main transition-colors glass-focus">
               Preferências de cookie
             </Link>
           </nav>

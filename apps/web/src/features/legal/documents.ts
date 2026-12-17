@@ -44,9 +44,9 @@ const CONTACT = INSTITUTIONAL.contactEmail;
 export const TERMS_OF_USE: LegalDocument = {
   title: 'Termos de Uso',
   version: TERMS_VERSION,
-  updatedAt: '10 de outubro de 2026',
+  updatedAt: '12 de dezembro de 2026',
   intro:
-    'Estes Termos de Uso estabelecem as condições para utilizar a Base SST, plataforma de consulta sobre Saúde e Segurança do Trabalho (SST) e eSocial. A leitura dos artigos é livre. Ao criar uma conta, você declara que leu e aceita estes termos e a Política de Privacidade.',
+    'A presente Política de Privacidade e Termos de Uso tem como objetivo esclarecer como coletamos, tratamos e protegemos seus dados, bem como estabelecer as regras de uso dos nossos serviços, aplicações e sites desenvolvidos. Ao utilizar nossas plataformas, você concorda com os termos aqui descritos.',
   sections: [
     {
       id: 'servico',
@@ -95,18 +95,19 @@ export const TERMS_OF_USE: LegalDocument = {
     },
     {
       id: 'propriedade-intelectual',
-      title: '5. Conteúdo e propriedade intelectual',
+      title: '5. Propriedade intelectual e funcionalidades sob medida',
       paragraphs: [
-        'Os textos, a organização do conteúdo, o código e a identidade visual da Base SST pertencem aos seus autores. Você pode consultá-los e citá-los, desde que indique a fonte.',
-        'Ao publicar um comentário ou enviar uma sugestão de correção, você autoriza a Base SST a exibir o comentário na plataforma e a utilizar a sugestão na revisão dos artigos.',
+        'Todo o código-fonte, arquitetura, design visual e estruturação dos sistemas desenvolvidos são de propriedade intelectual exclusiva do desenvolvedor titular.',
+        'Caso o cliente solicite o desenvolvimento de funcionalidades sob medida, integrações específicas ou módulos personalizados, o código e a lógica de programação subjacentes a essas novas funcionalidades permanecem como propriedade intelectual exclusiva do desenvolvedor. O cliente recebe uma licença de uso irrevogável (enquanto durar o contrato) para operar a funcionalidade em seu projeto, mas não detém os direitos autorais para revenda, redistribuição ou reaproveitamento do código em outras plataformas não autorizadas, a menos que uma cessão total de direitos seja expressamente acordada e precificada em contrato apartado.',
+        'Ao publicar um comentário ou enviar uma sugestão de correção na Base SST, você autoriza a plataforma a exibir o comentário e a utilizar a sugestão na revisão dos artigos.',
       ],
     },
     {
       id: 'disponibilidade',
-      title: '6. Disponibilidade e limitações',
+      title: '6. Disponibilidade do sistema e SLA',
       paragraphs: [
-        'A Base SST busca manter o serviço disponível e o conteúdo atualizado. Os artigos passam por revisões periódicas, mas podem ocorrer interrupções (por manutenção ou falhas de terceiros) e defasagens em relação a normas recentes.',
-        'Antes de tomar decisões com base no conteúdo, confira a legislação vigente. A Base SST não responde por decisões tomadas exclusivamente a partir do conteúdo informativo, nos limites da legislação aplicável.',
+        'Buscamos manter nossos sistemas e sites operacionais com a maior taxa de disponibilidade possível. Contudo, para garantir a segurança da infraestrutura e responder a eventuais ataques cibernéticos (como ataques DDoS), manutenções emergenciais ou instabilidades nos servidores de hospedagem e nuvem, reservamo-nos o direito de manter a plataforma indisponível por um período de até 72 (setenta e duas) horas consecutivas. Esta janela de tempo é considerada aceitável e necessária para a contenção de danos e restauração segura dos serviços, não configurando quebra de contrato, falha na prestação de serviço ou motivo para reembolso/multa.',
+        'Os artigos passam por revisões periódicas, podendo ocorrer defasagens em relação a normas recentes. Antes de tomar decisões com base no conteúdo, confira a legislação vigente; a plataforma não responde por decisões tomadas exclusivamente a partir do conteúdo informativo, nos limites da legislação aplicável.',
       ],
     },
     {
@@ -118,8 +119,9 @@ export const TERMS_OF_USE: LegalDocument = {
     },
     {
       id: 'alteracoes',
-      title: '8. Alterações destes termos',
+      title: '8. Atualizações destes termos',
       paragraphs: [
+        'Reservamo-nos o direito de atualizar estes Termos e Políticas periodicamente para refletir mudanças tecnológicas ou legais. Recomendamos a revisão constante desta página.',
         'Quando estes termos forem alterados, a versão e a data de revisão exibidas no topo desta página serão atualizadas. Em caso de alteração relevante, um novo aceite poderá ser solicitado.',
       ],
     },
@@ -137,9 +139,9 @@ export const TERMS_OF_USE: LegalDocument = {
 export const PRIVACY_POLICY: LegalDocument = {
   title: 'Política de Privacidade',
   version: PRIVACY_VERSION,
-  updatedAt: '10 de outubro de 2026',
+  updatedAt: '12 de dezembro de 2026',
   intro:
-    'Esta política explica quais dados pessoais a Base SST trata, para quais finalidades, por quanto tempo, com quem eles podem ser compartilhados e como você pode exercer seus direitos, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018).',
+    'A presente Política de Privacidade tem como objetivo esclarecer como coletamos, tratamos e protegemos seus dados pessoais nos serviços, aplicações e sites desenvolvidos, em conformidade com a Lei Geral de Proteção de Dados Pessoais (LGPD — Lei nº 13.709/2018).',
   sections: [
     {
       id: 'responsavel',
@@ -151,8 +153,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     },
     {
       id: 'dados',
-      title: '2. Dados que tratamos',
-      paragraphs: ['Tratamos apenas os dados necessários para oferecer o serviço e protegê-lo:'],
+      title: '2. Coleta e tratamento de dados',
+      paragraphs: [
+        'Nosso compromisso com a Lei Geral de Proteção de Dados (LGPD - Lei nº 13.709/2018) é rigoroso. Coletamos apenas os dados estritamente necessários para o funcionamento das aplicações e para a prestação dos serviços contratados:',
+      ],
       items: [
         'Conta: e-mail, nome de usuário, nome de exibição, perfil de acesso (leitor, editor ou administrador) e situação da conta. A senha nunca é armazenada em texto: guardamos somente um resumo criptográfico gerado com o algoritmo Argon2id.',
         'Perfil complementar (opcional): organização e área de atuação, informadas no cadastro. Você pode deixá-los em branco.',
@@ -205,8 +209,10 @@ export const PRIVACY_POLICY: LegalDocument = {
     },
     {
       id: 'seguranca',
-      title: '6. Segurança',
-      paragraphs: ['Adotamos medidas técnicas para proteger os dados pessoais, entre elas:'],
+      title: '6. Segurança e limitação de responsabilidade sobre vazamentos',
+      paragraphs: [
+        'Empregamos as melhores práticas de desenvolvimento, criptografia e estruturação de banco de dados para garantir a segurança das informações, incluindo:',
+      ],
       items: [
         'senhas protegidas com Argon2id;',
         'sessões em cookies inacessíveis a scripts da página, enviados somente por conexão segura;',
@@ -216,7 +222,7 @@ export const PRIVACY_POLICY: LegalDocument = {
         'exibição de comentários e sugestões como texto simples, sem execução de código.',
       ],
       after: [
-        'Nenhum sistema é totalmente imune a falhas. Se ocorrer um incidente de segurança que possa acarretar risco ou dano relevante, a ANPD e os titulares afetados serão comunicados, conforme o art. 48 da LGPD.',
+        'No entanto, nenhum sistema é imune a ameaças externas. Em caso de ataques cibernéticos de proporções imprevistas, falhas oriundas da infraestrutura dos provedores de hospedagem terceirizados ou vulnerabilidades exploradas por força maior que resultem em vazamento de dados, a responsabilidade do desenvolvedor e da plataforma é limitada às obrigações de notificação tempestiva aos usuários e à Autoridade Nacional de Proteção de Dados (ANPD), conforme o art. 48 da LGPD, não cabendo responsabilização civil ou financeira por danos indiretos decorrentes de atos criminosos de terceiros.',
       ],
     },
     {
@@ -240,16 +246,18 @@ export const PRIVACY_POLICY: LegalDocument = {
     },
     {
       id: 'cookies',
-      title: '8. Cookies e armazenamento no navegador',
+      title: '8. Gerenciamento de cookies e scripts de terceiros',
       paragraphs: [
-        'A Base SST utiliza cookies essenciais para manter a sessão e guarda algumas preferências no seu navegador. O monitoramento de erros e desempenho depende do seu consentimento. A lista completa e os controles estão em Preferências de Cookie.',
+        'Para garantir a sua privacidade e a conformidade técnica com a LGPD, nossa plataforma utiliza um sistema de gerenciamento de consentimento rígido. Nenhum script de terceiros (como ferramentas de analytics, rastreadores de marketing ou pixels de conversão) é carregado ou executado na aplicação antes que o usuário forneça seu consentimento explícito através do nosso banner de cookies. O usuário pode, a qualquer momento, revogar esse consentimento acessando as configurações de privacidade no rodapé do site.',
+        'Os cookies essenciais de sessão e as preferências armazenadas localmente no navegador estão detalhados na página Preferências de Cookie.',
       ],
       links: [{ label: 'Preferências de Cookie', href: '/cookies' }],
     },
     {
       id: 'alteracoes',
-      title: '9. Alterações desta política',
+      title: '9. Atualizações desta política',
       paragraphs: [
+        'Reservamo-nos o direito de atualizar estes Termos e Políticas periodicamente para refletir mudanças tecnológicas ou legais. Recomendamos a revisão constante desta página.',
         'Quando esta política for alterada, a versão e a data de revisão exibidas no topo desta página serão atualizadas. Alterações relevantes serão informadas com destaque e, quando necessário, um novo aceite será solicitado.',
       ],
     },

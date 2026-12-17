@@ -1,5 +1,7 @@
 'use client';
 
+import { hasUserConsented } from '@/features/consent/consent-storage';
+
 export type TelemetryEventType =
   | 'article_view'
   | 'search_performed'
@@ -19,7 +21,7 @@ export interface TelemetryPayload {
  * Usa navigator.sendBeacon se suportado, caindo de volta para fetch keepalive.
  */
 export function trackTelemetryEvent(payload: TelemetryPayload): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !hasUserConsented()) return;
 
   const body = JSON.stringify(payload);
   const endpoint = '/telemetry/events';

@@ -1,63 +1,89 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { ArrowUp } from 'lucide-react';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+'use client';
 
+import React, { useState, useEffect } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useLenis } from '@/context/ScrollContext';
+import { Magnetic } from '@/components/ui/Magnetic';
+import { EASE_EDITORIAL, prefersReducedMotion } from '@/lib/motion';
+
+/**
+ * Botão flutuante contextual BackToTop:
+ * Aparece próximo ao rodapé (scrollY + innerHeight >= scrollHeight - 150)
+ * e retorna ao topo suavemente via lenis.scrollTo(0, { duration: 1.5 }).
+ */
 export const BackToTopButton: React.FC = () => {
   const [visible, setVisible] = useState(false);
-  const btnRef = useRef<HTMLButtonElement>(null);
+  const { scrollTo } = useLenis();
 
   useEffect(() => {
     let ticking = false;
+
+    const evaluateVisibility = () => {
+      const scrollHeight = document.documentElement.scrollHeight;
+      const innerHeight = window.innerHeight;
+      const scrollY = window.scrollY;
+      const totalHeight = scrollHeight - innerHeight;
+
+      if (totalHeight <= 0) {
+        setVisible(false);
+      } else {
+        setVisible(scrollY + innerHeight >= scrollHeight - 150);
+      }
+      ticking = false;
+    };
+
     const handleScroll = () => {
       if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const scrolled = window.scrollY;
-          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-          if (totalHeight > 0) {
-            setVisible(scrolled / totalHeight > 0.3);
-          }
-          ticking = false;
-        });
         ticking = true;
+        window.requestAnimationFrame(evaluateVisibility);
       }
     };
 
+    evaluateVisibility();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
-  useGSAP(() => {
-    if (!btnRef.current) return;
-    if (visible) {
-      gsap.to(btnRef.current, {
-        opacity: 1,
-        y: 0,
-        pointerEvents: 'auto',
-        duration: 0.38,
-        ease: 'power4.out',
-        overwrite: 'auto'
-      });
-    } else {
-      gsap.to(btnRef.current, {
-        opacity: 0,
-        y: 10,
-        pointerEvents: 'none',
-        duration: 0.22,
-        ease: 'power3.in',
-        overwrite: 'auto'
-      });
+  const handleClick = () => {
+    if (prefersReducedMotion()) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
     }
-  }, [visible]);
+    scrollTo(0, { duration: 1.5 });
+  };
 
   return (
-    <button
-      ref={btnRef}
-      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-      aria-label="Voltar ao início da página"
-      className="glass-strong glass-chroma !fixed bottom-6 right-6 z-40 w-12 h-12 !rounded-full flex items-center justify-center text-text-main hover:scale-110 active:scale-90 transition-transform duration-300 ease-[var(--ease-elastic)] transform-gpu will-change-[transform,opacity] cursor-pointer glass-focus opacity-0 pointer-events-none translate-y-2.5"
-    >
-      <ArrowUp size={18} strokeWidth={2} />
-    </button>
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          key="back-to-top-wrapper"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 12 }}
+          transition={{ duration: 0.35, ease: EASE_EDITORIAL }}
+          className="fixed bottom-6 right-6 z-40"
+        >
+          <Magnetic strength={0.3}>
+            <button
+              type="button"
+              onClick={handleClick}
+              aria-label="Voltar ao início da página"
+              className="group glass-strong glass-chroma w-12 h-12 !rounded-full flex items-center justify-center text-text-main border border-[var(--border-hairline)] shadow-lg hover:border-[var(--accent-editorial)] transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer glass-focus"
+            >
+              <ArrowUp
+                size={18}
+                strokeWidth={2}
+                className="group-hover:-translate-y-1 transition-transform duration-300"
+              />
+            </button>
+          </Magnetic>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -1,10 +1,10 @@
 ---
 id: 'ecac'
-question: 'Ecac'
+question: 'e-CAC — Procuração Eletrônica'
 category: 'eSocial'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['e-CAC', 'Procuração Eletrônica', 'eSocial']
+answer: 'Procedimento para cadastro e gestão de Procuração Eletrônica no portal e-CAC da Receita Federal para transmissão de eventos de SST.'
 ---
 
 **Como funciona o cadastro da Procuração Eletrônica?**

@@ -1,18 +1,42 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /admin
+Disallow: /conta/
+Disallow: /conta
 Disallow: /minha-lista
+Disallow: /artigos
+Disallow: /artigo/
+Disallow: /artigo
+Disallow: /auth/
+Disallow: /content/
+Disallow: /telemetry/
+Disallow: /articles-db/
+Disallow: /login
+Disallow: /cadastro
+Disallow: /esqueci-senha
+Disallow: /redefinir-senha
+Disallow: /verificar-email
 
-# Permissão explícita para motores de Inteligência Artificial (AEO)
-# Garante que a base de conhecimento alimente o RAG do Google e OpenAI
+# Diretivas explícitas para crawlers de IA (AEO / LLMs)
 User-agent: Google-Extended
 Allow: /
+
 User-agent: GPTBot
 Allow: /
-User-agent: ClaudeBot
-Allow: /
-User-agent: OmgiliBot
-Allow: /
-User-agent: perplexity-bot
+
+User-agent: OAI-SearchBot
 Allow: /
 
-Sitemap: https://[SEU_DOMINIO_AQUI.com.br]/sitemap.xml
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+# LLMs: https://basesst.com.br/llms.txt
+Sitemap: https://basesst.com.br/sitemap.xml

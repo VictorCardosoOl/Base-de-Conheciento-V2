@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 
 import { parseAuthConfig } from '@/features/auth/config';
 import { executeAuthServiceCall, mapReplyFailure } from '@/features/auth/admin-client';
@@ -44,7 +45,7 @@ export async function fetchDatabaseArticles(
   return { ok: true, value: reply.body as DatabaseArticleList };
 }
 
-export async function fetchDatabaseArticleBySlug(
+export const fetchDatabaseArticleBySlug = cache(async function fetchDatabaseArticleBySlug(
   slugOrId: string,
   accessToken?: string | null
 ): Promise<AdminApiResult<DatabaseArticleItem>> {
@@ -62,73 +63,4 @@ export async function fetchDatabaseArticleBySlug(
     return { ok: false, error: mapReplyFailure(reply) };
   }
   return { ok: true, value: reply.body as DatabaseArticleItem };
-}
-
-export async function createDatabaseArticle(
-  accessToken: string,
-  payload: {
-    title: string;
-    summary: string;
-    content_markdown: string;
-    category?: string;
-    complexity?: string;
-    slug?: string;
-    tags?: string[];
-    allowed_role_ids?: string[];
-    is_published?: boolean;
-  }
-): Promise<AdminApiResult<DatabaseArticleItem>> {
-  const config = parseAuthConfig();
-  const reply = await executeAuthServiceCall(config, accessToken, `/articles-db`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  if (!reply.ok) {
-    return { ok: false, error: mapReplyFailure(reply) };
-  }
-  return { ok: true, value: reply.body as DatabaseArticleItem };
-}
-
-export async function updateDatabaseArticle(
-  accessToken: string,
-  articleId: string,
-  payload: {
-    title?: string;
-    summary?: string;
-    content_markdown?: string;
-    category?: string;
-    complexity?: string;
-    tags?: string[];
-    allowed_role_ids?: string[];
-    is_published?: boolean;
-  }
-): Promise<AdminApiResult<DatabaseArticleItem>> {
-  const config = parseAuthConfig();
-  const reply = await executeAuthServiceCall(config, accessToken, `/articles-db/${articleId}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
-
-  if (!reply.ok) {
-    return { ok: false, error: mapReplyFailure(reply) };
-  }
-  return { ok: true, value: reply.body as DatabaseArticleItem };
-}
-
-export async function deleteDatabaseArticle(
-  accessToken: string,
-  articleId: string
-): Promise<AdminApiResult<void>> {
-  const config = parseAuthConfig();
-  const reply = await executeAuthServiceCall(config, accessToken, `/articles-db/${articleId}`, {
-    method: 'DELETE',
-  });
-
-  if (!reply.ok) {
-    return { ok: false, error: mapReplyFailure(reply) };
-  }
-  return { ok: true, value: undefined };
-}
+});

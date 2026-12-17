@@ -145,7 +145,7 @@ export function HeaderSearch() {
 
       {open && (
         <div id={`${listId}-field`} className="header-search-field" role="search">
-          <Search size={18} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-text-muted" />
+          <Search size={16} strokeWidth={1.7} aria-hidden="true" className="shrink-0 text-text-muted" />
           <input
             ref={inputRef}
             type="search"
@@ -172,7 +172,7 @@ export function HeaderSearch() {
             aria-label="Fechar pesquisa"
             onClick={() => close(true)}
           >
-            <X size={16} aria-hidden="true" />
+            <X size={15} aria-hidden="true" />
           </button>
         </div>
       )}

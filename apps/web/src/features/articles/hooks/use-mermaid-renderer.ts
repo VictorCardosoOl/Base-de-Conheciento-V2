@@ -1,9 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, type RefObject } from 'react';
 
 /**
  * Hook dedicado à inicialização de blocos Mermaid em artigos
  */
-export function useMermaidRenderer(htmlContent: string) {
+export function useMermaidRenderer(
+  htmlContent: string,
+  containerRef?: RefObject<HTMLElement | null>
+) {
   useEffect(() => {
     if (!htmlContent || !htmlContent.includes('language-mermaid')) return;
 
@@ -21,12 +24,15 @@ export function useMermaidRenderer(htmlContent: string) {
           securityLevel: 'strict',
         });
 
-        const nodes = document.querySelectorAll<HTMLElement>('.language-mermaid');
+        const scope = containerRef?.current ?? document;
+        const nodes = scope.querySelectorAll<HTMLElement>('.language-mermaid');
         if (nodes.length > 0) {
           await mermaid.run({ nodes: Array.from(nodes) });
         }
-      } catch {
-        // Silencioso para não poluir logs em caso de digitação parcial
+      } catch (err) {
+        if (process.env.NODE_ENV === 'development') {
+          console.warn('[mermaid] Falha ao renderizar diagrama:', err);
+        }
       }
     };
 
@@ -36,5 +42,5 @@ export function useMermaidRenderer(htmlContent: string) {
       active = false;
       clearTimeout(timer);
     };
-  }, [htmlContent]);
+  }, [htmlContent, containerRef]);
 }

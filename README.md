@@ -18,9 +18,10 @@
   - Minha Lista (`/minha-lista`): fila de leitura personalizada, trilhas de aprendizagem e meta de tempo com progresso.
   - Controles de leitura: Realce de texto, modo Zen, estimativa de leitura e atalhos de navegação.
 
-- 🔎 **Busca Ultrarrápida e Navegação**
+- **Design System de Movimento & UI**
+  - Experiência editorial com `lenis` (scroll suave), `gsap`/`ScrollTrigger` e `motion/react` (`Reveal`, `Magnetic`, `FlipLink`, `Tilt`, `ContentModal`, `EditorialGallery`).
   - Paleta de comandos global (`Ctrl+K` / `Cmd+K`) com busca indexada localmente via MiniSearch.
-  - Navegação responsiva com Drawer lateral e cabeçalho fixo com temas Liquid Glass e alto contraste.
+  - Navegação responsiva com Drawer lateral e cabeçalho adaptativo com tema claro/escuro e alto contraste.
 
 - 👤 **Identidade e Autenticação (RBAC)**
   - Autenticação com papéis granulares: Administrador, Editor e Leitor.
@@ -44,17 +45,20 @@
 ### Instalação e Execução
 
 ```bash
-# Instalar dependências
+# Instalar dependências na raiz do monorepo
 npm install
 
-# Iniciar servidor de desenvolvimento (porta 3000)
-npm run dev
+# Iniciar servidor de desenvolvimento web (porta 3000)
+npm run dev --workspace=apps/web
+
+# Verificar lint, tipagem e testes unitários
+npm run check --workspace=apps/web
 
 # Gerar build de produção
-npm run build
+npm run build --workspace=apps/web
 
 # Iniciar em produção
-npm run start
+npm run start --workspace=apps/web
 ```
 
 ---
@@ -63,9 +67,10 @@ npm run start
 
 ```
 ├── apps/
-│   └── web/
-│       ├── public/                # Assets estáticos, ícones e PWA manifest
-│       ├── scripts/               # Gerador de catálogo estático
+│   ├── api/                       # Backend de autenticação RBAC, comentários e revisões (FastAPI)
+│   └── web/                       # Frontend Next.js (App Router, Tailwind CSS, PWA)
+│       ├── public/                # Assets estáticos, ícones PWA, robots.txt e sitemap.xml
+│       ├── scripts/               # Gerador de catálogo estático e sitemap
 │       └── src/
 │           ├── app/               # Rotas e páginas (App Router)
 │           │   ├── admin/         # Painel administrativo e moderação
@@ -75,12 +80,14 @@ npm run start
 │           │   ├── minha-lista/   # Fila de leitura e metas
 │           │   ├── sobre/         # Apresentação institucional
 │           │   └── ...            # Páginas de autenticação e legais
-│           ├── components/        # Componentes UI reutilizáveis (Liquid Glass)
+│           ├── components/        # Primitivos de UI e Motion Design System
 │           ├── content/artigos/   # Artigos em Markdown versionados
+│           ├── context/           # ScrollContext (Lenis) e provedores globais
+│           ├── data/              # Catálogo gerado, mapeamento de artigos e glossário SST
 │           ├── features/          # Módulos de domínio (articles, auth, reading, etc.)
-│           └── lib/               # Utilitários, storage e segurança
-├── metadata.json                  # Configuração do applet
-└── README.md                      # Documentação
+│           └── lib/               # Utilitários, tokens de motion, storage e segurança
+├── docs/                          # Arquitetura, ADRs e guias operacionais
+└── README.md                      # Documentação principal
 ```
 
 ---

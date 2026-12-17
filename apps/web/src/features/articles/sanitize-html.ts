@@ -34,9 +34,10 @@ const ARTICLE_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowProtocolRelative: false,
   transformTags: {
     img: (tagName, attribs) => {
-      // Validação restrita contra XSS via SVG inline em data URIs
-      if (attribs.src && attribs.src.startsWith('data:')) {
-        const isSafeRasterImage = /^data:image\/(png|jpeg|webp|gif);base64,/i.test(attribs.src);
+      const src = (attribs.src ?? '').trim();
+      // Validação restrita contra XSS via SVG/HTML inline em data URIs (case-insensitive e com trim)
+      if (/^data:/i.test(src)) {
+        const isSafeRasterImage = /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src);
         if (!isSafeRasterImage) {
           return {
             tagName: 'img',
@@ -46,7 +47,7 @@ const ARTICLE_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
       }
       return {
         tagName,
-        attribs,
+        attribs: attribs.src !== undefined ? { ...attribs, src } : attribs,
       };
     },
   },

@@ -1,10 +1,10 @@
 ---
-id: 'funcion-rios-e-declarantes-no-esocial---regras-de-identifica--o'
+id: 'funcionarios-declarantes-regras-identificacao'
 question: 'Funcionários e Declarantes no eSocial - Regras de Identificação'
 category: 'eSocial'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['eSocial', 'Cadastro', 'Declarante', 'Identificação']
+answer: 'Regras de identificação, matrícula e validação cadastral de funcionários e empregadores declarantes no envio de eventos ao eSocial.'
 ---
 
 Funcionário

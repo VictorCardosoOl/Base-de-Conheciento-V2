@@ -86,11 +86,12 @@ describe('página Sobre', () => {
     ).toBeTruthy();
   });
 
-  it('Quem faz: Victor e depois Guilherme; em cada bloco, HTML na ordem foto → texto → link', () => {
+  it('Quem faz: Victor Cardoso; em cada bloco, HTML na ordem foto → texto → link', () => {
     renderPage();
     const section = screen.getByRole('region', { name: 'Quem faz a Base SST' });
     const profiles = within(section).getAllByRole('article');
-    expect(profiles.map((p) => within(p).getByRole('heading', { level: 3 }).textContent)).toEqual(['Victor Cardoso', 'Guilherme Cruz']);
+    expect(profiles.map((p) => within(p).getByRole('heading', { level: 3 }).textContent)).toEqual(['Victor Cardoso']);
+    expect(screen.queryByText(/Guilherme/i)).toBeNull();
     for (const [index, profile] of profiles.entries()) {
       const [photo, text] = Array.from(profile.children) as HTMLElement[];
       expect(photo.className).toMatch(/aspect|glass-card/);
@@ -105,7 +106,6 @@ describe('página Sobre', () => {
     renderPage();
     const expected: Array<[string, string]> = [
       ['Portfólio de Victor Cardoso', 'https://victor-cardoso.vercel.app'],
-      ['Página de links de Guilherme Cruz', 'https://gcruz.dev.br/links'],
       ['LinkedIn de Sabrina Fraguela', 'https://br.linkedin.com/in/sabrinaalvesfraguela'],
       ['GitHub de João Sanchez', 'https://github.com/Juao-crtl-c'],
     ];

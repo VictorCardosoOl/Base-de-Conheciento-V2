@@ -26,14 +26,19 @@
   top: 0;
   width: 100%;
   overflow: hidden;
+  contain: layout paint;
   --se-title-size: clamp(2rem, 4.2vw, 3.75rem);
 }
 
 .scroll-expand__frame {
   position: absolute;
   inset: 0;
-  clip-path: inset(21% 29% 21% 29% round 16px);
-  will-change: clip-path;
+  overflow: hidden;
+  border-radius: 16px;
+  transform: scale3d(0.84, 0.84, 1);
+  transform-origin: center center;
+  will-change: transform;
+  contain: layout paint;
 }
 
 .scroll-expand__media {

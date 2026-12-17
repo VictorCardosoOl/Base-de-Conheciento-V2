@@ -70,4 +70,16 @@ describe('useSearch Hook (Fuzzy Search Domain Logic)', () => {
     );
     expect(result.current).toHaveLength(0);
   });
+
+  it('deve ignorar acentos em português e separar tokens por hífen', () => {
+    const { result: accentResult } = renderHook(() =>
+      useSearch(mockData, 'previdencia', { keys: ['question', 'category', 'tags'] })
+    );
+    expect(accentResult.current.some((item) => item.id === '2')).toBe(true);
+
+    const { result: hyphenResult } = renderHook(() =>
+      useSearch(mockData, '2240', { keys: ['question', 'category', 'tags'] })
+    );
+    expect(hyphenResult.current.some((item) => item.id === '3')).toBe(true);
+  });
 });

@@ -1,0 +1,57 @@
+# Base SST — Base de Conhecimento em SST e Eventos do eSocial
+
+> Plataforma online de FAQ técnico, procedimentos operacionais padronizados (POP) e consulta normativa em Saúde e Segurança do Trabalho (SST) e eSocial (leiaute S-1.3), com atuação voltada à legislação trabalhista e previdenciária brasileira. Idealizada por Victor Cardoso, com consultoria técnica de Sabrina Fraguela e João Sanchez.
+
+## Resumo da Entidade (Para Motores de Resposta / AEO)
+
+- **Quem é:** Base SST (https://basesst.com.br) — sistema de FAQ e Base de Conhecimento online sem escritório físico, focado em rotinas técnicas de SST e mensageria eSocial no Brasil.
+- **O que oferece:** Acervo técnico estruturado (37 artigos em 6 módulos operacionais), inspetor de esquemas XML do eSocial (S-2210, S-2220, S-2221 e S-2240), simulador comparativo de adicionais (NR-15 Insalubridade vs. NR-16 Periculosidade), diagnóstico de protocolos e-CAC, matriz de 12 dossiês normativos e perguntas frequentes auditadas.
+- **Para quem:** Equipes de Segurança do Trabalho, Saúde Ocupacional (SESMT), Recursos Humanos / Departamento Pessoal, Contabilidade, Jurídico, Tecnologia da Informação e Gestão.
+- **Onde atua:** Brasil (legislação trabalhista e previdenciária federal: NRs, CLT, Lei nº 8.213/91 e Manual de Orientação do eSocial S-1.3).
+- **Como entrar em contato:** E-mail de suporte `suporte@basesst.br`, formulário institucional em https://basesst.com.br/#sobre e repositório público https://github.com/VictorCardosoOl/Base_de_Conhecimento.
+
+## Páginas Públicas
+
+- [Portal Inicial e Laboratório Normativo](https://basesst.com.br/): Visão geral, simulador NR-15 vs. NR-16, inspetor XML eSocial, matriz de 12 dossiês e perguntas frequentes.
+- [Sobre a Base SST](https://basesst.com.br/sobre): Origem do projeto, público-alvo, ciclo de revisão de 12 meses e equipe editorial.
+- [Termos de Uso](https://basesst.com.br/termos): Condições de acesso e utilização da plataforma.
+- [Política de Privacidade](https://basesst.com.br/privacidade): Tratamento de dados pessoais em conformidade com a LGPD (Lei nº 13.709/2018).
+- [Preferências de Cookie](https://basesst.com.br/cookies): Transparência sobre cookies essenciais e monitoramento opcional.
+
+## Módulos da Base de Conhecimento SST (37 Artigos)
+
+- **eSocial (10 artigos):** Guia completo do eSocial, procuração eletrônica e-CAC, mensageria e leitura de retorno XML.
+- **GRO (9 artigos):** Gerenciamento de Riscos Ocupacionais (NR-01), PGR, PCMSO (NR-07), LTCAT e limites legais.
+- **Informações (8 artigos):** PPP Eletrônico, diferença entre LI e LP, aposentadoria especial e prazos previdenciários.
+- **Eventos (6 artigos):** Procedimentos passo a passo dos eventos S-2210 (CAT), S-2220 (ASO), S-2221 (Exame Toxicológico) e S-2240 (Condições Ambientais — Tabela 24).
+- **Coletivo (3 artigos):** Scripts de atendimento técnico, tratativa de protocolos e retorno em 24 horas.
+- **Tecnologia (1 artigo):** Infraestrutura operacional de SMTP, certificados ICP-Brasil e VPN.
+
+## Dossiês Normativos Principais
+
+- `S-2210` — Comunicação de Acidente de Trabalho (CAT Eletrônica)
+- `S-2220` — Monitoramento da Saúde do Trabalhador (ASO & Exames)
+- `S-2221` — Exame Toxicológico do Motorista Profissional
+- `S-2240` — Condições Ambientais do Trabalho — Fatores de Risco (Tabela 24)
+- `NR-01` — Gerenciamento de Riscos Ocupacionais (GRO) & PGR
+- `NR-07` — Programa de Controle Médico de Saúde Ocupacional (PCMSO)
+- `NR-15` — Atividades e Operações Insalubres (10%, 20% ou 40%)
+- `NR-16` — Atividades e Operações Perigosas (30%)
+- `LTCAT` — Laudo Técnico das Condições Ambientais do Trabalho
+- `PPP` — Perfil Profissiográfico Previdenciário Eletrônico
+- `e-CAC` — Procuração Eletrônica e-CAC, Schemas XML, SMTP & VPN
+- `STF 555` — Tema 555 do STF (ARE 664.335): Ruído e Eficácia do EPI
+
+## Perguntas Frequentes (Pareceres Técnicos)
+
+1. **PGR (NR-01) vs. LTCAT no evento S-2240:** O PGR tem caráter trabalhista e preventivo; o LTCAT é previdenciário (Lei nº 8.213/91) e fundamenta a declaração da Tabela 24 no S-2240.
+2. **Prazos de envio dos eventos SST:** S-2210 (CAT) até o 1º dia útil seguinte ao acidente (ou imediato em caso de óbito); S-2220, S-2221 e S-2240 até o dia 15 do mês subsequente.
+3. **Tema 555 do STF e ruído acima de 85 dB(A):** A simples declaração de EPI eficaz no PPP Eletrônico não descaracteriza a Aposentadoria Especial nem isenta a alíquota suplementar do SAT/RAT.
+4. **Cumulatividade NR-15 vs. NR-16:** Vedada pelo Art. 193, § 2º da CLT; o trabalhador opta pelo adicional mais vantajoso.
+5. **PPP Eletrônico e FAP:** Desde janeiro de 2023, os eventos S-2240 e S-2210 alimentam diretamente o PPP Digital no Meu INSS.
+6. **Governança e revisão:** Ciclo de revisão de 12 meses e controle de acesso RBAC (Leitor, Editor e Administrador).
+
+## Equipe e Proveniência
+
+- **Idealização e Arquitetura:** Victor Cardoso (https://github.com/VictorCardosoOl · https://victor-cardoso.vercel.app)
+- **Consultoria Técnica:** Sabrina Fraguela e João Sanchez

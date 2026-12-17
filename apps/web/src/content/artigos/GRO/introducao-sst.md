@@ -1,10 +1,10 @@
 ---
-id: 'introdu--o---sst--conclu-do'
-question: 'Introdução à SST- Concluído'
+id: 'introducao-sst'
+question: 'Introdução à SST'
 category: 'GRO'
 date: '04 Sep 2026'
-tags: ['Importado']
-answer: 'Artigo importado automaticamente.'
+tags: ['SST', 'GRO', 'NR-01', 'Fundamentos']
+answer: 'Conceitos fundamentais de Saúde e Segurança do Trabalho (SST), prevenção de acidentes, doenças ocupacionais e conformidade trabalhista.'
 ---
 
 **Introdução à SST**

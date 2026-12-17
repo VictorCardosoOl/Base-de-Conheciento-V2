@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { buildLoginRedirect } from '@/features/auth/redirect';
 import { USER_ADMIN_ROLES, loadSessionDeps, requireRole } from '@/features/auth/session';
 import { listCompanies } from '@/features/auth/companies';
+import { parsePageNumber, parseSearchTerm } from '@/lib/admin-params';
 import { CompaniesManager } from './CompaniesManager';
 
 export const dynamic = 'force-dynamic';
@@ -16,16 +17,6 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const PAGE_SIZE = 20;
 
-function pageNumber(value: string | string[] | undefined): number {
-  const n = typeof value === 'string' && /^\d{1,6}$/.test(value) ? Number(value) : 1;
-  return n >= 1 ? n : 1;
-}
-
-function searchTerm(value: string | string[] | undefined): string {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return (raw ?? '').trim().slice(0, 150);
-}
-
 export default async function EmpresasPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const deps = await loadSessionDeps();
@@ -36,8 +27,8 @@ export default async function EmpresasPage({ searchParams }: { searchParams: Sea
     redirect('/admin');
   }
 
-  const page = pageNumber(params.pagina);
-  const query = searchTerm(params.q);
+  const page = parsePageNumber(params.pagina);
+  const query = parseSearchTerm(params.q);
 
   const result = await listCompanies(deps.config, accessToken, {
     limit: PAGE_SIZE,

@@ -1,3 +1,9 @@
+/**
+ * @author Victor Cardoso <https://github.com/VictorCardosoOl>
+ * @provenance vc_f7d89e2a_cunyha_77440146
+ * @brand BRASIL █ ARTE
+ */
+
 import { FAQItem, Category } from './types';
 import catalog from '@/data/catalog.json';
 import { ARTICLE_CONTENT_MAP } from '@/data/mapping';

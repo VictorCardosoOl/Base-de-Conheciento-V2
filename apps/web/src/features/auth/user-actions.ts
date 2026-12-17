@@ -19,6 +19,7 @@ import {
   type AdminApiError,
 } from './users';
 import { displayNameProblem, isValidUsername, normalizeUsername } from './identity';
+import { UUID_RE as UUID } from '@/lib/admin-params';
 
 /**
  * Regras das Server Actions de /admin/usuarios. Cada ação:
@@ -48,7 +49,6 @@ export function defaultUserActionDeps(): UserActionDeps {
   return { generatePassword: generateTemporaryPassword };
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ROLES: readonly Role[] = ['admin', 'editor', 'user'];
 // Validação completa do formato é do AuthService; aqui só o suficiente para barrar lixo.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

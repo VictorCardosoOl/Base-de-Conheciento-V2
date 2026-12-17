@@ -3,7 +3,10 @@ function buildReturnTarget(
   path: string,
   searchParams?: Record<string, string | string[] | undefined> | URLSearchParams
 ): string {
-  const safePath = path.startsWith('/') && !path.startsWith('//') ? path : '/';
+  const safePath =
+    path.startsWith('/') && !path.startsWith('//') && !path.startsWith('/\\') && !/[\u0000-\u001f\u007f]/.test(path)
+      ? path
+      : '/';
   const query = new URLSearchParams();
   const entries =
     searchParams instanceof URLSearchParams
@@ -63,6 +66,17 @@ export function sanitizeNextPath(value: unknown, fallback = '/artigos'): string 
   if (url.origin !== SAME_ORIGIN_BASE) return fallback;
   if (url.pathname === '/login' || url.pathname.startsWith('/login/')) return fallback;
   // Voltar para a troca de senha ou para o cadastro depois de concluí-los seria um ciclo.
-  if (url.pathname === PASSWORD_CHANGE_PATH || url.pathname === '/cadastro') return fallback;
+  if (
+    url.pathname === PASSWORD_CHANGE_PATH ||
+    url.pathname.startsWith(`${PASSWORD_CHANGE_PATH}/`) ||
+    url.pathname === '/cadastro' ||
+    url.pathname.startsWith('/cadastro/')
+  ) {
+    return fallback;
+  }
+  const blockedPrefixes = ['/auth', '/api', '/content', '/telemetry', '/articles-db'];
+  if (blockedPrefixes.some((p) => url.pathname === p || url.pathname.startsWith(`${p}/`))) {
+    return fallback;
+  }
   return `${url.pathname}${url.search}${url.hash}`;
 }

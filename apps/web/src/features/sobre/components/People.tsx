@@ -48,7 +48,7 @@ function Portrait({ name, photo, shape }: { name: string; photo?: string; shape:
       ? 'aspect-[4/5] w-full rounded-[calc(var(--glass-radius-lg)-0.5rem)]'
       : 'h-16 w-16 rounded-2xl';
   return (
-    <div className={`relative overflow-hidden ${frame} bg-[linear-gradient(150deg,var(--mesh-1),var(--glass-accent-deep))]`}>
+    <div className={`group relative overflow-hidden ${frame} bg-[linear-gradient(150deg,var(--mesh-1),var(--glass-accent-deep))]`}>
       {photo ? (
         <Image
           src={photo}
@@ -56,7 +56,7 @@ function Portrait({ name, photo, shape }: { name: string; photo?: string; shape:
           fill
           loading="lazy"
           sizes={shape === 'portrait' ? '(min-width: 1024px) 320px, 90vw' : '64px'}
-          className="object-cover"
+          className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 will-change-transform"
         />
       ) : (
         // Sem foto: as iniciais são decorativas (o nome está no título ao lado).

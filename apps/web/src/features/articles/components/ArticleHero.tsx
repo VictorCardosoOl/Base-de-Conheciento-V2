@@ -3,6 +3,7 @@ import React from 'react';
 import Link from 'next/link';
 import { CalendarDays, Clock, RefreshCcw, UserCheck, UserRound } from 'lucide-react';
 import type { FAQItem } from '@/features/articles/types';
+import { Reveal } from '@/components/ui/Reveal';
 
 /** O suficiente de um artigo do catálogo (FAQItem) ou lido do Markdown (ArticleFile). */
 type HeroArticle = Pick<FAQItem, 'question' | 'answer' | 'lastReviewed' | 'validityMonths' | 'verifiedBy'> & {
@@ -75,17 +76,21 @@ export function ArticleHero({
           ) : null}
         </div>
 
-        <Heading
-          id={titleId}
-          className="font-serif font-normal text-[var(--text-main)] text-[clamp(2.15rem,1.7rem+2.8vw,3.85rem)] leading-[1.08] tracking-[-0.03em] max-w-4xl"
-        >
-          {article.question}
-        </Heading>
+        <Reveal variant="clip">
+          <Heading
+            id={titleId}
+            className="font-serif font-normal text-[var(--text-main)] text-[clamp(2.15rem,1.7rem+2.8vw,3.85rem)] leading-[1.08] tracking-[-0.03em] max-w-4xl"
+          >
+            {article.question}
+          </Heading>
+        </Reveal>
 
         {article.answer && (
-          <p className="mt-5 sm:mt-6 text-[clamp(1.075rem,1rem+0.35vw,1.3rem)] leading-[1.6] text-[var(--text-secondary)] max-w-3xl font-serif italic font-normal">
-            {article.answer}
-          </p>
+          <Reveal variant="translate" delay={80}>
+            <p className="mt-5 sm:mt-6 text-[clamp(1.075rem,1rem+0.35vw,1.3rem)] leading-[1.6] text-[var(--text-secondary)] max-w-3xl font-serif italic font-normal">
+              {article.answer}
+            </p>
+          </Reveal>
         )}
 
         <div className="mt-7 pt-5 border-t border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-4">

@@ -9,8 +9,9 @@ import { useSearch } from '@/features/search/use-search';
 import { ReadingExperienceService } from '@/features/reading/reading-experience-service';
 import { useFocusTrap } from '@/hooks/use-focus-trap';
 import { useDebounce } from '@/hooks/use-debounce';
-import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useLenis } from '@/context/ScrollContext';
+import { SPRING_SHEET_ENTER, TWEEN_SHEET_EXIT, usePrefersReducedMotion } from '@/lib/motion';
 
 // Fora do componente: um objeto novo a cada render refaria o índice de busca inteiro.
 const PALETTE_SEARCH = { keys: ['question', 'tags', 'answer', 'category', 'searchText'], threshold: 0.4 };
@@ -41,35 +42,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   onSelectQueue,
 }) => {
   const [inputValue, setInputValue] = useState('');
+  const reduced = usePrefersReducedMotion();
+  const { stop, start } = useLenis();
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const backdropRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
-  
-  const [mounted, setMounted] = useState(false);
-
-  // Handle open/close animations
-  useGSAP(() => {
-    if (isOpen) {
-      setMounted(true);
-    } else if (mounted) {
-      // Animate out
-      const tl = gsap.timeline({
-        onComplete: () => setMounted(false)
-      });
-      if (backdropRef.current) tl.to(backdropRef.current, { opacity: 0, duration: 0.22, ease: 'power3.in' }, 0);
-      if (modalRef.current) tl.to(modalRef.current, { opacity: 0, scale: 0.97, y: 6, duration: 0.22, ease: 'power3.in' }, 0);
-    }
-  }, [isOpen]);
-
-  useGSAP(() => {
-    if (mounted && isOpen) {
-      // Animate in
-      if (backdropRef.current) gsap.fromTo(backdropRef.current, { opacity: 0 }, { opacity: 1, duration: 0.22, ease: 'power4.out' });
-      if (modalRef.current) gsap.fromTo(modalRef.current, { opacity: 0, scale: 0.96, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: 'power4.out', delay: 0.05 });
-    }
-  }, [mounted]);
 
   useFocusTrap(modalRef, isOpen);
 
@@ -87,7 +64,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   // Reset input and focus when opening
   useEffect(() => {
     if (isOpen) {
-      inputRef.current?.focus();
+      const rafId = window.requestAnimationFrame(() => {
+        inputRef.current?.focus();
+      });
+      return () => window.cancelAnimationFrame(rafId);
     }
   }, [isOpen]);
 
@@ -110,43 +90,61 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
   }, [debouncedInput]);
 
-  // Lock Body Scroll & Handle ESC
+  // Lock Body Scroll, pause main Lenis & Handle ESC
   useEffect(() => {
     if (isOpen) {
+      const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
+      stop();
       const handleEsc = (e: KeyboardEvent) => {
         if (e.key === 'Escape') onClose();
       };
       window.addEventListener('keydown', handleEsc);
       return () => {
-        document.body.style.overflow = 'unset';
+        document.body.style.overflow = prevOverflow;
+        start();
         window.removeEventListener('keydown', handleEsc);
       };
     }
-  }, [isOpen, onClose]);
-
-  if (!mounted) return null;
+  }, [isOpen, onClose, stop, start]);
 
   return (
-    <div
-      ref={containerRef}
-      className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4 sm:px-6"
-    >
-      {/* Backdrop */}
-      <div
-        ref={backdropRef}
-        className="fixed inset-0 bg-stone-900/40 dark:bg-black/80 will-change-[opacity]"
-        onClick={onClose}
-      />
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-start justify-center pt-[15vh] px-4 sm:px-6"
+        >
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : 0.25, ease: 'easeInOut' }}
+            className="fixed inset-0 bg-stone-900/40 dark:bg-black/80 will-change-[opacity]"
+            onClick={onClose}
+          />
 
-      {/* Modal Content */}
-      <div
-        ref={modalRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Comandos e Busca"
-        className="w-full max-w-2xl relative will-change-[transform,opacity] transform-gpu"
-      >
+          {/* Modal Content */}
+          <motion.div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Comandos e Busca"
+            initial={reduced ? false : { opacity: 0, scale: 0.96, y: 12 }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              y: 0,
+              transition: reduced ? { duration: 0 } : SPRING_SHEET_ENTER,
+            }}
+            exit={{
+              opacity: 0,
+              scale: 0.97,
+              y: 8,
+              transition: reduced ? { duration: 0 } : TWEEN_SHEET_EXIT,
+            }}
+            className="w-full max-w-2xl relative will-change-transform"
+          >
         <Command
           className="w-full bg-transparent outline-none flex flex-col gap-4"
           loop
@@ -170,7 +168,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           {/* Lista de Resultados */}
           <div className="bg-white dark:bg-[#151A21] rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.08)] dark:shadow-[0_12px_40px_rgb(0,0,0,0.45)] border border-stone-200/50 dark:border-white/10 overflow-hidden">
             <Command.List
-              className="max-h-[50vh] overflow-y-auto p-4 scroll-py-2 no-scrollbar"
+              data-lenis-prevent
+              className="max-h-[50vh] overflow-y-auto overscroll-contain p-4 scroll-py-2 no-scrollbar"
               aria-live="polite"
               aria-atomic="true"
             >
@@ -183,9 +182,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                 </p>
                 <button 
                   onClick={() => {
-                    window.location.href = `mailto:suporte@exemplo.com?subject=Sugestão de Artigo: ${encodeURIComponent(inputValue)}`;
+                    window.location.href = `mailto:suporte@basesst.br?subject=Sugestão de Artigo: ${encodeURIComponent(inputValue)}`;
                   }}
-                  className="px-4 py-2 bg-stone-900 dark:bg-[#2E665A] text-white rounded-lg text-sm font-medium hover:opacity-90 transition-opacity"
+                  className="px-5 py-2.5 bg-stone-900 dark:bg-[#2E665A] text-white rounded-full text-sm font-medium hover:opacity-90 transition-all duration-300 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
                 >
                   Solicitar artigo sobre &quot;{inputValue.substring(0, 20)}{inputValue.length > 20 ? '...' : ''}&quot;
                 </button>
@@ -252,18 +251,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       <div className="flex items-center gap-4 min-w-0 flex-1">
                         <Search className="w-4 h-4 text-stone-400 shrink-0 group-hover:text-stone-600 dark:group-hover:text-stone-300 transition-colors" strokeWidth={2} />
                         <span className="font-sans text-base font-normal truncate">
-                           {inputValue ? (
-                             <>
-                               <span className="text-stone-400">{inputValue}</span>
-                               <span className="text-stone-800 dark:text-[#F2F0EB] ml-1">
-                                 {item.question.toLowerCase().startsWith(inputValue.toLowerCase()) 
-                                   ? item.question.substring(inputValue.length) 
-                                   : item.question}
-                               </span>
-                             </>
-                           ) : (
-                             <span className="text-stone-800 dark:text-[#F2F0EB]">{item.question}</span>
-                           )}
+                          <span className="text-stone-800 dark:text-[#F2F0EB]">{item.question}</span>
                         </span>
                       </div>
                     </Command.Item>
@@ -290,7 +278,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             </Command.List>
           </div>
         </Command>
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };

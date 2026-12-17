@@ -10,7 +10,8 @@
   }
 
   /* Oculta barras de navegação, cabeçalhos do site, rodapés, botões e widgets */
-  header,
+  .app-header,
+  [data-testid="smart-navbar"],
   footer,
   nav,
   aside,

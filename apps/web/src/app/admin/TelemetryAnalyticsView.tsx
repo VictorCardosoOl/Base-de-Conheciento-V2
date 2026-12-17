@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { Activity, BookOpen, Search, AlertCircle, TrendingUp, Users, Clock, Timer } from 'lucide-react';
+import { authFetch } from '@/features/auth/client';
 
 interface SupervisorMetrics {
   total_users: number;
@@ -44,9 +45,9 @@ export function TelemetryAnalyticsView({
       try {
         const url = isSuperAdmin
           ? '/telemetry/admin/telemetry/metrics'
-          : `/telemetry/admin/telemetry/company-metrics${companyId ? `?company_id=${companyId}` : ''}`;
+          : `/telemetry/admin/telemetry/company-metrics${companyId ? `?company_id=${encodeURIComponent(companyId)}` : ''}`;
 
-        const res = await fetch(url);
+        const res = await authFetch(url);
         if (!res.ok) {
           throw new Error(`Falha ao carregar métricas (${res.status})`);
         }
@@ -153,7 +154,7 @@ export function TelemetryAnalyticsView({
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {superAdminData.content_gaps_global.map((gap) => (
                   <li key={gap.term} className="py-2.5 flex justify-between items-center text-sm">
-                    <span className="font-mono text-xs text-amber-600 dark:text-amber-400">"{gap.term}"</span>
+                    <span className="font-mono text-xs text-amber-600 dark:text-amber-400">&ldquo;{gap.term}&rdquo;</span>
                     <span className="ui-badge text-xs font-mono">{gap.count} buscas sem resposta</span>
                   </li>
                 ))}
@@ -239,7 +240,7 @@ export function TelemetryAnalyticsView({
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {supervisorData.gap_searches_zero_results.map((gap) => (
                   <li key={gap.term} className="py-2.5 flex justify-between items-center text-sm">
-                    <span className="font-mono text-xs text-amber-600 dark:text-amber-400">"{gap.term}"</span>
+                    <span className="font-mono text-xs text-amber-600 dark:text-amber-400">&ldquo;{gap.term}&rdquo;</span>
                     <span className="ui-badge text-xs font-mono">{gap.count} vezes</span>
                   </li>
                 ))}

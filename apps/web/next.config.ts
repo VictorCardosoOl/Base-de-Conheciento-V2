@@ -1,3 +1,9 @@
+/**
+ * @author Victor Cardoso <https://github.com/VictorCardosoOl>
+ * @provenance vc_f7d89e2a_cunyha_77440146
+ * @brand BRASIL █ ARTE
+ */
+
 import type { NextConfig } from 'next';
 import { isAuthConfigured, parseAuthConfig } from './src/features/auth/config';
 import { securityHeaders } from './src/lib/security-headers';

@@ -11,15 +11,20 @@ import { useReadingQueue } from '@/features/reading/use-reading-queue';
 import { initTelemetry, stopTelemetry } from '@/features/analytics/telemetry';
 import { SessionSummaryContext, useSessionSummary } from '@/features/auth/use-session-summary';
 import { Category, FAQItem } from '@/features/articles/types';
-import { useThemePreference } from '../use-theme-preference';
+import { applyThemeToDom } from '../use-theme-preference';
 import { useCommandPaletteShortcuts } from '../use-command-palette-shortcuts';
 import { LiquidGlassEffects } from './LiquidGlassEffects';
 import { SmoothScroll } from './SmoothScroll';
 import { ToastProvider } from '@/components/ui/Toast';
+import { GrainBackground } from '@/components/motion/GrainBackground';
+import { ScrollProgress } from '@/components/motion/ScrollProgress';
+import { PageTransitionProvider } from '@/components/motion/PageTransition';
 
 import { CommandPalette } from '@/features/search/components/CommandPalette';
 import { BackToTopButton } from './BackToTopButton';
 import { CookieBanner } from '@/features/consent/components/CookieBanner';
+import { InactivityLogoutGuard } from '@/features/auth/components/InactivityLogoutGuard';
+import { DevConsoleSignature } from './DevConsoleSignature';
 
 const MAIN_LAYOUT_PADDING_CLASS = 'pt-24 md:pt-32 2xl:pt-40 3xl:pt-48 4xl:pt-56 px-6 md:px-12 2xl:px-16 3xl:px-24 4xl:px-32';
 const SOBRE_CATEGORY = 'Sobre' as Category;
@@ -36,7 +41,6 @@ export function ClientLayout({ children }: Readonly<{ children: React.ReactNode 
 function ClientLayoutContent({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const { isDarkMode, setIsDarkMode } = useThemePreference();
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
 
@@ -67,24 +71,12 @@ function ClientLayoutContent({
   const isPublicInstitutionalOrAuth =
     isInstitutionalLanding || isAuthRoute || (pathname === '/sobre' && !isAuthenticated);
 
-  // Páginas institucionais (landing page, login, cadastro) permanecem estritamente no tema claro.
-  const isInstitutionalOrAuthPage =
-    isInstitutionalLanding || isAuthRoute || pathname === '/sobre';
-  const effectiveDarkMode = isInstitutionalOrAuthPage ? false : isDarkMode;
+  // Estética Archival Editorial Light estrita (sem modo escuro em toda a aplicação).
+  const effectiveDarkMode = false;
 
   useEffect(() => {
-    if (isInstitutionalOrAuthPage) {
-      document.documentElement.classList.remove('dark');
-      document.documentElement.classList.add('theme-alabaster');
-      document.documentElement.dataset.theme = 'light';
-      document.documentElement.style.colorScheme = 'light';
-      if (document.body) {
-        document.body.classList.remove('dark');
-        document.body.classList.add('theme-alabaster');
-        document.body.dataset.theme = 'light';
-      }
-    }
-  }, [isInstitutionalOrAuthPage, pathname]);
+    applyThemeToDom(false);
+  }, [pathname]);
 
   useCommandPaletteShortcuts(setIsCommandPaletteOpen, isArticleRoute, !isPublicInstitutionalOrAuth);
 
@@ -102,7 +94,7 @@ function ClientLayoutContent({
   const isSobreRoute = pathname === '/sobre';
   const effectiveCategory = isSobreRoute ? SOBRE_CATEGORY : currentCategory;
 
-  const toggleDark = () => setIsDarkMode((prev) => !prev);
+  const toggleDark = () => {};
   const goToQueue = (close?: () => void) => {
     router.push('/minha-lista');
     close?.();
@@ -141,7 +133,7 @@ function ClientLayoutContent({
       toggleDark={toggleDark}
       onSelectQueue={() => goToQueue()}
       queueCount={queue.length}
-      onLogoClick={() => setCurrentCategory(null)}
+      onLogoClick={() => handleCategorySelect(null)}
       session={session}
     />
   );
@@ -176,36 +168,42 @@ function ClientLayoutContent({
 
   return (
     <SessionSummaryContext.Provider value={session}>
+      <DevConsoleSignature />
       <SmoothScroll>
-        {!isInstitutionalLanding && <LiquidGlassEffects />}
-        <div className="relative z-10 flex min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] selection:bg-selection">
-          {sidebar}
-          {commandPalette}
+        <PageTransitionProvider>
+          <GrainBackground />
+          <ScrollProgress />
+          {!isInstitutionalLanding && <LiquidGlassEffects />}
+          <div className="relative z-10 flex min-h-screen bg-transparent text-[var(--text-primary)] selection:bg-selection">
+            {sidebar}
+            {commandPalette}
 
-          <main className="flex-1 w-full relative">
-            <div className={mainWrapperClass}>
-              <div ref={containerRef} className="w-full">
-                {children}
+            <main className="flex-1 w-full relative">
+              <div className={mainWrapperClass}>
+                <div ref={containerRef} className="w-full">
+                  {children}
+                </div>
               </div>
-            </div>
-          </main>
-        </div>
+            </main>
+          </div>
 
-        {!isInstitutionalLanding &&
-          (useInstitutionalChrome ? (
-            <InstitutionalFooter
-              onOpenLogin={() => router.push('/login')}
-              onOpenRegister={() => router.push('/cadastro')}
-              onOpenSearch={() => setIsCommandPaletteOpen(true)}
-            />
-          ) : (
-            <Footer />
-          ))}
+          {!isInstitutionalLanding &&
+            (useInstitutionalChrome ? (
+              <InstitutionalFooter
+                onOpenLogin={() => router.push('/login')}
+                onOpenRegister={() => router.push('/cadastro')}
+                onOpenSearch={() => setIsCommandPaletteOpen(true)}
+              />
+            ) : (
+              <Footer />
+            ))}
 
-        <Suspense fallback={null}>
-          <BackToTopButton />
-          <CookieBanner />
-        </Suspense>
+          <Suspense fallback={null}>
+            <BackToTopButton />
+            <CookieBanner />
+          </Suspense>
+          {!isAuthRoute && <InactivityLogoutGuard authenticated={isAuthenticated} />}
+        </PageTransitionProvider>
       </SmoothScroll>
     </SessionSummaryContext.Provider>
   );

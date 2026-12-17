@@ -1,10 +1,10 @@
-# 🧩 Guia de contribuição da BaseCore
+# 🧩 Guia de contribuição do Frontend (`apps/web` — Base SST)
 
-Regras específicas da BaseCore para manter o código limpo, coeso e alinhado às decisões de arquitetura.
+Regras específicas de `apps/web` (Base SST) para manter o código limpo, coeso e alinhado às decisões de arquitetura.
 
 > **Nota:** fluxo de branches, padrão de commits, testes, CI e regras de segredos valem para o repositório
 > inteiro e estão no [CONTRIBUTING.md da raiz](../../CONTRIBUTING.md). Este guia trata só do que é
-> específico da BaseCore.
+> específico de `apps/web`.
 
 ---
 

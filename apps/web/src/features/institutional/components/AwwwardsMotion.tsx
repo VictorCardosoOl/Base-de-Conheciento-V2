@@ -1,16 +1,20 @@
+'use client';
+
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useMemo } from 'react';
-import gsap from 'gsap';
+import React, { useMemo } from 'react';
 import { motion } from 'motion/react';
-import { calculateMagneticPull, tokenizeSplitText } from '../utils/sstCalculations';
+import { tokenizeSplitText } from '../utils/sstCalculations';
+import { EASE_EDITORIAL, usePrefersReducedMotion } from '@/lib/motion';
+import { Magnetic } from '@/components/ui/Magnetic';
 
-export const EASE_AWWWARDS: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const EASE_AWWWARDS = EASE_EDITORIAL;
 
 interface SplitTextRevealProps {
+  id?: string;
   text: string;
   highlightText?: string;
   className?: string;
@@ -22,17 +26,19 @@ interface SplitTextRevealProps {
 
 /**
  * Editorial Word-Level Reveal:
- * Animates each word smoothly on scroll/view with a clean vertical rise,
- * avoiding heavy character-by-character DOM span soup while preserving natural kerning.
+ * Um único observador de viewport orquestra o escalonamento das palavras,
+ * eliminando múltiplos IntersectionObservers por título e evitando engasgos.
  */
 export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
+  id,
   text,
   highlightText,
   className = '',
-  highlightClassName = 'italic font-normal',
+  highlightClassName = 'italic font-medium',
   as: Tag = 'h2',
   delay = 0,
 }) => {
+  const reduced = usePrefersReducedMotion();
   const wordTokens = useMemo(
     () => tokenizeSplitText(text, highlightText),
     [text, highlightText]
@@ -41,32 +47,52 @@ export const SplitTextReveal: React.FC<SplitTextRevealProps> = ({
   const fullAccessibleText = highlightText ? `${text} ${highlightText}` : text;
 
   return (
-    <Tag aria-label={fullAccessibleText} className={className}>
-      <span aria-hidden="true" className="inline">
+    <Tag id={id} aria-label={fullAccessibleText} className={className}>
+      <motion.span
+        aria-hidden="true"
+        className="inline"
+        initial={reduced ? 'visible' : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+        variants={{
+          hidden: {},
+          visible: {
+            transition: {
+              delayChildren: delay,
+              staggerChildren: 0.035,
+            },
+          },
+        }}
+      >
         {wordTokens.map((wordObj, wIdx) => (
           <React.Fragment key={`word-${wIdx}`}>
-            <motion.span
-              data-split-word={wordObj.word}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-8%' }}
-              transition={{
-                duration: 0.55,
-                delay: delay + wIdx * 0.035,
-                ease: EASE_AWWWARDS,
-              }}
-              className={`inline-block whitespace-nowrap ${
-                wordObj.isHighlight
-                  ? `${highlightClassName} text-[var(--accent-editorial)]`
-                  : ''
-              }`}
-            >
-              {wordObj.word}
-            </motion.span>
+            <span className="inline-block overflow-hidden align-bottom py-[0.06em] -my-[0.06em] pr-[0.06em] -mr-[0.06em]">
+              <motion.span
+                data-split-word={wordObj.word}
+                variants={{
+                  hidden: { opacity: 0, y: '100%' },
+                  visible: {
+                    opacity: 1,
+                    y: '0%',
+                    transition: {
+                      duration: 0.5,
+                      ease: EASE_EDITORIAL,
+                    },
+                  },
+                }}
+                className={`inline-block whitespace-nowrap ${
+                  wordObj.isHighlight
+                    ? `${highlightClassName} text-[var(--accent-editorial)]`
+                    : ''
+                }`}
+              >
+                {wordObj.word}
+              </motion.span>
+            </span>
             {wIdx < wordTokens.length - 1 && ' '}
           </React.Fragment>
         ))}
-      </span>
+      </motion.span>
     </Tag>
   );
 };
@@ -79,44 +105,12 @@ interface MagneticProps {
 
 export const MagneticWrapper: React.FC<MagneticProps> = ({
   children,
-  strength = 0.14,
+  strength = 0.25,
   className = 'inline-block',
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const quickXRef = useRef<gsap.QuickToFunc | null>(null);
-  const quickYRef = useRef<gsap.QuickToFunc | null>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    quickXRef.current = gsap.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' });
-    quickYRef.current = gsap.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' });
-  }, []);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-    const pull = calculateMagneticPull(e.clientX, e.clientY, centerX, centerY, strength);
-    quickXRef.current?.(pull.x);
-    quickYRef.current?.(pull.y);
-  };
-
-  const handleMouseLeave = () => {
-    quickXRef.current?.(0);
-    quickYRef.current?.(0);
-  };
-
   return (
-    <div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={`${className} will-change-transform`}
-    >
+    <Magnetic strength={strength} className={className}>
       {children}
-    </div>
+    </Magnetic>
   );
 };

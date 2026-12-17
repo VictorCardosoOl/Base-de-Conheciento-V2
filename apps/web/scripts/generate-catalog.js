@@ -4,6 +4,42 @@ import matter from 'gray-matter';
 
 const CONTENT_DIR = path.join(process.cwd(), 'src', 'content', 'artigos');
 const DATA_DIR = path.join(process.cwd(), 'src', 'data');
+const PUBLIC_DIR = path.join(process.cwd(), 'public');
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://basesst.com.br'
+).replace(/\/+$/, '');
+const SITEMAP_LASTMOD =
+  process.env.SITEMAP_LASTMOD?.trim() || new Date().toISOString().slice(0, 10);
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function buildSitemapXml() {
+  const publicRoutes = [
+    { path: '/', changefreq: 'weekly', priority: '1.0' },
+    { path: '/sobre', changefreq: 'monthly', priority: '0.8' },
+    { path: '/termos', changefreq: 'monthly', priority: '0.5' },
+    { path: '/privacidade', changefreq: 'monthly', priority: '0.5' },
+    { path: '/cookies', changefreq: 'monthly', priority: '0.5' },
+  ];
+
+  const entries = publicRoutes.map(
+    (route) => `  <url>
+    <loc>${escapeXml(`${SITE_URL}${route.path}`)}</loc>
+    <lastmod>${SITEMAP_LASTMOD}</lastmod>
+    <changefreq>${route.changefreq}</changefreq>
+    <priority>${route.priority}</priority>
+  </url>`
+  );
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`;
+}
 
 async function ensureDir(dir) {
   try {
@@ -121,6 +157,11 @@ async function generateCatalog() {
   await fs.promises.writeFile(
     path.join(DATA_DIR, 'mapping.ts'),
     mappingLines.join('\n') + '\n'
+  );
+  await ensureDir(PUBLIC_DIR);
+  await fs.promises.writeFile(
+    path.join(PUBLIC_DIR, 'sitemap.xml'),
+    buildSitemapXml()
   );
 }
 

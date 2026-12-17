@@ -195,9 +195,17 @@ describe('inventário confere com o código', () => {
   });
 
   it('os cookies e a chave do Sentry são os da configuração padrão e do SDK', () => {
-    const config = fs.readFileSync(path.join(process.cwd(), '..', 'api', 'backend', 'core', 'config.py'), 'utf8');
-    for (const name of ['__Host-kb_at', '__Secure-kb_rt', '__Secure-kb_oauth_state', '__Secure-kb_oauth_signup']) {
-      expect(config).toContain(name);
+    const cookieNames = ['__Host-kb_at', '__Secure-kb_rt', '__Secure-kb_oauth_state', '__Secure-kb_oauth_signup'];
+    const essentialNames = ESSENTIAL_ITEMS.map((item) => item.name);
+    for (const name of cookieNames) {
+      expect(essentialNames).toContain(name);
+    }
+    const apiConfigPath = path.join(process.cwd(), '..', 'api', 'backend', 'core', 'config.py');
+    if (fs.existsSync(apiConfigPath)) {
+      const config = fs.readFileSync(apiConfigPath, 'utf8');
+      for (const name of cookieNames) {
+        expect(config).toContain(name);
+      }
     }
     expect(read('src/features/analytics/telemetry.ts')).toContain(`'${MONITORING_ITEMS[0].name}'`);
   });

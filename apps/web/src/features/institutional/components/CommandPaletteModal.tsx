@@ -102,7 +102,7 @@ const KNOWLEDGE_BASE: readonly SearchItem[] = [
       'Tratativa de erros comuns de recepção e processamento (Código 401, 403, 162), assinatura digital via certificado A1/A3 e regras de lote.',
     tags: ['XML', 'XSD', 'Erro 401', 'Assinatura Digital', 'SOAP e-CAC'],
     latencyMs: 3.9,
-    slug: 'informa--es-sobre-o-xml',
+    slug: 'informacoes-xml',
   },
   {
     id: 'aposentadoria-especial',
@@ -171,36 +171,38 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
         aria-modal="true"
         aria-label="Busca Instantânea de Normas e eSocial"
       >
-        {/* Search Input Bar */}
+        {/* Search Input Bar (cápsula alinhada ao PillNav) */}
         <div className="flex items-center gap-2.5 px-4 sm:px-6 py-3.5 border-b border-[var(--border-hairline)] bg-[var(--bg-glass)]">
-          <Search className="w-5 h-5 text-[var(--accent-ochre)] shrink-0" />
-          <input
-            type="search"
-            inputMode="search"
-            aria-label="Buscar normas, eventos do eSocial ou pareceres técnicos"
-            maxLength={100}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={handleKeyDownInput}
-            placeholder="Buscar normas, eventos do eSocial (ex: S-2240, CAT, NR-15)..."
-            className="w-full min-h-[44px] bg-transparent text-base sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
-            autoFocus
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Limpar busca"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
+          <div className="flex items-center gap-2.5 flex-1 h-11 px-4 rounded-full bg-white/95 border border-[rgba(15,23,42,0.10)] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_2px_8px_-4px_rgba(15,23,42,0.10)] focus-within:border-[#1C4E46] focus-within:ring-2 focus-within:ring-[#1C4E46]/15 transition-all">
+            <Search className="w-4 h-4 text-[var(--accent-ochre)] shrink-0" />
+            <input
+              type="search"
+              inputMode="search"
+              aria-label="Buscar normas, eventos do eSocial ou pareceres técnicos"
+              maxLength={100}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={handleKeyDownInput}
+              placeholder="Buscar normas, eventos do eSocial (ex: S-2240, CAT, NR-15)..."
+              className="w-full min-h-[38px] bg-transparent text-sm sm:text-base text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+              autoFocus
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Limpar busca"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[#EAE8E2] shrink-0 cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar busca instantânea"
-            className="min-h-[44px] min-w-[44px] px-3 py-1 text-[10px] font-mono tracking-wider uppercase border border-[var(--border-hairline)] rounded-full hover:border-[var(--accent-ochre)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 cursor-pointer"
+            className="min-h-[44px] min-w-[44px] px-4 py-1 text-[10px] font-mono tracking-wider uppercase border border-[var(--border-hairline)] bg-white rounded-full hover:border-[var(--accent-ochre)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-all duration-300 hover:-translate-y-0.5 active:scale-95 shrink-0 cursor-pointer"
           >
             ESC
           </button>
